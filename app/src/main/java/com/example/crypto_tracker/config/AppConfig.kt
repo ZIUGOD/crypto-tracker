@@ -1,0 +1,204 @@
+package com.example.crypto_tracker.config
+
+import com.example.crypto_tracker.AppDestinations
+import com.example.crypto_tracker.BuildConfig
+
+/**
+ * Centralized Application Configuration object.
+ *
+ * Stores all global constants, network endpoints, timing intervals, and business logic caps
+ * in a single source of truth for easy future adjustments and long-term project maintainability.
+ *
+ * Rule of thumb: if a value is something a developer may want to tweak without reading the code
+ * that uses it (a number, a flag, a URL, an ID), it belongs here.
+ */
+object AppConfig {
+
+    // Layout and motion of the Material You design (colors live in ui/theme)
+    object Design {
+        /** Ask for the display's fastest refresh rate (90/120 Hz) instead of letting the system pick 60 Hz. */
+        const val REQUEST_HIGH_REFRESH_RATE = true
+
+        /** Empty space between the screen edges and the cards. */
+        const val SCREEN_MARGIN_DP = 16
+
+        /** Widest the content grows on tablets and landscape; it stays centered beyond this. */
+        const val MAX_CONTENT_WIDTH_DP = 640
+
+        /** Corner radius at the outer ends of a card group. */
+        const val GROUP_CORNER_DP = 20
+
+        /** Corner radius where two cards of the same group meet. */
+        const val GROUP_ITEM_CORNER_DP = 4
+
+        /** Gap between two cards of the same group. */
+        const val GROUP_ITEM_GAP_DP = 2
+
+        /** Round tinted background behind a card's leading icon, and the icon inside it. */
+        const val ICON_BADGE_SIZE_DP = 32
+        const val ICON_BADGE_ICON_SIZE_DP = 18
+
+        /** From this system font scale on, a coin row puts the price under the name instead of beside it. */
+        const val COIN_ROW_STACK_FONT_SCALE = 1.3f
+
+        /** Windows narrower than this also stack the coin row. */
+        const val COIN_ROW_STACK_BELOW_WIDTH_DP = 360
+
+        /** How long a coin card takes to open its details. Higher = slower, softer. */
+        const val CARD_EXPAND_DURATION_MS = 450
+
+        /** How long a coin card takes to close its details; a bit shorter than opening feels natural. */
+        const val CARD_COLLAPSE_DURATION_MS = 350
+    }
+
+    // Bottom Navigation Bar Configuration
+    object Navigation {
+        /**
+         * Boolean flag controlling whether to display text labels under bottom navigation icons.
+         * Set to true to display screen titles under icons, or false for icon-only navigation bar.
+         */
+        const val SHOW_NAVIGATION_LABELS = true
+    }
+
+    // Market data
+    object Market {
+        /** How many top-ranked coins are requested and displayed. */
+        const val TOP_COINS_COUNT = 10
+    }
+
+    // Network & API Endpoints
+    object Network {
+        const val CONNECT_TIMEOUT_MS = 8_000
+        const val READ_TIMEOUT_MS = 8_000
+
+        /**
+         * CoinGecko's keyless access is rate-limited and not meant for production (see docs/TECHNICAL_AUDIT.md, F-01).
+         * With a free Demo key (build property `COINGECKO_API_KEY`) the request carries it; without one the app still works.
+         * A key inside an APK can be extracted, so only ever use the free Demo key here.
+         */
+        fun coinGeckoTopCoinsUrl(apiKey: String): String {
+            val base = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc" +
+                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=false"
+            return if (apiKey.isBlank()) base else "$base&x_cg_demo_api_key=${java.net.URLEncoder.encode(apiKey, "UTF-8")}"
+        }
+
+        val COINGECKO_TOP_COINS_URL = coinGeckoTopCoinsUrl(BuildConfig.COINGECKO_API_KEY)
+
+        /** Fallback provider (free, no API key). Its ids differ from CoinGecko's; see [CoinParser]. */
+        val COINPAPRIKA_TOP_COINS_URL =
+            "https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=${Market.TOP_COINS_COUNT}"
+
+        /** Public web page of a coin; append the coin id. */
+        const val COIN_DETAILS_PAGE_URL = "https://www.coingecko.com/en/coins/"
+
+        fun coinpaprikaIconUrl(paprikaId: String): String =
+            "https://static.coinpaprika.com/coin/$paprikaId/logo.png"
+    }
+
+    // Protection against excessive requests to the price providers (see CryptoRepository)
+    object RateLimit {
+        /** A fetch this soon after the last good one returns that result instead of calling a provider. */
+        const val MIN_FETCH_INTERVAL_MS = 15_000L
+
+        /** First wait after a provider fails; it doubles on each further failure. Also the minimum wait. */
+        const val BACKOFF_INITIAL_MS = 30_000L
+
+        /** Longest a failing provider is left alone (also caps a server's Retry-After). */
+        const val BACKOFF_MAX_MS = 600_000L
+    }
+
+    // Polling & Background Sync Timings
+    object Timing {
+        /** UI Auto-refresh interval in milliseconds (1 minute) */
+        const val UI_POLLING_INTERVAL_MS = 60_000L
+
+        /** Background WorkManager periodic sync interval in minutes (WorkManager's minimum is 15) */
+        const val BACKGROUND_SYNC_INTERVAL_MINUTES = 15L
+
+        /** Unique work names: the periodic sync (only scheduled while a coin is pinned) and the manual refresh. */
+        const val PERIODIC_SYNC_WORK_NAME = "CryptoPriceSyncWork"
+        const val REFRESH_WORK_NAME = "CryptoPriceRefreshWork"
+
+        /** Pattern of the "Updated: ..." timestamp shown on the Home screen. */
+        const val LAST_UPDATED_TIME_PATTERN = "HH:mm:ss"
+
+        /** Same label for cached data saved on an earlier day, where the time alone would mislead. */
+        const val CACHED_DATE_TIME_PATTERN = "dd/MM HH:mm"
+    }
+
+    // Notification & Portfolio Limits
+    object Notifications {
+        /** Maximum number of cryptocurrencies allowed for notification pinning */
+        const val MAX_NOTIFIED_COINS = 5
+
+        /**
+         * How many top-ranked coins start pinned, until the user changes the selection. 0 pins nothing.
+         * Applied once, to the first list that loads.
+         */
+        const val DEFAULT_PINNED_TOP_COINS = 1
+
+        /**
+         * While notifications are blocked, also open a reminder dialog once per app session (the card on
+         * the Home screen and the reminder shown when pinning a coin stay either way).
+         */
+        const val REMIND_BLOCKED_ON_LAUNCH = true
+
+        /** A channel's importance cannot change after creation, so raising it required a new ID. */
+        const val CHANNEL_ID = "crypto_price_status"
+
+        /** The single notification that summarizes every pinned coin. */
+        const val SUMMARY_NOTIFICATION_ID = 2000
+    }
+
+    // Advertising
+    object Ads {
+        /**
+         * Banner unit of each screen: Google's sample unit in debug builds, the production units in
+         * release (set in app/build.gradle.kts).
+         */
+        fun bannerUnitId(screen: AppDestinations): String = when (screen) {
+            AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
+            AppDestinations.NEWS -> BuildConfig.ADMOB_BANNER_UNIT_NEWS
+            AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
+        }
+        const val BANNER_HEIGHT_DP = 50
+
+        /** The ad request waits this long after the first frame so it does not compete with the first draw. */
+        const val BANNER_LOAD_DELAY_MS = 1_500L
+    }
+
+    // Account
+    object Account {
+        /**
+         * Master switch for Google sign-in. When false the app is guest-only: no account badge,
+         * no Account section in Settings and no Google Credential Manager is created; the legal
+         * links stay in Settings. Turning it on again needs the privacy policy to cover account data.
+         */
+        const val LOGIN_ENABLED = false
+    }
+
+    // Legal & External Policy Links
+    object Legal {
+        // Hosted from docs/ by GitHub Pages (repo ZIUGOD/crypto-tracker, see DEVELOPMENT.md).
+        const val SITE_URL = "https://ziugod.github.io/crypto-tracker/"
+        const val PRIVACY_PAGE = "privacy-policy/"
+        const val TERMS_PAGE = "terms-of-use/"
+        const val PRIVACY_POLICY_URL = SITE_URL + PRIVACY_PAGE
+        const val TERMS_OF_USE_URL = SITE_URL + TERMS_PAGE
+    }
+
+    // "About the project" block at the end of Settings
+    object Project {
+        const val SOURCE_CODE_URL = "https://github.com/ZIUGOD/crypto-tracker"
+        const val CONTACT_EMAIL = "ziugod.sh@gmail.com"
+    }
+
+    // SharedPreferences Keys
+    object Storage {
+        const val PREF_NAME_THEME = "theme_prefs"
+        const val PREF_NAME_LANGUAGE = "language_prefs"
+        const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
+        const val PREF_NAME_SESSION = "session_prefs"
+        const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
+    }
+}

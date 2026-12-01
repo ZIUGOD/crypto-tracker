@@ -1,0 +1,69 @@
+package com.example.crypto_tracker.notification
+
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.repository.ICryptoRepository
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CryptoPriceWorkerTest {
+
+    private class FakeRepository(private val result: Result<List<CryptoCoin>>) : ICryptoRepository {
+        var calls = 0
+        override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+            calls++
+            return result
+        }
+    }
+
+    private class FakeStore(private val ids: Set<String>) : PinnedCoinsStore {
+        override fun hasSelection() = true
+        override fun getSelectedCoinIds() = ids
+        override fun setSelectedCoinIds(coinIds: Set<String>) = Unit
+    }
+
+    private class FakeNotifier : PriceNotifier {
+        val shown = mutableListOf<Set<String>>()
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+            shown += selectedCoinIds
+        }
+    }
+
+    private val coins = listOf(CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 100.0, 1.0))
+
+    @Test
+    fun nothingPinned_makesNoNetworkCall() = runTest {
+        val repo = FakeRepository(Result.success(coins))
+        val notifier = FakeNotifier()
+
+        val ok = syncPinnedPrices(repo, notifier, FakeStore(emptySet()))
+
+        assertTrue(ok)
+        assertEquals(0, repo.calls)
+        assertTrue(notifier.shown.isEmpty())
+    }
+
+    @Test
+    fun pinned_fetchesAndShowsThePinnedCoins() = runTest {
+        val repo = FakeRepository(Result.success(coins))
+        val notifier = FakeNotifier()
+
+        val ok = syncPinnedPrices(repo, notifier, FakeStore(setOf("bitcoin")))
+
+        assertTrue(ok)
+        assertEquals(1, repo.calls)
+        assertEquals(listOf(setOf("bitcoin")), notifier.shown)
+    }
+
+    @Test
+    fun failedFetch_asksForARetryAndKeepsTheNotification() = runTest {
+        val notifier = FakeNotifier()
+
+        val ok = syncPinnedPrices(FakeRepository(Result.failure(Exception("offline"))), notifier, FakeStore(setOf("bitcoin")))
+
+        assertFalse(ok)
+        assertTrue(notifier.shown.isEmpty())
+    }
+}

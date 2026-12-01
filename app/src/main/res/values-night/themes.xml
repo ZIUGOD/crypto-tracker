@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark launch window when the system is in dark mode, so the app does not flash white on start. -->
+    <style name="Theme.Cryptotracker" parent="android:Theme.Material.NoActionBar" />
+</resources>

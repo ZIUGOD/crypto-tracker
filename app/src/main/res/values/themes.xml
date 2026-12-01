@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Only shown before Compose draws (launch window); the app theme lives in ui/theme. -->
+    <style name="Theme.Cryptotracker" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

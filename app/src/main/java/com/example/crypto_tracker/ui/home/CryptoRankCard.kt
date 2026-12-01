@@ -1,0 +1,273 @@
+package com.example.crypto_tracker.ui.home
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.format.formatCurrencyUsd
+import com.example.crypto_tracker.ui.components.AppSwitch
+import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.theme.FinancialText
+import java.util.Locale
+
+// Smooth, unhurried curves; durations come from AppConfig.Design. The fade trails the size on the way
+// in (text appears once there is room) and leads it on the way out (text is gone before the card closes).
+private val ExpandSizeSpec = tween<IntSize>(AppConfig.Design.CARD_EXPAND_DURATION_MS, easing = FastOutSlowInEasing)
+private val ExpandFadeSpec = tween<Float>(
+    AppConfig.Design.CARD_EXPAND_DURATION_MS,
+    delayMillis = AppConfig.Design.CARD_EXPAND_DURATION_MS / 5,
+    easing = LinearOutSlowInEasing
+)
+private val CollapseSizeSpec = tween<IntSize>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS, easing = FastOutSlowInEasing)
+private val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS * 2 / 3, easing = FastOutLinearInEasing)
+
+/**
+ * One row of the market ranking. Collapsed: rank, logo, name, price, 24h change and the pin switch.
+ * Expanded: summary, market stats and a link to the coin's web page.
+ *
+ * @param isNotified Whether the coin is pinned to the notification bar.
+ * @param onToggleExpand Called when the card is tapped.
+ * @param onToggleNotification Called when the pin switch is toggled.
+ * @param shape Corners of the card, given by its position in the list.
+ */
+@Composable
+fun CryptoRankCard(
+    coin: CryptoCoin,
+    isNotified: Boolean,
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onToggleNotification: () -> Unit,
+    shape: Shape
+) {
+    Surface(
+        onClick = onToggleExpand,
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column {
+            CardSummary(coin, isNotified, isExpanded, onToggleNotification)
+            // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
+                exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
+            ) {
+                CardDetails(coin)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardSummary(
+    coin: CryptoCoin,
+    isNotified: Boolean,
+    isExpanded: Boolean,
+    onToggleNotification: () -> Unit
+) {
+    // With large fonts or narrow windows the price moves under the name, so neither gets squeezed.
+    val density = LocalDensity.current
+    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val stacked = density.fontScale >= AppConfig.Design.COIN_ROW_STACK_FONT_SCALE ||
+        windowWidth < AppConfig.Design.COIN_ROW_STACK_BELOW_WIDTH_DP.dp
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RankBadge(coin.rank)
+        CoinLogo(coin)
+        // The name side yields to the price: long names/prices (e.g. "US$ 81.239,00") never overlap.
+        Column(modifier = Modifier.weight(1f)) {
+            CoinTitle(coin, isExpanded)
+            if (stacked) PriceColumn(coin, Alignment.Start)
+        }
+        if (!stacked) PriceColumn(coin, Alignment.End)
+        PinSwitch(coin.name, isNotified, onToggleNotification)
+    }
+}
+
+/** Same "#n" format for every rank; the top three are highlighted with the accent color. */
+@Composable
+private fun RankBadge(rank: Int) {
+    Text(
+        text = "#$rank",
+        style = FinancialText.Rank,
+        color = if (rank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.widthIn(min = 28.dp)
+    )
+}
+
+/** Remote logo, or the first letter of the symbol when none is available. */
+@Composable
+private fun CoinLogo(coin: CryptoCoin) {
+    val size = AppConfig.Design.ICON_BADGE_SIZE_DP.dp
+    if (!coin.imageUrl.isNullOrBlank()) {
+        AsyncImage(
+            model = coin.imageUrl,
+            contentDescription = null, // The coin name next to it says the same
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+        )
+        return
+    }
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = coin.symbol.take(1),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    }
+}
+
+@Composable
+private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = coin.name,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        // One arrow that turns over, in step with the card, instead of swapping two icons.
+        val arrowRotation by animateFloatAsState(
+            targetValue = if (isExpanded) 180f else 0f,
+            animationSpec = tween(
+                if (isExpanded) AppConfig.Design.CARD_EXPAND_DURATION_MS else AppConfig.Design.CARD_COLLAPSE_DURATION_MS,
+                easing = FastOutSlowInEasing
+            ),
+            label = "arrowRotation"
+        )
+        Icon(
+            imageVector = Icons.Outlined.KeyboardArrowDown,
+            contentDescription = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.coin_expand_details),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .size(18.dp)
+                .rotate(arrowRotation)
+        )
+    }
+    Text(
+        text = coin.symbol,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun PriceColumn(coin: CryptoCoin, alignment: Alignment.Horizontal) {
+    val locale = appLocale()
+    Column(horizontalAlignment = alignment) {
+        AnimatedContent(
+            targetState = coin.currentPriceUsd,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "priceAnimation"
+        ) { price -> PriceText(price, locale) }
+        Spacer(modifier = Modifier.height(2.dp))
+        ChangePill(coin.priceChangePercentage24h, locale)
+    }
+}
+
+@Composable
+private fun PriceText(price: Double, locale: Locale) {
+    Text(
+        text = formatCurrencyUsd(price, locale),
+        style = FinancialText.Price,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+/** 24h change. Direction is conveyed by arrow + sign, never by color alone. */
+@Composable
+private fun ChangePill(percent: Double, locale: Locale) {
+    val isPositive = percent >= 0
+    val sign = if (isPositive) "+" else ""
+    val arrow = if (isPositive) "▲" else "▼"
+    // Formatting allocates; redo it only when the value or language changes, not on every recomposition.
+    val label = remember(percent, locale) { "$arrow $sign${String.format(locale, "%.2f", percent)}%" }
+
+    Surface(
+        shape = CircleShape,
+        color = if (isPositive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
+    ) {
+        Text(
+            text = label,
+            style = FinancialText.Change,
+            color = if (isPositive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/** Pins the coin to the notification bar; the bell in the thumb shows what the switch is for. */
+@Composable
+private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit) {
+    val description = stringResource(R.string.coin_pin_notification, coinName)
+    AppSwitch(
+        checked = isNotified,
+        onCheckedChange = { onToggle() },
+        modifier = Modifier.semantics { contentDescription = description },
+        checkedIcon = Icons.Default.Notifications
+    )
+}

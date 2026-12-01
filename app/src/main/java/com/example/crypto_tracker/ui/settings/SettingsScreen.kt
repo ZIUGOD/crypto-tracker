@@ -1,0 +1,143 @@
+package com.example.crypto_tracker.ui.settings
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.R
+import com.example.crypto_tracker.auth.GoogleSignInClient
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.ThemeMode
+import com.example.crypto_tracker.ui.components.CardGroup
+import com.example.crypto_tracker.ui.components.ScreenHeader
+import com.example.crypto_tracker.ui.components.SectionHeader
+import com.example.crypto_tracker.ui.components.SwitchCard
+import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.theme.supportsDynamicColor
+
+/**
+ * Settings screen: appearance, language, Google account and app information.
+ * Stateful entry point; each section is a stateless composable in its own file.
+ *
+ * @param onThemeChanged Lets the activity re-theme immediately when the mode changes.
+ * @param onDynamicColorChanged Same, when wallpaper colors are switched on or off.
+ * @param onLanguageChanged Lets the activity reload its resources when the language changes.
+ * @param onSignedOut Invoked after the user signs out.
+ */
+@Composable
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    onThemeChanged: (ThemeMode) -> Unit,
+    onDynamicColorChanged: (Boolean) -> Unit = {},
+    onLanguageChanged: (AppLanguage) -> Unit = {},
+    onSignedOut: () -> Unit = {},
+    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val loginEnabled = AppConfig.Account.LOGIN_ENABLED
+    val webClientId = stringResource(R.string.google_web_client_id)
+    val googleSignIn = remember(context, webClientId, loginEnabled) {
+        if (loginEnabled) GoogleSignInClient(context, webClientId) else null
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is SettingsEvent.Welcome -> Toast.makeText(
+                    context,
+                    resources.getString(R.string.toast_welcome, event.displayName),
+                    Toast.LENGTH_SHORT
+                ).show()
+                SettingsEvent.SignInFailed -> Toast.makeText(
+                    context,
+                    resources.getString(R.string.sign_in_failed),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+            .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+    ) {
+        ScreenHeader(title = stringResource(R.string.settings_title))
+
+        SectionHeader(stringResource(R.string.settings_section_display))
+        CardGroup {
+            val cards = if (supportsDynamicColor) 2 else 1
+            ThemeSection(
+                selected = uiState.themeMode,
+                onSelected = { mode ->
+                    viewModel.setThemeMode(mode)
+                    onThemeChanged(mode)
+                },
+                shape = groupedShape(0, cards)
+            )
+            // Wallpaper colors do not exist before Android 12, so the option is not offered there.
+            if (supportsDynamicColor) {
+                SwitchCard(
+                    icon = Icons.Outlined.Palette,
+                    title = stringResource(R.string.dynamic_color_title),
+                    description = stringResource(R.string.dynamic_color_description),
+                    checked = uiState.dynamicColor,
+                    onCheckedChange = { enabled ->
+                        viewModel.setDynamicColor(enabled)
+                        onDynamicColorChanged(enabled)
+                    },
+                    shape = groupedShape(1, cards)
+                )
+            }
+        }
+
+        SectionHeader(stringResource(R.string.settings_section_general))
+        LanguageSection(
+            selected = uiState.language,
+            onSelected = { language ->
+                if (language != uiState.language) {
+                    viewModel.setLanguage(language)
+                    onLanguageChanged(language)
+                }
+            }
+        )
+
+        if (googleSignIn != null) {
+            AccountSection(
+                account = uiState.account,
+                privacyAccepted = uiState.privacyAccepted,
+                isSigningIn = uiState.isSigningIn,
+                canSignIn = uiState.canSignIn,
+                onPrivacyAcceptedChange = viewModel::setPrivacyAccepted,
+                onSignIn = { viewModel.signIn(googleSignIn) },
+                onSignOut = {
+                    viewModel.signOut()
+                    onSignedOut()
+                }
+            )
+        }
+
+        AboutSection()
+        ProjectSection(language = uiState.language)
+    }
+}

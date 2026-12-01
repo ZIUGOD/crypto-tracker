@@ -1,0 +1,472 @@
+package com.example.crypto_tracker.ui.home
+
+import androidx.lifecycle.viewModelScope
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.cache.CachedCoins
+import com.example.crypto_tracker.data.cache.CoinCache
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.notification.NotificationPromptStore
+import com.example.crypto_tracker.notification.PinnedCoinsStore
+import com.example.crypto_tracker.notification.PriceNotifier
+import com.example.crypto_tracker.notification.PriceSync
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import com.example.crypto_tracker.config.AppConfig.Timing
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import java.net.UnknownHostException
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class HomeViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+
+    private class FakeRepository(var result: Result<List<CryptoCoin>>) : ICryptoRepository {
+        var calls = 0
+        override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+            calls++
+            return result
+        }
+    }
+
+    /** [initial] null means the user never chose (first launch); the default is "chose nothing". */
+    private class FakeStore(initial: Set<String>? = emptySet()) : PinnedCoinsStore {
+        private var ids = initial
+        override fun hasSelection() = ids != null
+        override fun getSelectedCoinIds() = ids.orEmpty()
+        override fun setSelectedCoinIds(coinIds: Set<String>) {
+            ids = coinIds
+        }
+    }
+
+    private class FakePromptStore(var requested: Boolean = false) : NotificationPromptStore {
+        override fun wasPermissionRequested() = requested
+        override fun markPermissionRequested() {
+            requested = true
+        }
+    }
+
+    private class FakeNotifier : PriceNotifier {
+        val shown = mutableListOf<Set<String>>()
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+            shown += selectedCoinIds
+        }
+    }
+
+    private fun coin(id: String, rank: Int) = CryptoCoin(id, rank, id.uppercase(), id, 100.0, 1.0)
+
+    private val coins = (1..8).map { coin("coin$it", it) }
+    private val repository = FakeRepository(Result.success(coins))
+    private val notifier = FakeNotifier()
+    private val appActive = MutableStateFlow(true)
+
+    private fun viewModel(store: PinnedCoinsStore = FakeStore(), repo: ICryptoRepository = repository) =
+        HomeViewModel(repo, store, notifier, appActive)
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun HomeViewModel.settle() {
+        dispatcher.scheduler.runCurrent()
+    }
+
+    @Test
+    fun startsLoading() {
+        val vm = viewModel()
+        assertTrue(vm.uiState.value is HomeUiState.Loading)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun emitsSuccessWithCoins() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.settle()
+
+        assertEquals(coins, (vm.uiState.value as HomeUiState.Success).coins)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun emitsErrorWhenFirstLoadFails() = runTest(dispatcher) {
+        val vm = viewModel(repo = FakeRepository(Result.failure(Exception("boom"))))
+        vm.settle()
+
+        assertEquals(HomeUiState.Error(HomeError.UNAVAILABLE), vm.uiState.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun reportsNoConnectionWhenTheDeviceIsOffline() = runTest(dispatcher) {
+        val vm = viewModel(repo = FakeRepository(Result.failure(UnknownHostException("api.coingecko.com"))))
+        vm.settle()
+
+        assertEquals(HomeUiState.Error(HomeError.NO_CONNECTION), vm.uiState.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun serverFailuresAreNotReportedAsNoConnection() {
+        assertEquals(HomeError.UNAVAILABLE, java.io.IOException("HTTP 429 from https://x").toHomeError())
+        assertEquals(HomeError.NO_CONNECTION, java.net.SocketTimeoutException().toHomeError())
+    }
+
+    @Test
+    fun keepsLastDataWhenARefreshFails() = runTest(dispatcher) {
+        val repo = FakeRepository(Result.success(coins))
+        val vm = viewModel(repo = repo)
+        vm.settle()
+
+        repo.result = Result.failure(Exception("offline"))
+        vm.refresh()
+        vm.settle()
+
+        assertTrue(vm.uiState.value is HomeUiState.Success)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun pinsOnlyTheTopRankedCoinOnFirstLaunch() = runTest(dispatcher) {
+        val store = FakeStore(initial = null)
+        val sync = FakePriceSync()
+        val shuffled = FakeRepository(Result.success(coins.reversed()))
+        val vm = HomeViewModel(shuffled, store, notifier, appActive, priceSync = sync)
+        vm.settle()
+
+        assertEquals(setOf("coin1"), vm.pinnedCoinIds.value)
+        assertEquals(setOf("coin1"), store.getSelectedCoinIds())
+        assertEquals(listOf(setOf("coin1")), notifier.shown)
+        assertEquals(listOf(true), sync.states)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun doesNotPinAgainAfterTheUserUnpinsEverything() = runTest(dispatcher) {
+        val store = FakeStore(initial = null)
+        val vm = viewModel(store = store)
+        vm.settle()
+
+        vm.togglePinned("coin1")
+        vm.refresh()
+        vm.settle()
+
+        assertEquals(emptySet<String>(), vm.pinnedCoinIds.value)
+        assertTrue(store.hasSelection())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun waitsForALoadedListBeforePinningTheDefault() = runTest(dispatcher) {
+        val store = FakeStore(initial = null)
+        val repo = FakeRepository(Result.failure(Exception("offline")))
+        val vm = viewModel(store = store, repo = repo)
+        vm.settle()
+        assertTrue(!store.hasSelection())
+
+        repo.result = Result.success(coins)
+        vm.refresh()
+        vm.settle()
+
+        assertEquals(setOf("coin1"), store.getSelectedCoinIds())
+        vm.viewModelScope.cancel()
+    }
+
+    private fun viewModelWithPrompts(prompts: NotificationPromptStore, pinned: Set<String> = emptySet()) =
+        HomeViewModel(repository, FakeStore(pinned), notifier, appActive, promptStore = prompts)
+
+    @Test
+    fun blockedOnTheVeryFirstLaunch_asksForTheSystemPermissionOnce() {
+        val prompts = FakePromptStore()
+        val vm = viewModelWithPrompts(prompts)
+
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        assertEquals(NotificationPrompt.SYSTEM_PERMISSION, vm.notifications.value.prompt)
+
+        vm.onPermissionRequested()
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        vm.onPermissionAnswered()
+
+        assertTrue(prompts.requested)
+        assertEquals(NotificationUiState(blocked = true), vm.notifications.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun theWarningCardWaitsForTheAnswerToTheFirstPermissionRequest() {
+        val vm = viewModelWithPrompts(FakePromptStore())
+
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        assertTrue(!vm.notifications.value.showCard)
+
+        vm.onPermissionRequested()
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        assertTrue(!vm.notifications.value.showCard)
+
+        vm.onPermissionAnswered()
+        assertTrue(vm.notifications.value.showCard)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun theWarningCardStaysWhileTheUserAsksAgainFromIt() {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true))
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+
+        vm.onPermissionRequested()
+
+        assertTrue(vm.notifications.value.showCard)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun blockedOnALaterLaunch_showsTheReminderOncePerSession() {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true))
+
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        assertEquals(NotificationPrompt.REMINDER, vm.notifications.value.prompt)
+
+        vm.dismissNotificationPrompt()
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+
+        assertEquals(NotificationUiState(blocked = true), vm.notifications.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun blockedInSystemSettings_showsTheReminderInsteadOfAPermissionRequest() {
+        val vm = viewModelWithPrompts(FakePromptStore())
+
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = false)
+
+        assertEquals(NotificationPrompt.REMINDER, vm.notifications.value.prompt)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun pinningWhileBlocked_remindsButUnpinningDoesNot() {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true))
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = false)
+        vm.dismissNotificationPrompt()
+
+        vm.togglePinned("coin2")
+        assertEquals(NotificationPrompt.REMINDER, vm.notifications.value.prompt)
+
+        vm.dismissNotificationPrompt()
+        vm.togglePinned("coin2")
+        assertEquals(NotificationPrompt.NONE, vm.notifications.value.prompt)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun unblockingNotifications_postsThePinnedPricesRightAway() = runTest(dispatcher) {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        vm.settle()
+        vm.onNotificationAccessChecked(blocked = true, canRequestPermission = true)
+        notifier.shown.clear()
+
+        vm.onNotificationAccessChecked(blocked = false, canRequestPermission = false)
+
+        assertEquals(NotificationUiState(), vm.notifications.value)
+        assertEquals(listOf(setOf("coin1")), notifier.shown)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun keepsTheUsersSelectionAfterFirstLaunch() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(initial = setOf("coin5")))
+        vm.settle()
+
+        assertEquals(setOf("coin5"), vm.pinnedCoinIds.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun togglePinned_addsAndRemoves() = runTest(dispatcher) {
+        val store = FakeStore(initial = setOf("coin1"))
+        val vm = viewModel(store = store)
+        vm.settle()
+
+        vm.togglePinned("coin2")
+        assertEquals(setOf("coin1", "coin2"), store.getSelectedCoinIds())
+
+        vm.togglePinned("coin1")
+        assertEquals(setOf("coin2"), vm.pinnedCoinIds.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun togglePinned_refreshesNotifications() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(setOf("coin1")))
+        vm.settle()
+        notifier.shown.clear()
+
+        vm.togglePinned("coin2")
+
+        assertEquals(listOf(setOf("coin1", "coin2")), notifier.shown)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun togglePinned_rejectsBeyondTheLimitAndEmitsEvent() = runTest(dispatcher) {
+        val max = AppConfig.Notifications.MAX_NOTIFIED_COINS
+        val full = coins.take(max).map { it.id }.toSet()
+        val vm = viewModel(store = FakeStore(initial = full))
+        vm.settle()
+
+        var event: HomeEvent? = null
+        val job = launch(dispatcher) { event = vm.events.first() }
+        dispatcher.scheduler.runCurrent()
+
+        vm.togglePinned("coin8")
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(full, vm.pinnedCoinIds.value)
+        assertEquals(HomeEvent.PinLimitReached(max), event)
+        job.cancel()
+        vm.viewModelScope.cancel()
+    }
+
+    private class FakePriceSync : PriceSync {
+        val states = mutableListOf<Boolean>()
+        override fun setEnabled(enabled: Boolean) {
+            states += enabled
+        }
+    }
+
+    @Test
+    fun backgroundSync_isOnWhileSomethingIsPinnedAndOffOtherwise() = runTest(dispatcher) {
+        val sync = FakePriceSync()
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, priceSync = sync)
+        vm.settle()
+
+        vm.togglePinned("coin1")
+        vm.togglePinned("coin2")
+        vm.togglePinned("coin1")
+        vm.togglePinned("coin2")
+
+        assertEquals(listOf(true, true, true, false), sync.states)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aPinnedCoinThatLeftTheRanking_doesNotUseUpTheLimit() = runTest(dispatcher) {
+        val max = AppConfig.Notifications.MAX_NOTIFIED_COINS
+        val store = FakeStore(initial = (coins.take(max - 1).map { it.id } + "gone").toSet())
+        val vm = viewModel(store = store)
+        vm.settle()
+
+        vm.togglePinned("coin8")
+
+        assertEquals((coins.take(max - 1).map { it.id } + "coin8").toSet(), store.getSelectedCoinIds())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun toggleExpanded_isAnAccordion() {
+        val vm = viewModel()
+
+        vm.toggleExpanded("coin1")
+        assertEquals("coin1", vm.expandedCoinId.value)
+
+        vm.toggleExpanded("coin2")
+        assertEquals("coin2", vm.expandedCoinId.value)
+
+        vm.toggleExpanded("coin2")
+        assertNull(vm.expandedCoinId.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun polls_everyIntervalWhileTheAppIsActive() = runTest(dispatcher) {
+        val repo = FakeRepository(Result.success(coins))
+        val vm = viewModel(repo = repo)
+        vm.settle()
+        assertEquals(1, repo.calls)
+
+        dispatcher.scheduler.advanceTimeBy(Timing.UI_POLLING_INTERVAL_MS + 1)
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(2, repo.calls)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun polling_pausesInBackgroundAndResumesInForeground() = runTest(dispatcher) {
+        val repo = FakeRepository(Result.success(coins))
+        val vm = viewModel(repo = repo)
+        vm.settle()
+
+        appActive.value = false
+        vm.settle()
+        dispatcher.scheduler.advanceTimeBy(Timing.UI_POLLING_INTERVAL_MS * 3)
+        dispatcher.scheduler.runCurrent()
+        assertEquals(1, repo.calls)
+
+        appActive.value = true
+        vm.settle()
+        assertEquals(2, repo.calls)
+        vm.viewModelScope.cancel()
+    }
+
+    private class FakeCache(var cached: CachedCoins?) : CoinCache {
+        var saved: List<CryptoCoin>? = null
+        override fun load() = cached
+        override fun save(coins: List<CryptoCoin>, savedAtMillis: Long) {
+            saved = coins
+        }
+    }
+
+    private fun viewModelWithCache(cache: CoinCache, repo: ICryptoRepository = repository) =
+        HomeViewModel(repo, FakeStore(), notifier, appActive, cache)
+
+    @Test
+    fun showsCachedCoinsImmediatelyAsStale() {
+        val cached = coins.take(3)
+        val vm = viewModelWithCache(FakeCache(CachedCoins(cached, System.currentTimeMillis())))
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(cached, state.coins)
+        assertTrue(state.isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun replacesCachedCoinsWithFreshOnesAfterFetch() = runTest(dispatcher) {
+        val vm = viewModelWithCache(FakeCache(CachedCoins(coins.take(3), System.currentTimeMillis())))
+        vm.settle()
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(coins, state.coins)
+        assertTrue(!state.isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun keepsCachedCoinsWhenTheFirstFetchFails() = runTest(dispatcher) {
+        val cached = coins.take(3)
+        val vm = viewModelWithCache(
+            FakeCache(CachedCoins(cached, System.currentTimeMillis())),
+            FakeRepository(Result.failure(Exception("offline")))
+        )
+        vm.settle()
+
+        val state = vm.uiState.value as HomeUiState.Success
+        assertEquals(cached, state.coins)
+        assertTrue(state.isStale)
+        vm.viewModelScope.cancel()
+    }
+}
