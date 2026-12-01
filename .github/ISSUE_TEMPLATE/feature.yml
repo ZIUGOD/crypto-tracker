@@ -1,0 +1,30 @@
+name: Feature or improvement
+description: Something new or better for the app
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Why
+      description: What problem does this solve, or what should the user get?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criterion
+      description: One observable result that proves it works on a phone.
+      placeholder: "The warning card shows only after the user answers the permission dialog."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Ideas, screenshots, links, files likely involved (optional).
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: ["S (hours)", "M (a day or two)", "L (more than that: split it)"]

@@ -1,0 +1,37 @@
+name: Release checklist
+description: One per Play Store version
+title: "Release "
+labels: ["release"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version (versionName / versionCode)
+      placeholder: "1.2 / 4"
+    validations:
+      required: true
+  - type: checkboxes
+    id: before
+    attributes:
+      label: Before building
+      options:
+        - label: Everything planned is in Testing/Done and was tried on a real phone
+        - label: "`./gradlew :app:testDebugUnitTest :app:lintDebug` passes"
+        - label: "`versionCode` is higher than every code already uploaded; `versionName` updated"
+        - label: Legal pages in `docs/` match the app behaviour (no change, or already updated)
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Build and upload
+      options:
+        - label: Signed `.aab` built from `app/build/outputs/bundle/release/` (not an old copy)
+        - label: Uploaded to the Play Console track with release notes
+        - label: Sent for review (the version is not live until this is done)
+        - label: "`.aab` and `mapping.txt` copied to the backup folder"
+  - type: checkboxes
+    id: after
+    attributes:
+      label: After
+      options:
+        - label: "`dev` merged into `main` and tagged (`v<versionName>`)"
+        - label: "Retro: what worked, what blocked, what moves up from Ideas"
