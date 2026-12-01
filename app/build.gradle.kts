@@ -17,8 +17,11 @@ android {
         applicationId = "com.cryptotrackerapp"
         minSdk = 28
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1"
+        // The release workflow (.github/workflows/release.yml) passes -PVERSION_CODE (a number that
+        // only grows) and -PVERSION_NAME (from the git tag). The defaults are for local builds only:
+        // a local bundle must never be uploaded unless these two values were bumped by hand.
+        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(3).get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.1").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

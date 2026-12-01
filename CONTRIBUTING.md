@@ -44,9 +44,17 @@ Tests must pass and lint must have no errors. New behaviour gets a test; strings
 
 ## Releasing
 
-Open a **Release** issue (template) and tick its checklist. In short: bump `versionCode` (it must be
-new for every upload) and `versionName`, build the signed `.aab`, upload to the Play Console, keep
-`mapping.txt` and a backup, then tag `main`.
+Releases are automatic (`.github/workflows/release.yml`). Open a **Release** issue (template), then:
+
+1. Write the release notes in `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500
+   characters each) and merge `dev` into `main`.
+2. Tag `main` and push the tag: `git tag v1.2 && git push origin v1.2`.
+3. The workflow runs tests and lint, builds the signed bundle with `versionName` from the tag and a
+   `versionCode` that always grows, and uploads it to the closed-test track. The bundle and
+   `mapping.txt` are also kept as a download on the workflow run: copy them to the backup folder.
+
+Do not upload a bundle built on your own machine: its `versionCode` is a fixed default. One-time
+setup (service account and secrets) is in the "Set up automatic Play releases" issue.
 
 ## Rhythm
 
