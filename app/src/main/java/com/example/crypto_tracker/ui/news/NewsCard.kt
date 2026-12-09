@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,8 +52,8 @@ private const val CLOSED_TITLE_MAX_LINES = 3
 
 /**
  * One headline. Closed: source, age and the title. Open: also the cover image, the lead (selectable, so it can
- * be copied) and a button to read the article on the publisher's site. Opens with a tap and closes only with
- * its bottom arrow or when another article opens, like the coin cards.
+ * be copied) and a button to read the article on the publisher's site. Tapping the header opens and closes it;
+ * the bottom arrow closes it too, and opening another article closes this one.
  */
 @Composable
 internal fun NewsCard(
@@ -63,14 +64,12 @@ internal fun NewsCard(
     shape: Shape
 ) {
     Surface(
-        onClick = onToggleExpand,
-        enabled = !isExpanded,
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            NewsCardSummary(article, isExpanded, nowMillis)
+            NewsCardSummary(article, isExpanded, nowMillis, onToggleExpand)
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
@@ -83,10 +82,12 @@ internal fun NewsCard(
 }
 
 @Composable
-private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis: Long) {
+private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis: Long, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // The header opens and closes the card; the details below stay free for selecting text.
+            .clickable(onClick = onToggle)
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top
@@ -115,8 +116,7 @@ private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis
         )
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowDown,
-            // A state indicator once open; the collapse control is the button at the bottom of the card.
-            contentDescription = if (isExpanded) null else stringResource(R.string.news_expand_article),
+            contentDescription = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.news_expand_article),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(20.dp)
