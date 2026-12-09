@@ -37,7 +37,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -64,7 +64,7 @@ jobs:
             echo "::notice title=Play upload skipped::The Play secrets are not set yet (see issue #9). Tests passed; nothing was built or uploaded."
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         if: steps.secrets.outputs.ready == 'true'
       - uses: actions/setup-java@v4
         if: steps.secrets.outputs.ready == 'true'
