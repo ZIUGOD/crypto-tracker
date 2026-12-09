@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,8 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -140,7 +142,8 @@ private fun sourceLine(article: NewsArticle, nowMillis: Long): String {
 
 @Composable
 private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -170,11 +173,20 @@ private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
                 )
             }
         }
-        FilledTonalButton(
-            onClick = { uriHandler.openUri(article.url) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(text = stringResource(R.string.news_read_full_article, article.source))
+        // Reading happens on the publisher's page, either in a window over the app or in the browser.
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FilledTonalButton(
+                onClick = { openArticleInApp(context, article.url, dark) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = stringResource(R.string.news_read_in_app))
+            }
+            TextButton(
+                onClick = { openArticleInBrowser(context, article.url) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = stringResource(R.string.news_open_in_browser, article.source))
+            }
         }
         CollapseBar(onCollapse)
     }

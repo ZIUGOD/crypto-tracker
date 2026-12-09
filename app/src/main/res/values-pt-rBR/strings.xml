@@ -77,7 +77,8 @@
     <string name="news_error_unavailable_title">Notícias indisponíveis</string>
     <string name="news_error_unavailable_hint">Não foi possível carregar as manchetes. Tente novamente em instantes.</string>
     <string name="news_expand_article">Mostrar o resumo da notícia</string>
-    <string name="news_read_full_article">Ler a matéria completa na %1$s ↗</string>
+    <string name="news_read_in_app">Ler no app</string>
+    <string name="news_open_in_browser">Abrir no navegador (%1$s) ↗</string>
     <string name="news_footer">Manchetes da %1$s, em inglês. Toque em uma para ler; a matéria completa abre no site deles.</string>
     <string name="news_age_now">Agora há pouco</string>
     <string name="news_age_minutes">há %1$d min</string>

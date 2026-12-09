@@ -120,6 +120,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.browser)
     implementation(libs.coil.compose)
     implementation(libs.googleid)
     implementation(libs.play.services.auth)

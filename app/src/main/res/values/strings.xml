@@ -84,7 +84,8 @@
     <string name="news_error_unavailable_title">News is unavailable</string>
     <string name="news_error_unavailable_hint">Could not load the headlines. Please try again in a moment.</string>
     <string name="news_expand_article">Show article summary</string>
-    <string name="news_read_full_article">Read the full article on %1$s ↗</string>
+    <string name="news_read_in_app">Read in the app</string>
+    <string name="news_open_in_browser">Open on %1$s in the browser ↗</string>
     <string name="news_footer">Headlines from %1$s, in English. Tap one to read it; the full article opens on their site.</string>
     <string name="news_age_now">Just now</string>
     <string name="news_age_minutes">%1$d min ago</string>
