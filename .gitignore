@@ -22,3 +22,7 @@ keystore.properties
 # Local-only: compiler error logs and the Android Studio run-device selection (device serials, user paths)
 /.kotlin/
 /.idea/deploymentTargetSelector.xml
+
+# Local-only: Android Studio App Quality Insights settings and locally built release bundles
+/.idea/appInsightsSettings.xml
+/app/release/
