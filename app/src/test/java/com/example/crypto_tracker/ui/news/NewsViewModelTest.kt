@@ -71,6 +71,18 @@ class NewsViewModelTest {
     }
 
     @Test
+    fun eachTopicGetsTheLogoOfItsCoin_andATopicWithoutOneGetsNone() {
+        val logos = mapOf("bitcoin" to "https://i.example/btc.png", "ripple" to "https://i.example/xrp.png")
+
+        val vm = NewsViewModel(repo, coinLogos = logos)
+
+        // "xrp" is the news tag, "ripple" the coin id in the market list.
+        assertEquals(mapOf("bitcoin" to "https://i.example/btc.png", "xrp" to "https://i.example/xrp.png"), vm.uiState.value.topicLogos)
+        assertNull(vm.uiState.value.topicLogos["dogecoin"])
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
     fun withNothingSavedItLoadsThenShowsTheArticles() {
         repo.result = { Result.success(news(1, 2)) }
         val vm = viewModel()
@@ -274,6 +286,14 @@ class NewsConfigTest {
         assertEquals(ids.size, ids.toSet().size)
         assertTrue(ids.all { Regex("[a-z0-9-]+").matches(it) })
         assertTrue(AppConfig.News.TOPICS.all { it.name.isNotBlank() })
+    }
+
+    @Test
+    fun everyTopicNamesItsCoinInTheMarketList() {
+        // The logos come from the market list, whose ids are CoinGecko's.
+        assertEquals("ripple", AppConfig.News.TOPICS.first { it.id == "xrp" }.coinId)
+        assertEquals("binancecoin", AppConfig.News.TOPICS.first { it.id == "bnb" }.coinId)
+        assertTrue(AppConfig.News.TOPICS.all { it.coinId.isNotBlank() })
     }
 
     @Test

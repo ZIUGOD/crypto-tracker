@@ -20,6 +20,7 @@ data class NewsArticle(
 
 /**
  * A subject the news can be about. [id] is also the tag of the publisher's feed for it
- * (see [com.example.crypto_tracker.config.AppConfig.News.FEED_URL_TEMPLATE]).
+ * (see [com.example.crypto_tracker.config.AppConfig.News.FEED_URL_TEMPLATE]); [coinId] is the same coin
+ * in the market list, which is where its logo comes from.
  */
-data class NewsTopic(val id: String, val name: String)
+data class NewsTopic(val id: String, val name: String, val coinId: String = id)

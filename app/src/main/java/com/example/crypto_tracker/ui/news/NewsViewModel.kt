@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
+import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.cache.NewsCachePreferences
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
@@ -37,6 +38,8 @@ data class NewsUiState(
     val topics: List<NewsTopic>,
     val selectedTopicId: String,
     val contents: Map<String, NewsContent> = emptyMap(),
+    /** Logo address of each topic's coin, by topic id; a topic missing here gets a letter instead. */
+    val topicLogos: Map<String, String> = emptyMap(),
     /** The one article open for reading, by its link. */
     val expandedUrl: String? = null,
     /** Topics being fetched right now. */
@@ -57,10 +60,18 @@ data class NewsUiState(
 class NewsViewModel(
     private val repository: INewsRepository,
     topics: List<NewsTopic> = AppConfig.News.TOPICS,
-    defaultTopicId: String = AppConfig.News.DEFAULT_TOPIC_ID
+    defaultTopicId: String = AppConfig.News.DEFAULT_TOPIC_ID,
+    /** Market-list logos by coin id, as last saved; the news need no request of their own for them. */
+    coinLogos: Map<String, String> = emptyMap()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(NewsUiState(topics, defaultTopicId))
+    private val _uiState = MutableStateFlow(
+        NewsUiState(
+            topics = topics,
+            selectedTopicId = defaultTopicId,
+            topicLogos = topics.mapNotNull { topic -> coinLogos[topic.coinId]?.let { topic.id to it } }.toMap()
+        )
+    )
     val uiState: StateFlow<NewsUiState> = _uiState.asStateFlow()
 
     /** Kept here, not in the screen, so the reading position survives a visit to another tab. */
@@ -128,7 +139,9 @@ class NewsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as Application
-                NewsViewModel(NewsRepository(NewsCachePreferences(app)))
+                val logos = CoinCachePreferences(app).load()?.coins.orEmpty()
+                    .mapNotNull { coin -> coin.imageUrl?.let { coin.id to it } }.toMap()
+                NewsViewModel(NewsRepository(NewsCachePreferences(app)), coinLogos = logos)
             }
         }
     }

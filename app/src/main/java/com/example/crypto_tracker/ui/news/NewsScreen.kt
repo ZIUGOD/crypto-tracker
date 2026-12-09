@@ -152,6 +152,8 @@ private fun ColumnScope.ArticleList(content: NewsContent.Articles, state: NewsUi
         content.articles.forEachIndexed { index, article ->
             NewsCard(
                 article = article,
+                topic = state.topics.first { it.id == state.selectedTopicId },
+                logoUrl = state.topicLogos[state.selectedTopicId],
                 isExpanded = article.url == state.expandedUrl,
                 nowMillis = now,
                 onToggleExpand = { viewModel.toggleExpanded(article.url) },

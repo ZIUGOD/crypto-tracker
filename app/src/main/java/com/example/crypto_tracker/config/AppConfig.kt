@@ -176,11 +176,14 @@ object AppConfig {
         val TOPICS = listOf(
             NewsTopic("bitcoin", "Bitcoin"),
             NewsTopic("ethereum", "Ethereum"),
-            NewsTopic("xrp", "XRP"),
-            NewsTopic("bnb", "BNB"),
+            NewsTopic("xrp", "XRP", coinId = "ripple"),
+            NewsTopic("bnb", "BNB", coinId = "binancecoin"),
             NewsTopic("solana", "Solana"),
             NewsTopic("dogecoin", "Dogecoin")
         )
+
+        /** Size of the topic's coin logo at the start of each headline. */
+        const val TOPIC_LOGO_SIZE_DP = 28
 
         /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
         const val SUMMARY_MAX_CHARS = 500

@@ -55,6 +55,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatCurrencyUsd
 import com.example.crypto_tracker.ui.components.AppSwitch
+import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FinancialText
 import java.util.Locale
@@ -157,29 +158,7 @@ private fun RankBadge(rank: Int) {
 /** Remote logo, or the first letter of the symbol when none is available. */
 @Composable
 private fun CoinLogo(coin: CryptoCoin) {
-    val size = AppConfig.Design.ICON_BADGE_SIZE_DP.dp
-    if (!coin.imageUrl.isNullOrBlank()) {
-        AsyncImage(
-            model = coin.imageUrl,
-            contentDescription = null, // The coin name next to it says the same
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-        )
-        return
-    }
-    Box(
-        modifier = Modifier
-            .size(size)
-            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = coin.symbol.take(1),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer
-        )
-    }
+    CoinBadge(coin.imageUrl, coin.symbol.take(1), AppConfig.Design.ICON_BADGE_SIZE_DP.dp)
 }
 
 @Composable

@@ -43,6 +43,8 @@ import coil.compose.AsyncImage
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.home.CollapseBar
 import com.example.crypto_tracker.ui.home.CollapseFadeSpec
 import com.example.crypto_tracker.ui.home.CollapseSizeSpec
@@ -60,6 +62,8 @@ private const val CLOSED_TITLE_MAX_LINES = 3
 @Composable
 internal fun NewsCard(
     article: NewsArticle,
+    topic: NewsTopic,
+    logoUrl: String?,
     isExpanded: Boolean,
     nowMillis: Long,
     onToggleExpand: () -> Unit,
@@ -71,7 +75,7 @@ internal fun NewsCard(
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            NewsCardSummary(article, isExpanded, nowMillis, onToggleExpand)
+            NewsCardSummary(article, topic, logoUrl, isExpanded, nowMillis, onToggleExpand)
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
@@ -84,7 +88,14 @@ internal fun NewsCard(
 }
 
 @Composable
-private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis: Long, onToggle: () -> Unit) {
+private fun NewsCardSummary(
+    article: NewsArticle,
+    topic: NewsTopic,
+    logoUrl: String?,
+    isExpanded: Boolean,
+    nowMillis: Long,
+    onToggle: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -94,6 +105,8 @@ private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top
     ) {
+        // The coin this is about, so a glance says what is being read.
+        CoinBadge(logoUrl, topic.name.take(1), AppConfig.News.TOPIC_LOGO_SIZE_DP.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = sourceLine(article, nowMillis),
