@@ -1,0 +1,36 @@
+name: CI
+
+# Tests and lint on every push to dev and on pull requests, so a problem shows before it reaches main.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: chmod +x gradlew
+      - name: Unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon
+      - name: Store listing script
+        run: |
+          node --test scripts/play-listing.test.mjs
+          node scripts/play-listing.mjs --dry-run

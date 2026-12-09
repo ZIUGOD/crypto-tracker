@@ -1,9 +1,19 @@
 name: Release to Google Play
 
-# Push a tag such as v1.2 to build, sign and upload that version to the Play closed test.
-# "Run workflow" (manual) only builds and keeps the .aab as a download; it never uploads.
+# Every push to main (a merge from dev) tests the code, builds the signed bundle and uploads it to the Play
+# closed test. Pushing a tag such as v1.2 does the same and also sets the version name shown to users.
+# Pushes that only touch docs or markdown files do not release. "Run workflow" (manual) only builds and keeps
+# the .aab as a download; it never uploads.
+#
+# Without the Play secrets (see issue #9) the tests still run and the upload steps are skipped.
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - "scripts/**"
     tags: ["v*"]
   workflow_dispatch:
 
@@ -17,6 +27,11 @@ env:
 
 permissions:
   contents: read
+
+# One release at a time: two quick merges must not race for the same version code.
+concurrency:
+  group: play-release
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -36,15 +51,33 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
+      - name: Check that the Play secrets are set
+        id: secrets
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [[ -n "$UPLOAD_KEYSTORE_BASE64" && -n "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Play upload skipped::The Play secrets are not set yet (see issue #9). Tests passed; nothing was built or uploaded."
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
       - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.ready == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.secrets.outputs.ready == 'true'
       - run: chmod +x gradlew
+        if: steps.secrets.outputs.ready == 'true'
 
       - name: Restore the upload key
+        if: steps.secrets.outputs.ready == 'true'
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
@@ -60,27 +93,36 @@ jobs:
 
       - name: Work out the version
         id: version
+        if: steps.secrets.outputs.ready == 'true'
         run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="0.0-manual"; fi
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          # A tag sets the version name; a push to main keeps the one in app/build.gradle.kts.
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "name_arg=-PVERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "label=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name_arg=" >> "$GITHUB_OUTPUT"
+            echo "label=main" >> "$GITHUB_OUTPUT"
+          fi
           echo "code=$((GITHUB_RUN_NUMBER + VERSION_CODE_OFFSET))" >> "$GITHUB_OUTPUT"
 
       - name: Build the signed bundle
+        if: steps.secrets.outputs.ready == 'true'
         run: >
           ./gradlew :app:bundleRelease --no-daemon
-          -PVERSION_NAME=${{ steps.version.outputs.name }}
+          ${{ steps.version.outputs.name_arg }}
           -PVERSION_CODE=${{ steps.version.outputs.code }}
 
       - name: Keep the bundle and the R8 mapping
+        if: steps.secrets.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: release-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}
+          name: release-${{ steps.version.outputs.label }}-${{ steps.version.outputs.code }}
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/mapping/release/mapping.txt
 
       - name: Upload to Google Play
-        if: github.ref_type == 'tag'
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'workflow_dispatch'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

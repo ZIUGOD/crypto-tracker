@@ -1,0 +1,45 @@
+name: Update the Play Store listing
+
+# Publishes the texts of PLAY_LISTING.md (name, short and full description; English and Portuguese) to the
+# Play Console whenever that file changes on main. Screenshots and the icon are not touched: they stay manual.
+# Needs the same PLAY_SERVICE_ACCOUNT_JSON secret as the release (see issue #9), with the
+# "Manage store presence" permission.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "PLAY_LISTING.md"
+      - "scripts/play-listing.mjs"
+  workflow_dispatch:
+
+env:
+  PLAY_PACKAGE: com.cryptotrackerapp
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check the file and the script
+        run: |
+          node --test scripts/play-listing.test.mjs
+          node scripts/play-listing.mjs --dry-run
+      - name: Publish the listing
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "::notice title=Listing not published::The Play service account secret is not set yet (see issue #9)."
+            exit 0
+          fi
+          node scripts/play-listing.mjs

@@ -18,10 +18,11 @@ android {
         minSdk = 28
         targetSdk = 37
         // The release workflow (.github/workflows/release.yml) passes -PVERSION_CODE (a number that
-        // only grows) and -PVERSION_NAME (from the git tag). The defaults are for local builds only:
-        // a local bundle must never be uploaded unless these two values were bumped by hand.
+        // only grows) and, for a tag, -PVERSION_NAME. A push to main keeps the default name below, so bump it
+        // here for a new user-visible version. The code default is for local builds only: a local bundle must
+        // never be uploaded unless it was bumped by hand.
         versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(3).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.1").get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.2").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
