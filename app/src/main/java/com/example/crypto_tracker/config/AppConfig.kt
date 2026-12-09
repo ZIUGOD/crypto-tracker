@@ -185,6 +185,9 @@ object AppConfig {
         /** Size of the topic's coin logo at the start of each headline. */
         const val TOPIC_LOGO_SIZE_DP = 28
 
+        /** Thickness of the line that runs down from the logo along an open article, like a comment thread. */
+        const val THREAD_LINE_DP = 2
+
         /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
         const val SUMMARY_MAX_CHARS = 500
     }

@@ -8,19 +8,26 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -103,7 +110,7 @@ private fun NewsCardSummary(
             .clickable(onClick = onToggle)
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         // The coin this is about, so a glance says what is being read.
         CoinBadge(logoUrl, topic.name.take(1), AppConfig.News.TOPIC_LOGO_SIZE_DP.dp)
@@ -155,52 +162,74 @@ private fun sourceLine(article: NewsArticle, nowMillis: Long): String {
 
 @Composable
 private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
-    val context = LocalContext.current
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    Column(
+    // Like a reply thread: a line runs down from the coin logo and the details sit beside it, lined up with the title.
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .padding(start = 12.dp, end = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-        if (article.imageUrl != null) {
-            AsyncImage(
-                model = article.imageUrl,
-                contentDescription = null, // Decorative: the title says what the article is about
-                contentScale = ContentScale.Crop,
+        Box(
+            modifier = Modifier
+                .width(AppConfig.News.TOPIC_LOGO_SIZE_DP.dp)
+                .fillMaxHeight(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(MaterialTheme.shapes.medium)
+                    .width(AppConfig.News.THREAD_LINE_DP.dp)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.outlineVariant)
             )
         }
-        if (article.summary.isNotBlank()) {
-            // Long-press to select and copy the lead; the buttons stay out of it.
-            SelectionContainer {
-                Text(
-                    text = article.summary,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            NewsCardBody(article, onCollapse)
         }
-        // Reading happens on the publisher's page, either in a window over the app or in the browser.
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilledTonalButton(
-                onClick = { openArticleInApp(context, article.url, dark) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(text = stringResource(R.string.news_read_in_app))
-            }
-            TextButton(
-                onClick = { openArticleInBrowser(context, article.url) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(text = stringResource(R.string.news_open_in_browser, article.source))
-            }
-        }
-        CollapseBar(onCollapse)
     }
+}
+
+/** The open article's content: cover, lead, the two ways to read it and the collapse arrow. */
+@Composable
+private fun ColumnScope.NewsCardBody(article: NewsArticle, onCollapse: () -> Unit) {
+    val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    if (article.imageUrl != null) {
+        AsyncImage(
+            model = article.imageUrl,
+            contentDescription = null, // Decorative: the title says what the article is about
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(MaterialTheme.shapes.medium)
+        )
+    }
+    if (article.summary.isNotBlank()) {
+        // Long-press to select and copy the lead; the buttons stay out of it.
+        SelectionContainer {
+            Text(
+                text = article.summary,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+    // Reading happens on the publisher's page, either in a window over the app or in the browser.
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FilledTonalButton(
+            onClick = { openArticleInApp(context, article.url, dark) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.news_read_in_app))
+        }
+        TextButton(
+            onClick = { openArticleInBrowser(context, article.url) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.news_open_in_browser, article.source))
+        }
+    }
+    CollapseBar(onCollapse)
 }
