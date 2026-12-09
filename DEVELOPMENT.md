@@ -21,7 +21,7 @@ ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type
 ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
 ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, AboutSection
-ui/news/       NewsScreen (placeholder)
+ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
 ```
 
 ## Where to change things

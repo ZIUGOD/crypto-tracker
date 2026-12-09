@@ -2,6 +2,7 @@ package com.example.crypto_tracker.config
 
 import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.BuildConfig
+import com.example.crypto_tracker.data.model.NewsTopic
 
 /**
  * Centralized Application Configuration object.
@@ -151,6 +152,40 @@ object AppConfig {
         const val CACHED_DATE_TIME_PATTERN = "dd/MM HH:mm"
     }
 
+    // News tab
+    object News {
+        /** Name shown under each headline and in the footer; the feed below belongs to this publisher. */
+        const val SOURCE_NAME = "Cointelegraph"
+
+        /** One tag feed per topic; %s is the topic id. English only for now. */
+        const val FEED_URL_TEMPLATE = "https://cointelegraph.com/rss/tag/%s"
+
+        /** Headlines kept and shown per topic. */
+        const val ARTICLES_PER_TOPIC = 5
+
+        /**
+         * Saved news younger than this are shown as they are, without a request. They are only refreshed when
+         * the user comes to the tab, so nothing changes under someone who is reading.
+         */
+        const val REFRESH_INTERVAL_HOURS = 12L
+
+        /** Always listed first and loaded when the tab opens. */
+        const val DEFAULT_TOPIC_ID = "bitcoin"
+
+        /** Topics the user can switch between; all but the default are fetched only once chosen. */
+        val TOPICS = listOf(
+            NewsTopic("bitcoin", "Bitcoin"),
+            NewsTopic("ethereum", "Ethereum"),
+            NewsTopic("xrp", "XRP"),
+            NewsTopic("bnb", "BNB"),
+            NewsTopic("solana", "Solana"),
+            NewsTopic("dogecoin", "Dogecoin")
+        )
+
+        /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
+        const val SUMMARY_MAX_CHARS = 500
+    }
+
     // Notification & Portfolio Limits
     object Notifications {
         /** Maximum number of cryptocurrencies allowed for notification pinning */
@@ -235,5 +270,6 @@ object AppConfig {
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
+        const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
     }
 }

@@ -75,8 +75,21 @@
     <!-- News -->
     <string name="news_title">Market News</string>
     <string name="news_subtitle">Latest headlines and market updates</string>
-    <string name="news_under_construction_title">Under Construction</string>
-    <string name="news_under_construction_body">The news section is currently under active development. Real-time market news and crypto insights will be available here soon!</string>
+    <string name="news_status_updating">Updating news...</string>
+    <string name="news_status_updated">Updated: %1$s</string>
+    <string name="news_status_saved">Saved news from %1$s</string>
+    <string name="news_loading">Loading the latest headlines...</string>
+    <string name="news_error_no_connection_title">No internet connection</string>
+    <string name="news_error_no_connection_hint">Connect to the internet to load the news.</string>
+    <string name="news_error_unavailable_title">News is unavailable</string>
+    <string name="news_error_unavailable_hint">Could not load the headlines. Please try again in a moment.</string>
+    <string name="news_expand_article">Show article summary</string>
+    <string name="news_read_full_article">Read the full article on %1$s ↗</string>
+    <string name="news_footer">Headlines from %1$s, in English. Tap one to read it; the full article opens on their site.</string>
+    <string name="news_age_now">Just now</string>
+    <string name="news_age_minutes">%1$d min ago</string>
+    <string name="news_age_hours">%1$d h ago</string>
+    <string name="news_age_days">%1$d d ago</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

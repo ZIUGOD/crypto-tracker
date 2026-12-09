@@ -20,7 +20,9 @@ object UrlConnectionGet : HttpGet {
             requestMethod = "GET"
             connectTimeout = AppConfig.Network.CONNECT_TIMEOUT_MS
             readTimeout = AppConfig.Network.READ_TIMEOUT_MS
-            setRequestProperty("Accept", "application/json")
+            // JSON from the price providers, RSS from the news feed.
+            setRequestProperty("Accept", "application/json, application/rss+xml;q=0.9, */*;q=0.5")
+            setRequestProperty("User-Agent", "CryptoTracker-Android")
         }
         try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {

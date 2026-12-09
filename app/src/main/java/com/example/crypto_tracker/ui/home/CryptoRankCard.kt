@@ -61,14 +61,14 @@ import java.util.Locale
 
 // Smooth, unhurried curves; durations come from AppConfig.Design. The fade trails the size on the way
 // in (text appears once there is room) and leads it on the way out (text is gone before the card closes).
-private val ExpandSizeSpec = tween<IntSize>(AppConfig.Design.CARD_EXPAND_DURATION_MS, easing = FastOutSlowInEasing)
-private val ExpandFadeSpec = tween<Float>(
+internal val ExpandSizeSpec = tween<IntSize>(AppConfig.Design.CARD_EXPAND_DURATION_MS, easing = FastOutSlowInEasing)
+internal val ExpandFadeSpec = tween<Float>(
     AppConfig.Design.CARD_EXPAND_DURATION_MS,
     delayMillis = AppConfig.Design.CARD_EXPAND_DURATION_MS / 5,
     easing = LinearOutSlowInEasing
 )
-private val CollapseSizeSpec = tween<IntSize>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS, easing = FastOutSlowInEasing)
-private val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS * 2 / 3, easing = FastOutLinearInEasing)
+internal val CollapseSizeSpec = tween<IntSize>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS, easing = FastOutSlowInEasing)
+internal val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS * 2 / 3, easing = FastOutLinearInEasing)
 
 /**
  * One row of the market ranking. Collapsed: rank, logo, name, price, 24h change and the pin switch.

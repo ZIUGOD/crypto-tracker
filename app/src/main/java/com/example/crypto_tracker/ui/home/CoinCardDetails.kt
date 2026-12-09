@@ -69,7 +69,7 @@ internal fun CardDetails(coin: CryptoCoin, onCollapse: () -> Unit) {
 
 /** Full-width bottom edge of the open card: an up arrow that closes the details. */
 @Composable
-private fun CollapseBar(onCollapse: () -> Unit) {
+internal fun CollapseBar(onCollapse: () -> Unit) {
     IconButton(
         onClick = onCollapse,
         modifier = Modifier.fillMaxWidth()

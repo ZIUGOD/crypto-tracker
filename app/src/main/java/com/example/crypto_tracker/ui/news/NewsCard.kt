@@ -1,0 +1,181 @@
+package com.example.crypto_tracker.ui.news
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.ui.home.CollapseBar
+import com.example.crypto_tracker.ui.home.CollapseFadeSpec
+import com.example.crypto_tracker.ui.home.CollapseSizeSpec
+import com.example.crypto_tracker.ui.home.ExpandFadeSpec
+import com.example.crypto_tracker.ui.home.ExpandSizeSpec
+
+/** Longest headline shown in the closed card; longer ones end in an ellipsis (the open card shows it all). */
+private const val CLOSED_TITLE_MAX_LINES = 3
+
+/**
+ * One headline. Closed: source, age and the title. Open: also the cover image, the lead (selectable, so it can
+ * be copied) and a button to read the article on the publisher's site. Opens with a tap and closes only with
+ * its bottom arrow or when another article opens, like the coin cards.
+ */
+@Composable
+internal fun NewsCard(
+    article: NewsArticle,
+    isExpanded: Boolean,
+    nowMillis: Long,
+    onToggleExpand: () -> Unit,
+    shape: Shape
+) {
+    Surface(
+        onClick = onToggleExpand,
+        enabled = !isExpanded,
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column {
+            NewsCardSummary(article, isExpanded, nowMillis)
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
+                exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
+            ) {
+                NewsCardDetails(article, onCollapse = onToggleExpand)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewsCardSummary(article: NewsArticle, isExpanded: Boolean, nowMillis: Long) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = sourceLine(article, nowMillis),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = if (isExpanded) Int.MAX_VALUE else CLOSED_TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        val arrowRotation by animateFloatAsState(
+            targetValue = if (isExpanded) 180f else 0f,
+            animationSpec = tween(
+                if (isExpanded) AppConfig.Design.CARD_EXPAND_DURATION_MS else AppConfig.Design.CARD_COLLAPSE_DURATION_MS,
+                easing = FastOutSlowInEasing
+            ),
+            label = "newsArrowRotation"
+        )
+        Icon(
+            imageVector = Icons.Outlined.KeyboardArrowDown,
+            // A state indicator once open; the collapse control is the button at the bottom of the card.
+            contentDescription = if (isExpanded) null else stringResource(R.string.news_expand_article),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .size(20.dp)
+                .rotate(arrowRotation)
+        )
+    }
+}
+
+/** "Cointelegraph · 3 h ago"; just the source when the article has no date. */
+@Composable
+private fun sourceLine(article: NewsArticle, nowMillis: Long): String {
+    val age = when (val age = newsAge(article.publishedAtMillis, nowMillis)) {
+        null -> null
+        NewsAge.JustNow -> stringResource(R.string.news_age_now)
+        is NewsAge.Minutes -> stringResource(R.string.news_age_minutes, age.count)
+        is NewsAge.Hours -> stringResource(R.string.news_age_hours, age.count)
+        is NewsAge.Days -> stringResource(R.string.news_age_days, age.count)
+    }
+    return if (age == null) article.source else "${article.source} · $age"
+}
+
+@Composable
+private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+        if (article.imageUrl != null) {
+            AsyncImage(
+                model = article.imageUrl,
+                contentDescription = null, // Decorative: the title says what the article is about
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f)
+                    .clip(MaterialTheme.shapes.medium)
+            )
+        }
+        if (article.summary.isNotBlank()) {
+            // Long-press to select and copy the lead; the buttons stay out of it.
+            SelectionContainer {
+                Text(
+                    text = article.summary,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        FilledTonalButton(
+            onClick = { uriHandler.openUri(article.url) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.news_read_full_article, article.source))
+        }
+        CollapseBar(onCollapse)
+    }
+}
