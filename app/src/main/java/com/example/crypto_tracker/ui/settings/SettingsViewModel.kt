@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.auth.GoogleSignIn
 import com.example.crypto_tracker.auth.SignInResult
+import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.LanguagePreferences
 import com.example.crypto_tracker.data.preferences.LanguageStore
@@ -16,6 +17,15 @@ import com.example.crypto_tracker.data.preferences.SessionStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.data.preferences.ThemeStore
+import com.example.crypto_tracker.notification.CryptoNotificationManager
+import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NotificationMode
+import com.example.crypto_tracker.notification.NotificationPreferences
+import com.example.crypto_tracker.notification.NotificationSettingsStore
+import com.example.crypto_tracker.notification.PriceNotifier
+import com.example.crypto_tracker.notification.PriceSync
+import com.example.crypto_tracker.notification.WorkManagerPriceSync
+import com.example.crypto_tracker.notification.validPeriodicInterval
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -34,6 +44,8 @@ data class SettingsUiState(
     val themeMode: ThemeMode,
     val dynamicColor: Boolean,
     val language: AppLanguage,
+    val notificationMode: NotificationMode,
+    val notificationIntervalMinutes: Long,
     val account: AccountState,
     val privacyAccepted: Boolean = false,
     val isSigningIn: Boolean = false
@@ -48,11 +60,21 @@ sealed interface SettingsEvent {
     data object SignInFailed : SettingsEvent
 }
 
-/** Owns theme and language choice and account/session state for the Settings screen. */
+/**
+ * Owns theme, language and notification-mode choices and account/session state for the Settings screen.
+ * Changing how notifications behave also re-times the background job and replaces what is on screen.
+ */
 class SettingsViewModel(
     private val themeStore: ThemeStore,
     private val languageStore: LanguageStore,
-    private val sessionStore: SessionStore
+    private val sessionStore: SessionStore,
+    private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings(),
+    private val notifier: PriceNotifier = object : PriceNotifier {
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+    },
+    private val priceSync: PriceSync = PriceSync.None,
+    /** The background job only runs while a coin is pinned, so its schedule depends on this. */
+    private val hasPinnedCoins: () -> Boolean = { false }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -60,6 +82,8 @@ class SettingsViewModel(
             themeMode = themeStore.getThemeMode(),
             dynamicColor = themeStore.getDynamicColor(),
             language = languageStore.getLanguage(),
+            notificationMode = notificationSettings.getMode(),
+            notificationIntervalMinutes = notificationSettings.getIntervalMinutes(),
             account = loadAccount()
         )
     )
@@ -81,6 +105,29 @@ class SettingsViewModel(
     fun setLanguage(language: AppLanguage) {
         languageStore.setLanguage(language)
         _uiState.update { it.copy(language = language) }
+    }
+
+    /**
+     * Fixed -> periodic removes the ongoing notification (the next one arrives with the job); periodic -> fixed
+     * brings it back right away.
+     */
+    fun setNotificationMode(mode: NotificationMode) {
+        if (mode == _uiState.value.notificationMode) return
+        notificationSettings.setMode(mode)
+        _uiState.update { it.copy(notificationMode = mode) }
+        priceSync.setEnabled(hasPinnedCoins())
+        when (mode) {
+            NotificationMode.PERIODIC -> notifier.cancel()
+            NotificationMode.FIXED -> if (hasPinnedCoins()) priceSync.refreshNow()
+        }
+    }
+
+    fun setNotificationInterval(minutes: Long) {
+        val valid = validPeriodicInterval(minutes)
+        if (valid == _uiState.value.notificationIntervalMinutes) return
+        notificationSettings.setIntervalMinutes(valid)
+        _uiState.update { it.copy(notificationIntervalMinutes = valid) }
+        if (_uiState.value.notificationMode == NotificationMode.PERIODIC) priceSync.setEnabled(hasPinnedCoins())
     }
 
     fun setPrivacyAccepted(accepted: Boolean) {
@@ -123,7 +170,16 @@ class SettingsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) as Application
-                SettingsViewModel(ThemePreferences(app), LanguagePreferences(app), SessionManager(app))
+                val notificationPrefs = NotificationPreferences(app)
+                SettingsViewModel(
+                    ThemePreferences(app),
+                    LanguagePreferences(app),
+                    SessionManager(app),
+                    notificationSettings = notificationPrefs,
+                    notifier = CryptoNotificationManager(app, notificationPrefs),
+                    priceSync = WorkManagerPriceSync(app, notificationPrefs),
+                    hasPinnedCoins = { notificationPrefs.getSelectedCoinIds().isNotEmpty() }
+                )
             }
         }
     }

@@ -35,4 +35,7 @@ interface NotificationPromptStore {
 interface PriceNotifier {
     /** Shows one notification per selected coin and cancels the ones that are no longer selected. */
     fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>)
+
+    /** Removes the price notification from the bar, e.g. when the user changes how it behaves. */
+    fun cancel() = Unit
 }

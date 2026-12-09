@@ -111,6 +111,14 @@ fun SettingsScreen(
             }
         }
 
+        SectionHeader(stringResource(R.string.settings_section_notifications))
+        NotificationSection(
+            mode = uiState.notificationMode,
+            intervalMinutes = uiState.notificationIntervalMinutes,
+            onModeSelected = viewModel::setNotificationMode,
+            onIntervalSelected = viewModel::setNotificationInterval
+        )
+
         SectionHeader(stringResource(R.string.settings_section_general))
         LanguageSection(
             selected = uiState.language,

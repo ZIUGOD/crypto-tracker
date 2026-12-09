@@ -14,6 +14,8 @@ package com.example.crypto_tracker.data.model
  * @property low24hUsd Lowest price reached in the last 24 hours in USD.
  * @property marketCapUsd Total market capitalization in USD.
  * @property totalVolumeUsd Total 24h trading volume in USD.
+ * @property priceHistory24h Hourly prices in USD of the last 24 hours, oldest first; empty when the
+ * provider sends none.
  */
 data class CryptoCoin(
     val id: String,
@@ -26,5 +28,6 @@ data class CryptoCoin(
     val high24hUsd: Double? = null,
     val low24hUsd: Double? = null,
     val marketCapUsd: Double? = null,
-    val totalVolumeUsd: Double? = null
+    val totalVolumeUsd: Double? = null,
+    val priceHistory24h: List<Double> = emptyList()
 )

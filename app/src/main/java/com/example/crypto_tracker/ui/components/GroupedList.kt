@@ -178,26 +178,27 @@ fun SwitchCard(
     }
 }
 
-/** Material 3 switch with an icon in the thumb while it is on. */
+/** Material 3 switch with an icon in the thumb: [checkedIcon] while on, [uncheckedIcon] (if any) while off. */
 @Composable
 fun AppSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    checkedIcon: ImageVector = Icons.Default.Check
+    checkedIcon: ImageVector = Icons.Default.Check,
+    uncheckedIcon: ImageVector? = null
 ) {
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
-        thumbContent = if (checked) {
+        thumbContent = (if (checked) checkedIcon else uncheckedIcon)?.let { icon ->
             {
                 Icon(
-                    imageVector = checkedIcon,
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize)
                 )
             }
-        } else null
+        }
     )
 }

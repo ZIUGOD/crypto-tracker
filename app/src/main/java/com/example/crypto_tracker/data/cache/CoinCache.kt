@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.repository.priceHistoryOf
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -69,6 +70,7 @@ internal object CoinCacheJson {
                 put("low24h", coin.low24hUsd ?: JSONObject.NULL)
                 put("marketCap", coin.marketCapUsd ?: JSONObject.NULL)
                 put("volume", coin.totalVolumeUsd ?: JSONObject.NULL)
+                put("history24h", JSONArray(coin.priceHistory24h))
             })
         }
     }.toString()
@@ -88,7 +90,8 @@ internal object CoinCacheJson {
                 high24hUsd = obj.optDoubleOrNull("high24h"),
                 low24hUsd = obj.optDoubleOrNull("low24h"),
                 marketCapUsd = obj.optDoubleOrNull("marketCap"),
-                totalVolumeUsd = obj.optDoubleOrNull("volume")
+                totalVolumeUsd = obj.optDoubleOrNull("volume"),
+                priceHistory24h = priceHistoryOf(obj.optJSONArray("history24h")) // Absent in older caches
             )
         }
     }

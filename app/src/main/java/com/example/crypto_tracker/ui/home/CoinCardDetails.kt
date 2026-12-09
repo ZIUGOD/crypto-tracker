@@ -5,8 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,32 +30,55 @@ import com.example.crypto_tracker.format.formatCurrencyUsd
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FinancialText
 
-/** Expanded content: summary, four market stats and the web-details link. */
+/** Expanded content: 24h chart, summary, four market stats and the web-details link. */
 @Composable
-internal fun CardDetails(coin: CryptoCoin) {
+internal fun CardDetails(coin: CryptoCoin, onCollapse: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            .padding(start = 12.dp, end = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = coinDescription(coin),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(12.dp)
-            )
-        }
+        PriceChart(coin)
 
-        MarketStats(coin)
+        // Long-press to select and copy the description and the stats; the buttons stay out of it.
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = coinDescription(coin),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+
+                MarketStats(coin)
+            }
+        }
         WebDetailsLink(coin.id)
+        CollapseBar(onCollapse)
+    }
+}
+
+/** Full-width bottom edge of the open card: an up arrow that closes the details. */
+@Composable
+private fun CollapseBar(onCollapse: () -> Unit) {
+    IconButton(
+        onClick = onCollapse,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.KeyboardArrowUp,
+            contentDescription = stringResource(R.string.coin_collapse_details),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

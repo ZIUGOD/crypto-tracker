@@ -14,6 +14,11 @@ class CoinGeckoUrlTest {
     }
 
     @Test
+    fun theSparklineIsRequestedOnlyWhenTheChartIsOn() {
+        assertTrue(AppConfig.Network.coinGeckoTopCoinsUrl("").contains("&sparkline=${AppConfig.Market.SHOW_PRICE_CHART}"))
+    }
+
+    @Test
     fun withAKey_itIsAppendedAndEncoded() {
         val url = AppConfig.Network.coinGeckoTopCoinsUrl("CG-a b&c")
 

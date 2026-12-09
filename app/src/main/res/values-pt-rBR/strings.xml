@@ -27,6 +27,10 @@
     <!-- Coin card -->
     <string name="coin_expand_details">Expandir detalhes</string>
     <string name="coin_collapse_details">Recolher detalhes</string>
+    <string name="coin_chart_title">Últimas 24 horas</string>
+    <string name="coin_chart_start">24h antes</string>
+    <string name="coin_chart_end">Mais recente</string>
+    <string name="coin_chart_description">Gráfico de preço de %1$s nas últimas 24 horas</string>
     <string name="coin_stat_high_24h">Máx. 24h</string>
     <string name="coin_stat_low_24h">Mín. 24h</string>
     <string name="coin_stat_market_cap">Cap. de Mercado</string>
@@ -70,6 +74,17 @@
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
     <string name="settings_section_display">Tela</string>
+    <string name="settings_section_notifications">Notificações</string>
+
+    <string name="notification_mode_title">Notificação de preços</string>
+    <string name="notification_mode_fixed">Fixa</string>
+    <string name="notification_mode_periodic">Periódica</string>
+    <string name="notification_mode_fixed_description">Fica na barra de notificações e mantém os preços fixados sempre atualizados</string>
+    <string name="notification_mode_periodic_description">Chega de tempos em tempos e pode ser dispensada; nada fica na barra</string>
+    <string name="notification_interval_title">Tempo entre as notificações</string>
+    <string name="notification_interval_description">O Android pode atrasar uma notificação alguns minutos para economizar bateria</string>
+    <string name="notification_interval_minutes">%1$d min</string>
+    <string name="notification_interval_hours">%1$d h</string>
     <string name="settings_section_general">Geral</string>
 
     <string name="theme_title">Tema</string>

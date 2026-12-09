@@ -7,12 +7,28 @@ import com.example.crypto_tracker.config.AppConfig
  * SharedPreferences-backed [PinnedCoinsStore] and [NotificationPromptStore]. Holds up to
  * [AppConfig.Notifications.MAX_NOTIFIED_COINS] pinned coins.
  */
-class NotificationPreferences(context: Context) : PinnedCoinsStore, NotificationPromptStore {
+class NotificationPreferences(context: Context) : PinnedCoinsStore, NotificationPromptStore, NotificationSettingsStore {
     private val prefs = context.getSharedPreferences(AppConfig.Storage.PREF_NAME_NOTIFICATIONS, Context.MODE_PRIVATE)
 
     private companion object {
         const val KEY_SELECTED_IDS = "selected_coin_ids"
         const val KEY_PERMISSION_REQUESTED = "permission_requested"
+        const val KEY_MODE = "notification_mode"
+        const val KEY_INTERVAL_MINUTES = "periodic_interval_minutes"
+    }
+
+    override fun getMode(): NotificationMode = NotificationMode.fromStored(prefs.getString(KEY_MODE, null))
+
+    override fun setMode(mode: NotificationMode) {
+        prefs.edit().putString(KEY_MODE, mode.name).apply()
+    }
+
+    override fun getIntervalMinutes(): Long = validPeriodicInterval(
+        prefs.getLong(KEY_INTERVAL_MINUTES, AppConfig.Notifications.DEFAULT_PERIODIC_INTERVAL_MINUTES)
+    )
+
+    override fun setIntervalMinutes(minutes: Long) {
+        prefs.edit().putLong(KEY_INTERVAL_MINUTES, validPeriodicInterval(minutes)).apply()
     }
 
     override fun hasSelection(): Boolean = prefs.contains(KEY_SELECTED_IDS)

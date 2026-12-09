@@ -49,6 +49,19 @@ object AppConfig {
 
         /** How long a coin card takes to close its details; a bit shorter than opening feels natural. */
         const val CARD_COLLAPSE_DURATION_MS = 350
+
+        /** Height of the 24h price chart inside an open coin card, and the thickness of its line. */
+        const val PRICE_CHART_HEIGHT_DP = 72
+        const val PRICE_CHART_LINE_DP = 2
+
+        /** Opacity of the tint under the chart line, at its strongest (top). */
+        const val PRICE_CHART_FILL_ALPHA = 0.25f
+
+        /**
+         * Smallest price swing the chart's height stands for, as a percentage of the price. Without it a
+         * stablecoin moving 0.05% would be drawn like a crash.
+         */
+        const val PRICE_CHART_MIN_RANGE_PERCENT = 1.0
     }
 
     // Bottom Navigation Bar Configuration
@@ -64,6 +77,18 @@ object AppConfig {
     object Market {
         /** How many top-ranked coins are requested and displayed. */
         const val TOP_COINS_COUNT = 10
+
+        /**
+         * Show a 24h price chart in the open coin card. The history comes with CoinGecko's list (no extra
+         * request, but a larger answer); false stops asking for it. The CoinPaprika fallback has none.
+         */
+        const val SHOW_PRICE_CHART = true
+
+        /** Hourly prices kept per coin for the chart. */
+        const val PRICE_HISTORY_HOURS = 24
+
+        /** With fewer valid prices than this there is no chart, rather than a misleading one. */
+        const val PRICE_HISTORY_MIN_POINTS = 12
     }
 
     // Network & API Endpoints
@@ -78,7 +103,7 @@ object AppConfig {
          */
         fun coinGeckoTopCoinsUrl(apiKey: String): String {
             val base = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc" +
-                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=false"
+                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=${Market.SHOW_PRICE_CHART}"
             return if (apiKey.isBlank()) base else "$base&x_cg_demo_api_key=${java.net.URLEncoder.encode(apiKey, "UTF-8")}"
         }
 
@@ -148,6 +173,16 @@ object AppConfig {
 
         /** The single notification that summarizes every pinned coin. */
         const val SUMMARY_NOTIFICATION_ID = 2000
+
+        /**
+         * Intervals offered for periodic notifications, in minutes. WorkManager cannot go below 15, and
+         * Android may delay a run by a few minutes to save battery, so shorter steps would be a promise
+         * the system does not keep; the fixed notification is the choice for always-fresh prices.
+         */
+        val PERIODIC_INTERVAL_OPTIONS_MINUTES = listOf(30L, 60L, 180L, 360L, 720L)
+
+        /** Interval preselected when the user switches to periodic notifications. */
+        const val DEFAULT_PERIODIC_INTERVAL_MINUTES = 60L
     }
 
     // Advertising

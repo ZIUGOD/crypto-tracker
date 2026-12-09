@@ -21,6 +21,9 @@ import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationPromptStore
 import com.example.crypto_tracker.notification.PinnedCoinsStore
 import com.example.crypto_tracker.notification.PriceNotifier
+import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NotificationMode
+import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import kotlinx.coroutines.delay
@@ -117,7 +120,9 @@ class HomeViewModel(
     cache: CoinCache = CoinCache.None,
     /** Turns the background sync on while at least one coin is pinned and off otherwise. */
     private val priceSync: PriceSync = PriceSync.None,
-    private val promptStore: NotificationPromptStore = NotificationPromptStore.None
+    private val promptStore: NotificationPromptStore = NotificationPromptStore.None,
+    /** Decides whether the app itself keeps the notification fresh (fixed) or leaves it to the background job. */
+    private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings()
 ) : ViewModel() {
 
     private val timeFormat = SimpleDateFormat(AppConfig.Timing.LAST_UPDATED_TIME_PATTERN, Locale.getDefault())
@@ -234,7 +239,7 @@ class HomeViewModel(
 
     private fun postFreshPrices() {
         val state = _uiState.value as? HomeUiState.Success ?: return
-        if (!state.isStale) notifier.showPortfolioNotification(state.coins, _pinnedCoinIds.value)
+        if (!state.isStale) updateNotification(state.coins, _pinnedCoinIds.value)
     }
 
     /**
@@ -251,7 +256,15 @@ class HomeViewModel(
         _pinnedCoinIds.value = coinIds
         pinnedStore.setSelectedCoinIds(coinIds)
         priceSync.setEnabled(coinIds.isNotEmpty())
-        (_uiState.value as? HomeUiState.Success)?.let { notifier.showPortfolioNotification(it.coins, coinIds) }
+        (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it.coins, coinIds) }
+    }
+
+    /**
+     * Fixed mode: the app refreshes the ongoing notification whenever it has new prices. Periodic mode: only the
+     * background job posts, on its own interval, so browsing the app never produces notifications.
+     */
+    private fun updateNotification(coins: List<CryptoCoin>, pinned: Set<String>) {
+        if (notificationSettings.getMode() == NotificationMode.FIXED) notifier.showPortfolioNotification(coins, pinned)
     }
 
     /** Serialized so a manual refresh never overlaps a polling tick. */
@@ -271,7 +284,7 @@ class HomeViewModel(
         if (!pinnedStore.hasSelection() && coins.isNotEmpty()) {
             pinDefaultCoins(coins)
         } else {
-            notifier.showPortfolioNotification(coins, _pinnedCoinIds.value)
+            updateNotification(coins, _pinnedCoinIds.value)
         }
     }
 
@@ -315,7 +328,8 @@ class HomeViewModel(
                     isAppActive = appInForeground(),
                     cache = cache,
                     priceSync = WorkManagerPriceSync(app),
-                    promptStore = notificationPrefs
+                    promptStore = notificationPrefs,
+                    notificationSettings = notificationPrefs
                 )
             }
         }

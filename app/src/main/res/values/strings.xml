@@ -34,6 +34,10 @@
     <!-- Coin card -->
     <string name="coin_expand_details">Expand details</string>
     <string name="coin_collapse_details">Collapse details</string>
+    <string name="coin_chart_title">Last 24 hours</string>
+    <string name="coin_chart_start">24h earlier</string>
+    <string name="coin_chart_end">Latest</string>
+    <string name="coin_chart_description">%1$s price chart for the last 24 hours</string>
     <string name="coin_stat_high_24h">24h High</string>
     <string name="coin_stat_low_24h">24h Low</string>
     <string name="coin_stat_market_cap">Market Cap</string>
@@ -78,6 +82,17 @@
     <string name="settings_title">Settings</string>
     <string name="settings_section_display">Display</string>
     <string name="settings_section_general">General</string>
+    <string name="settings_section_notifications">Notifications</string>
+
+    <string name="notification_mode_title">Price notification</string>
+    <string name="notification_mode_fixed">Fixed</string>
+    <string name="notification_mode_periodic">Periodic</string>
+    <string name="notification_mode_fixed_description">Stays in the notification bar and keeps your pinned prices up to date</string>
+    <string name="notification_mode_periodic_description">Arrives now and then and can be dismissed; nothing stays in the bar</string>
+    <string name="notification_interval_title">Time between notifications</string>
+    <string name="notification_interval_description">Android may delay one by a few minutes to save battery</string>
+    <string name="notification_interval_minutes">%1$d min</string>
+    <string name="notification_interval_hours">%1$d h</string>
 
     <string name="theme_title">Theme</string>
     <string name="theme_description">OLED uses true black, which saves power on OLED screens</string>

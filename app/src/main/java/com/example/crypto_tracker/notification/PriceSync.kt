@@ -18,7 +18,11 @@ import java.util.concurrent.TimeUnit
  * (a pinned coin); otherwise every install would poll the price providers for nothing.
  */
 fun interface PriceSync {
+    /** Starts (with the cadence of the chosen notification mode), re-times or stops the background sync. */
     fun setEnabled(enabled: Boolean)
+
+    /** Runs one sync as soon as possible, e.g. so a notification shows right after a settings change. */
+    fun refreshNow() = Unit
 
     companion object {
         /** Does nothing; the default for tests and previews. */
@@ -26,20 +30,26 @@ fun interface PriceSync {
     }
 }
 
-/** WorkManager implementation: a 15-minute periodic job, plus a one-off refresh for the notification action. */
-class WorkManagerPriceSync(context: Context) : PriceSync {
+/**
+ * WorkManager implementation: a periodic job whose interval follows the notification mode (15 minutes for the
+ * fixed notification, the chosen interval for periodic ones), plus a one-off refresh for the notification action.
+ */
+class WorkManagerPriceSync(
+    context: Context,
+    private val settings: NotificationSettingsStore = NotificationPreferences(context)
+) : PriceSync {
     private val workManager = WorkManager.getInstance(context.applicationContext)
     private val needsNetwork = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     override fun setEnabled(enabled: Boolean) {
         if (enabled) {
-            val request = PeriodicWorkRequestBuilder<CryptoPriceWorker>(
-                AppConfig.Timing.BACKGROUND_SYNC_INTERVAL_MINUTES,
-                TimeUnit.MINUTES
-            ).setConstraints(needsNetwork).build()
+            val request = PeriodicWorkRequestBuilder<CryptoPriceWorker>(syncIntervalMinutes(settings), TimeUnit.MINUTES)
+                .setConstraints(needsNetwork)
+                .build()
+            // UPDATE keeps the running schedule when nothing changed and applies a new interval when it did.
             workManager.enqueueUniquePeriodicWork(
                 AppConfig.Timing.PERIODIC_SYNC_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 request
             )
         } else {
@@ -48,7 +58,7 @@ class WorkManagerPriceSync(context: Context) : PriceSync {
     }
 
     /** Runs the sync once, as soon as there is a network. A tap while one is already queued is ignored. */
-    fun refreshNow() {
+    override fun refreshNow() {
         val request = OneTimeWorkRequestBuilder<CryptoPriceWorker>().setConstraints(needsNetwork).build()
         workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }

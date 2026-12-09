@@ -8,6 +8,8 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.notification.NotificationPromptStore
 import com.example.crypto_tracker.notification.PinnedCoinsStore
+import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
 import kotlinx.coroutines.Dispatchers
@@ -359,6 +361,44 @@ class HomeViewModelTest {
         vm.togglePinned("coin2")
 
         assertEquals(listOf(true, true, true, false), sync.states)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun periodicMode_theAppNeverPostsTheNotificationItself() = runTest(dispatcher) {
+        val settings = InMemoryNotificationSettings(NotificationMode.PERIODIC)
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, notificationSettings = settings)
+        vm.settle()
+
+        vm.togglePinned("coin1")
+        vm.refresh()
+        vm.settle()
+
+        assertTrue(notifier.shown.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun periodicMode_pinningStillArmsTheBackgroundJob() = runTest(dispatcher) {
+        val sync = FakePriceSync()
+        val settings = InMemoryNotificationSettings(NotificationMode.PERIODIC)
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, priceSync = sync, notificationSettings = settings)
+        vm.settle()
+
+        vm.togglePinned("coin1")
+
+        assertTrue(sync.states.contains(true))
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun fixedMode_theAppKeepsPostingTheNotification() = runTest(dispatcher) {
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive)
+        vm.settle()
+
+        vm.togglePinned("coin1")
+
+        assertTrue(notifier.shown.isNotEmpty())
         vm.viewModelScope.cancel()
     }
 

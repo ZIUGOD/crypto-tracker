@@ -3,7 +3,13 @@ package com.example.crypto_tracker.ui.settings
 import androidx.lifecycle.viewModelScope
 import com.example.crypto_tracker.auth.GoogleSignIn
 import com.example.crypto_tracker.auth.SignInResult
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NotificationMode
+import com.example.crypto_tracker.notification.PriceNotifier
+import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.data.preferences.LanguageStore
 import com.example.crypto_tracker.data.preferences.SessionStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
@@ -52,6 +58,28 @@ class SettingsViewModelTest {
         override fun setLanguage(language: AppLanguage) { stored = language }
     }
 
+    private class FakeNotifier : PriceNotifier {
+        var cancels = 0
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+        override fun cancel() { cancels++ }
+    }
+
+    private class FakeSync : PriceSync {
+        val enabled = mutableListOf<Boolean>()
+        var refreshes = 0
+        override fun setEnabled(enabled: Boolean) { this.enabled += enabled }
+        override fun refreshNow() { refreshes++ }
+    }
+
+    private val notificationSettings = InMemoryNotificationSettings()
+    private val notifier = FakeNotifier()
+    private val sync = FakeSync()
+    private var pinned = true
+
+    private fun notificationViewModel() = SettingsViewModel(
+        themeStore, languageStore, sessionStore, notificationSettings, notifier, sync, hasPinnedCoins = { pinned }
+    )
+
     private val themeStore = FakeThemeStore()
     private val languageStore = FakeLanguageStore()
     private val sessionStore = FakeSessionStore()
@@ -63,6 +91,86 @@ class SettingsViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(session: FakeSessionStore = sessionStore) = SettingsViewModel(themeStore, languageStore, session)
+
+    @Test
+    fun notificationsStartFixedWithTheDefaultInterval() {
+        val state = notificationViewModel().uiState.value
+
+        assertEquals(NotificationMode.FIXED, state.notificationMode)
+        assertEquals(AppConfig.Notifications.DEFAULT_PERIODIC_INTERVAL_MINUTES, state.notificationIntervalMinutes)
+    }
+
+    @Test
+    fun switchingToPeriodic_persistsRetimesTheJobAndRemovesTheOngoingNotification() {
+        val vm = notificationViewModel()
+
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+
+        assertEquals(NotificationMode.PERIODIC, notificationSettings.getMode())
+        assertEquals(NotificationMode.PERIODIC, vm.uiState.value.notificationMode)
+        assertEquals(listOf(true), sync.enabled)
+        assertEquals(1, notifier.cancels)
+        assertEquals(0, sync.refreshes)
+    }
+
+    @Test
+    fun switchingBackToFixed_bringsTheNotificationBackRightAway() {
+        val vm = notificationViewModel()
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+
+        vm.setNotificationMode(NotificationMode.FIXED)
+
+        assertEquals(NotificationMode.FIXED, notificationSettings.getMode())
+        assertEquals(1, sync.refreshes)
+        assertEquals(1, notifier.cancels)
+    }
+
+    @Test
+    fun withNothingPinned_switchingNeverStartsTheJobOrPostsAnything() {
+        pinned = false
+        val vm = notificationViewModel()
+
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+        vm.setNotificationMode(NotificationMode.FIXED)
+
+        assertEquals(listOf(false, false), sync.enabled)
+        assertEquals(0, sync.refreshes)
+    }
+
+    @Test
+    fun choosingTheModeAlreadyActiveDoesNothing() {
+        val vm = notificationViewModel()
+
+        vm.setNotificationMode(NotificationMode.FIXED)
+
+        assertTrue(sync.enabled.isEmpty())
+        assertEquals(0, notifier.cancels)
+    }
+
+    @Test
+    fun theIntervalIsPersistedAndRetimesTheJobOnlyWhilePeriodic() {
+        val vm = notificationViewModel()
+
+        vm.setNotificationInterval(180)
+        assertEquals(180L, notificationSettings.getIntervalMinutes())
+        assertTrue("fixed mode ignores the interval", sync.enabled.isEmpty())
+
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+        vm.setNotificationInterval(360)
+
+        assertEquals(360L, vm.uiState.value.notificationIntervalMinutes)
+        assertEquals(listOf(true, true), sync.enabled)
+    }
+
+    @Test
+    fun anIntervalThatIsNotOfferedIsReplacedByTheDefault() {
+        val vm = notificationViewModel()
+        vm.setNotificationInterval(180)
+
+        vm.setNotificationInterval(7)
+
+        assertEquals(AppConfig.Notifications.DEFAULT_PERIODIC_INTERVAL_MINUTES, vm.uiState.value.notificationIntervalMinutes)
+    }
 
     @Test
     fun loadsSignedOutByDefault() {

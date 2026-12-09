@@ -51,7 +51,9 @@ object CoinParser {
             high24hUsd = obj.optDoubleOrNull("high_24h"),
             low24hUsd = obj.optDoubleOrNull("low_24h"),
             marketCapUsd = obj.optDoubleOrNull("market_cap"),
-            totalVolumeUsd = obj.optDoubleOrNull("total_volume")
+            totalVolumeUsd = obj.optDoubleOrNull("total_volume"),
+            // CoinGecko sends 7 days of hourly prices; only the last 24 hours are kept.
+            priceHistory24h = priceHistoryOf(obj.optJSONObject("sparkline_in_7d")?.optJSONArray("price"))
         )
     }
 

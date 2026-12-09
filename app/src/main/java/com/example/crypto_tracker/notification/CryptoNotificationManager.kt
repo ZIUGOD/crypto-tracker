@@ -13,11 +13,15 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
 
 /**
- * Posts one ongoing notification that summarizes every pinned coin, and removes it when none is left.
+ * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it
+ * is ongoing (cannot be swiped away); in periodic mode it is an ordinary one that alerts on every post.
  * Pinned coins missing from the latest list are left out instead of keeping a stale price on screen.
  * The notification is re-posted on every update so its time always says when the prices were fetched.
  */
-class CryptoNotificationManager(baseContext: Context) : PriceNotifier {
+class CryptoNotificationManager(
+    baseContext: Context,
+    private val settings: NotificationSettingsStore = NotificationPreferences(baseContext)
+) : PriceNotifier {
 
     // Localized with the language chosen in Settings, also when running from the background worker.
     private val context: Context = AppLocale.wrap(baseContext)
@@ -37,6 +41,7 @@ class CryptoNotificationManager(baseContext: Context) : PriceNotifier {
             return
         }
 
+        val fixed = settings.getMode() == NotificationMode.FIXED
         val summary = notificationSummary(pinned, locale)
         val expanded = NotificationCompat.InboxStyle().also { style -> summary.lines.forEach(style::addLine) }
         val notification = NotificationCompat.Builder(context, AppConfig.Notifications.CHANNEL_ID)
@@ -50,14 +55,16 @@ class CryptoNotificationManager(baseContext: Context) : PriceNotifier {
             .setWhen(System.currentTimeMillis())
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOnlyAlertOnce(true)
-            .setOngoing(true)
-            .setAutoCancel(false)
+            .setOnlyAlertOnce(fixed) // A periodic one is a new message each time and must show again.
+            .setOngoing(fixed)
+            .setAutoCancel(!fixed)
             .setContentIntent(openAppIntent())
             .addAction(0, context.getString(R.string.notification_action_refresh), refreshIntent())
             .build()
         systemManager.notify(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID, notification)
     }
+
+    override fun cancel() = systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
 
     /** Brings the existing app task forward instead of clearing it, so tapping never loses the user's place. */
     private fun openAppIntent(): PendingIntent {

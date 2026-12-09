@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -74,7 +75,8 @@ private val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURAT
  * Expanded: summary, market stats and a link to the coin's web page.
  *
  * @param isNotified Whether the coin is pinned to the notification bar.
- * @param onToggleExpand Called when the card is tapped.
+ * @param onToggleExpand Called when the closed card is tapped (opens it) and by the collapse button
+ * (closes it). Taps anywhere else on an open card do nothing.
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
  */
@@ -89,6 +91,8 @@ fun CryptoRankCard(
 ) {
     Surface(
         onClick = onToggleExpand,
+        // Open cards ignore taps: they close only with their collapse button or when another coin opens.
+        enabled = !isExpanded,
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
@@ -101,7 +105,7 @@ fun CryptoRankCard(
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin)
+                CardDetails(coin, onCollapse = onToggleExpand)
             }
         }
     }
@@ -201,7 +205,8 @@ private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
         )
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowDown,
-            contentDescription = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.coin_expand_details),
+            // Purely a state indicator when open; the real collapse control is the button at the card's bottom.
+            contentDescription = if (isExpanded) null else stringResource(R.string.coin_expand_details),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(18.dp)
@@ -260,7 +265,7 @@ private fun ChangePill(percent: Double, locale: Locale) {
     }
 }
 
-/** Pins the coin to the notification bar; the bell in the thumb shows what the switch is for. */
+/** Pins the coin to the notification bar; the thumb shows a bell when pinned and a crossed-out bell when not. */
 @Composable
 private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit) {
     val description = stringResource(R.string.coin_pin_notification, coinName)
@@ -268,6 +273,7 @@ private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Uni
         checked = isNotified,
         onCheckedChange = { onToggle() },
         modifier = Modifier.semantics { contentDescription = description },
-        checkedIcon = Icons.Default.Notifications
+        checkedIcon = Icons.Default.Notifications,
+        uncheckedIcon = Icons.Outlined.NotificationsOff
     )
 }
