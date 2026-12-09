@@ -4,7 +4,7 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 
 ## Índice
 
-[Sempre](#sempre) · [Textos da interface](#textos-da-interface) · [Preços e provedores](#preços-e-provedores-de-api) · [Notificações](#notificações) · [Login](#login-com-google) · [Anúncios](#anúncios-admob) · [Páginas legais](#páginas-legais-github-pages) · [Loja](#loja-play-console) · [Nova versão](#nova-versão-e-publicação) · [Identidade visual](#identidade-visual) · [Novo idioma](#novo-idioma) · [Segredos](#segredos-nunca-no-git)
+[Sempre](#sempre) · [Textos da interface](#textos-da-interface) · [Preços e provedores](#preços-e-provedores-de-api) · [Notificações](#notificações) · [Notícias](#notícias) · [Login](#login-com-google) · [Anúncios](#anúncios-admob) · [Páginas legais](#páginas-legais-github-pages) · [Loja](#loja-play-console) · [Nova versão](#nova-versão-e-publicação) · [Identidade visual](#identidade-visual) · [Novo idioma](#novo-idioma) · [Segredos](#segredos-nunca-no-git)
 
 ## Sempre
 
@@ -33,9 +33,18 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 - [ ] `AppConfig.Notifications` (`CHANNEL_ID`, limite de moedas fixadas, ids).
 - [ ] A importância de um canal **não muda depois de criado**: troque o `CHANNEL_ID`.
 - [ ] Ícone pequeno: `res/drawable/ic_notification.xml` (só branco; o Android pinta).
-- [ ] Intervalo em segundo plano: `AppConfig.BACKGROUND_SYNC_INTERVAL_MINUTES`.
+- [ ] Intervalo em segundo plano: `AppConfig.Timing.BACKGROUND_SYNC_INTERVAL_MINUTES` (notificação fixa) e `AppConfig.Notifications.PERIODIC_INTERVAL_OPTIONS_MINUTES` (periódica).
 - [ ] Textos da loja que citam intervalos e o limite de 5 moedas (`PLAY_LISTING.md`).
 - [ ] Strings do canal (`notification_channel_name` e `_description`) em inglês e português.
+
+## Notícias
+
+- [ ] `AppConfig.News` (fonte, modelo da URL do feed, assuntos, quantidade, intervalo de 12 h).
+- [ ] `data/repository/NewsParser.kt` e `NewsRepository.kt`; testes: `NewsParserTest`, `NewsRepositoryTest`, `NewsViewModelTest`.
+- [ ] Se trocar de fonte: ler os termos de uso dela, atualizar a Política de Privacidade e os Termos (nome e domínio), o rodapé (`news_footer`) e a ficha da loja.
+- [ ] Os ids dos assuntos em `AppConfig.News.TOPICS` precisam existir como tag no feed; `coinId` é o id da moeda no CoinGecko (de onde vem o logo).
+- [ ] Todo cache novo em SharedPreferences que não deva ir para o backup do Android: adicionar em `res/xml/backup_rules.xml` e `data_extraction_rules.xml` (hoje `session_prefs`, `coin_cache_prefs` e `news_cache_prefs` ficam de fora).
+- [ ] A aba mostra anúncio (`ADMOB_BANNER_UNIT_NEWS`): o conteúdo precisa continuar valendo para a política do AdMob (ver F-05 em `docs/TECHNICAL_AUDIT.md`).
 
 ## Login com Google
 

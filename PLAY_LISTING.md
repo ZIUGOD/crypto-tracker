@@ -16,18 +16,20 @@ Crypto Tracker shows the live prices of the top 10 cryptocurrencies by market ca
 KEY FEATURES
 • Top 10 ranking: Bitcoin, Ethereum, Tether, BNB, XRP and more, with price and 24h change.
 • Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small ₿ icon appears in the status bar while a coin is pinned.
-• Coin details: tap a coin for a short description, 24h high and low, market cap and 24h volume.
-• Auto-refresh: prices update every minute while the app is open and every 15 minutes in the background for pinned coins.
+• Your kind of notification: keep it fixed in the status bar, or switch to a periodic one every 30 minutes to 12 hours.
+• Coin details: tap a coin for a 24h price chart, a short description, 24h high and low, market cap and 24h volume. You can select and copy the text.
+• News: a few fresh headlines about Bitcoin, with other coins one tap away. Read them in the app or in your browser. News are in English.
+• Auto-refresh: prices update every minute while the app is open and every 15 minutes in the background for pinned coins (fixed notification).
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
 • Light, dark and automatic themes.
 • English and Brazilian Portuguese.
 • No account, no sign-up. Your preferences stay on your device.
 
 DATA SOURCES
-Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup). Values may be delayed or differ slightly from other sources.
+Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup). Values may be delayed or differ slightly from other sources. News headlines come from the public feed of Cointelegraph; each article opens on its own website.
 
 IMPORTANT
-Crypto Tracker is an informational app. It is not an exchange or broker, does not hold or trade funds, and does not provide financial, investment or tax advice. Cryptocurrency prices are volatile; do your own research.
+Crypto Tracker is an informational app. It is not an exchange or broker, does not hold or trade funds, and does not provide financial, investment or tax advice. News are third-party content, not endorsed by us. Cryptocurrency prices are volatile; do your own research.
 
 The app is free and contains ads.
 
@@ -48,18 +50,20 @@ O Crypto Tracker mostra os preços ao vivo das 10 maiores criptomoedas por valor
 PRINCIPAIS RECURSOS
 • Ranking Top 10: Bitcoin, Ethereum, Tether, BNB, XRP e mais, com preço e variação em 24h.
 • Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone ₿ aparece na barra de status enquanto uma moeda estiver fixada.
-• Detalhes da moeda: toque em uma moeda para ver uma breve descrição, máxima e mínima de 24h, valor de mercado e volume em 24h.
-• Atualização automática: os preços são atualizados a cada minuto com o app aberto e a cada 15 minutos em segundo plano para as moedas fixadas.
+• Do seu jeito: mantenha a notificação fixa na barra de status ou use uma periódica, a cada 30 minutos até 12 horas.
+• Detalhes da moeda: toque em uma moeda para ver o gráfico de preço de 24h, uma breve descrição, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
+• Notícias: algumas manchetes recentes sobre o Bitcoin, com as outras moedas a um toque. Leia no app ou no navegador. As notícias estão em inglês.
+• Atualização automática: os preços são atualizados a cada minuto com o app aberto e a cada 15 minutos em segundo plano para as moedas fixadas (notificação fixa).
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
 • Temas claro, escuro e automático.
 • Inglês e português do Brasil.
 • Sem conta e sem cadastro. Suas preferências ficam no seu aparelho.
 
 FONTES DOS DADOS
-Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva). Os valores podem ter atraso ou diferir um pouco de outras fontes.
+Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva). Os valores podem ter atraso ou diferir um pouco de outras fontes. As manchetes vêm do feed público da Cointelegraph; cada matéria abre no site dela.
 
 IMPORTANTE
-O Crypto Tracker é um app informativo. Não é corretora nem casa de câmbio, não guarda nem negocia valores e não oferece aconselhamento financeiro, de investimento ou tributário. Os preços das criptomoedas são voláteis; faça sua própria pesquisa.
+O Crypto Tracker é um app informativo. Não é corretora nem casa de câmbio, não guarda nem negocia valores e não oferece aconselhamento financeiro, de investimento ou tributário. As notícias são conteúdo de terceiros, não endossado por nós. Os preços das criptomoedas são voláteis; faça sua própria pesquisa.
 
 O app é gratuito e contém anúncios.
 

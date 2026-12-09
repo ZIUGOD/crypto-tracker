@@ -26,7 +26,12 @@
 - **Top 10 ranking** with price and 24 h change, refreshed every minute while the app is open.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
   top coin comes pinned by default; unpin it any time.
-- **Keeps working in the background** (about every 15 minutes) and only while a coin is pinned.
+- **A notification your way.** Keep it fixed in the status bar (default, refreshed about every 15 minutes
+  in the background), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
+  only while a coin is pinned.
+- **24 h price chart** and market stats in each coin's details, with text you can select and copy.
+- **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
+  English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.
 - **Works offline** by showing the last prices it received.
 - **Material You design.** Follows your wallpaper colors on Android 12+, with Auto, Light, Dark and
   true-black **OLED** themes.
@@ -42,12 +47,12 @@
 |---|---|
 | Language / UI | Kotlin, Jetpack Compose, Material 3 |
 | Structure | Feature-first packages, `ViewModel` + `StateFlow`, repositories behind small interfaces |
-| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback, plus a local cache |
-| Background work | WorkManager (periodic price check, only while a coin is pinned) |
+| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback; news from [Cointelegraph](https://cointelegraph.com/)'s RSS feed; both cached locally |
+| Background work | WorkManager (periodic price check at the chosen cadence, only while a coin is pinned) |
 | Images | Coil |
 | Ads | Google AdMob banners (test ads in debug builds) |
 | Build | Gradle (Kotlin DSL), R8 optimization, baseline profile |
-| Tests | JUnit unit tests for parsing, formatting, view models and notification logic |
+| Tests | JUnit unit tests for parsing (prices, price history, RSS), formatting, view models and notification logic |
 
 Every tweakable value (number of coins, refresh intervals, limits, links) lives in
 [`AppConfig`](app/src/main/java/com/example/crypto_tracker/config/AppConfig.kt). The architecture and
