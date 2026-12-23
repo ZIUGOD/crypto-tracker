@@ -229,6 +229,12 @@ object AppConfig {
     // Advertising
     object Ads {
         /**
+         * Screens that show a banner. News is left out while the publisher's terms for showing its
+         * headlines next to ads are unverified; add AppDestinations.NEWS here to turn its banner on.
+         */
+        val BANNER_SCREENS = setOf(AppDestinations.HOME, AppDestinations.SETTINGS)
+
+        /**
          * Banner unit of each screen: Google's sample unit in debug builds, the production units in
          * release (set in app/build.gradle.kts).
          */

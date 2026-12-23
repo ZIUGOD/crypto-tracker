@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,7 +35,8 @@ import kotlinx.coroutines.delay
  * Each screen's [AdView] (and its own ad unit, see [AppConfig.Ads.bannerUnitId]) is created the first time
  * the screen is shown and then kept: switching tabs shows the screen's banner again, paused while hidden,
  * instead of requesting a new ad on every switch. Standard banner size (50dp height). The slot keeps its
- * height even when no ad is filled, so content below never jumps.
+ * height even when no ad is filled, so content below never jumps. Screens outside
+ * [AppConfig.Ads.BANNER_SCREENS] have no slot at all, only the space [modifier] asks for.
  */
 @Composable
 fun BannerAdView(
@@ -45,6 +47,16 @@ fun BannerAdView(
     val adViews = remember(context) { HashMap<AppDestinations, AdView>() }
     val failed = remember { mutableStateMapOf<AppDestinations, Boolean>() }
     val loaded = remember { HashSet<AppDestinations>() }
+
+    DisposableEffect(adViews) {
+        onDispose { adViews.values.forEach { it.destroy() } }
+    }
+
+    // No ad is created or requested here; the other screens' banners stay in adViews for the way back.
+    if (screen !in AppConfig.Ads.BANNER_SCREENS) {
+        Spacer(modifier.fillMaxWidth())
+        return
+    }
 
     val adView = adViews.getOrPut(screen) {
         createAdView(context, AppConfig.Ads.bannerUnitId(screen)) { failed[screen] = it }
@@ -62,9 +74,6 @@ fun BannerAdView(
     DisposableEffect(screen) {
         adView.resume()
         onDispose { adView.pause() }
-    }
-    DisposableEffect(adViews) {
-        onDispose { adViews.values.forEach { it.destroy() } }
     }
 
     Box(
