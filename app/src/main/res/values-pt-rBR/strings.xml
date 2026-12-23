@@ -150,6 +150,6 @@
     <string name="about_feature_notifications_title">Notificações na Barra de Status</string>
     <string name="about_feature_notifications_description">Fixe até %1$d moedas favoritas para ver os preços ao vivo na hora, sem abrir o app.</string>
     <string name="about_feature_privacy_title">Privacidade e Dados Locais</string>
-    <string name="about_feature_privacy_description">Suas preferências são armazenadas localmente, com sincronização opcional com a Conta Google.</string>
+    <string name="about_feature_privacy_description">Sem conta. Suas preferências ficam no celular, e o Android pode incluí-las no backup do aparelho.</string>
 
 </resources>

@@ -158,6 +158,6 @@
     <string name="about_feature_notifications_title">Status Bar Notifications</string>
     <string name="about_feature_notifications_description">Pin up to %1$d favorite coins to check live prices instantly without opening the app.</string>
     <string name="about_feature_privacy_title">Privacy &amp; Local Data</string>
-    <string name="about_feature_privacy_description">Your preferences are stored locally with optional Google Account sync.</string>
+    <string name="about_feature_privacy_description">No account needed. Your preferences stay on your phone, and Android may include them in its backup.</string>
 
 </resources>
