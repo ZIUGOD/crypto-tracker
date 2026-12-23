@@ -83,7 +83,11 @@ export async function publish(listings, { packageName, token, fetchImpl = fetch 
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (!response.ok) throw new Error(`${method} ${url.replace(api, "…")} failed: HTTP ${response.status}`);
+    if (!response.ok) {
+      // Google explains the refusal in the body (missing permission, pending review...).
+      const reason = await response.json().then((answer) => answer?.error?.message, () => undefined);
+      throw new Error(`${method} ${url.replace(api, "…")} failed: HTTP ${response.status}${reason ? `: ${reason}` : ""}`);
+    }
     return response.json();
   };
 

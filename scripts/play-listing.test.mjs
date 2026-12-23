@@ -82,10 +82,10 @@ test("a failed call stops before the commit, so nothing is half published", asyn
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push(init.method + " " + url.split("/edits")[1]);
-    return calls.length === 2 ? { ok: false, status: 403 } : { ok: true, status: 200, json: async () => ({ id: "E1" }) };
+    return calls.length === 2 ? { ok: false, status: 403, json: async () => ({ error: { message: "No permission" } }) } : { ok: true, status: 200, json: async () => ({ id: "E1" }) };
   };
 
-  await assert.rejects(publish(parseListing(sample()), { packageName: "p", token: "T", fetchImpl }), /HTTP 403/);
+  await assert.rejects(publish(parseListing(sample()), { packageName: "p", token: "T", fetchImpl }), /HTTP 403: No permission/);
   assert.ok(!calls.some((c) => c.includes(":commit")));
 });
 
