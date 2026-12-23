@@ -1,7 +1,12 @@
 package com.example.crypto_tracker.ui.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +51,15 @@ internal fun versionLabel(context: Context): String {
     return "${info.versionName} (${info.longVersionCode})"
 }
 
+/** Copies [version], so it can be pasted into a bug report. Android 13+ confirms by itself; older ones need the toast. */
+private fun copyVersion(context: Context, version: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.project_version), version))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.project_version_copied, Toast.LENGTH_SHORT).show()
+    }
+}
+
 /**
  * Last block of Settings: version, source code, legal pages and contact, then a signature line.
  * Links open outside the app; the legal pages follow the language chosen in the app.
@@ -65,6 +79,12 @@ internal fun ProjectSection(language: AppLanguage) {
             PreferenceRow(
                 icon = Icons.Outlined.Info,
                 title = stringResource(R.string.project_version),
+                // A long press also vibrates (combinedClickable does it); a plain tap has nothing to do.
+                modifier = Modifier.combinedClickable(
+                    onLongClickLabel = stringResource(R.string.project_version_copy),
+                    onLongClick = { copyVersion(context, version) },
+                    onClick = {}
+                ),
                 trailing = {
                     Text(
                         text = version,

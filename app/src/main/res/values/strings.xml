@@ -139,6 +139,8 @@
     <string name="terms_of_use">Terms of Use</string>
     <string name="project_title">About the project</string>
     <string name="project_version">Version</string>
+    <string name="project_version_copy">Copy version</string>
+    <string name="project_version_copied">Version copied</string>
     <string name="project_source_code">Source code</string>
     <string name="project_contact">Contact the developer</string>
     <string name="project_signature">Made with ☕ by ZIUGOD</string>
