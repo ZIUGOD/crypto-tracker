@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.data.preferences
 
 import android.content.Context
+import android.content.res.Resources
 import com.example.crypto_tracker.config.AppConfig
 import java.util.Locale
 
@@ -21,13 +22,13 @@ enum class AppLanguage(
     val locale: Locale get() = Locale.forLanguageTag(tag)
 
     companion object {
-        /** Used when the device language is not supported and whenever the stored value is unknown. Also the resource fallback (`res/values`). */
+        /** International default: used until the user chooses, and for unknown values. Also the resource fallback (`res/values`). */
         val Default = ENGLISH
 
         fun fromTag(tag: String?): AppLanguage = entries.firstOrNull { it.tag == tag } ?: Default
 
         /**
-         * First-launch language: the first language in the device's preference list that the app
+         * Language of the "automatic" option: the first one in the device's preference list that the app
          * supports (any Portuguese variant maps to Brazilian Portuguese), otherwise [Default].
          */
         fun fromDevice(deviceLanguages: List<Locale>): AppLanguage {
@@ -36,36 +37,49 @@ enum class AppLanguage(
             }
             return Default
         }
+
+        /** Language for a [stored] choice: the device is only consulted when the user picked "automatic". */
+        fun resolve(stored: String?, deviceLanguages: () -> List<Locale>): AppLanguage =
+            if (stored == AUTOMATIC) fromDevice(deviceLanguages()) else fromTag(stored)
     }
 }
 
 /** Contract for persisting the user's language choice. */
 interface LanguageStore {
+    /** The language to use now, with "automatic" already resolved. */
     fun getLanguage(): AppLanguage
+
+    /** True when the user asked the app to follow the device language. */
+    fun isAutomatic(): Boolean
+
     fun setLanguage(language: AppLanguage)
+    fun setAutomatic()
 }
 
-/**
- * SharedPreferences-backed [LanguageStore]. Until the user picks a language, it follows the device
- * (see [AppLanguage.fromDevice]); an explicit choice always wins.
- */
+/** Stored instead of a language or currency when the user picked "automatic". */
+internal const val AUTOMATIC = "auto"
+
+/** The device's own list, not the app's: [AppLocale] overrides `Locale.getDefault()` and the context configuration. */
+internal fun deviceLocales(): List<Locale> {
+    val list = Resources.getSystem().configuration.locales
+    return List(list.size()) { list[it] }
+}
+
+/** SharedPreferences-backed [LanguageStore]; [AppLanguage.Default] until the user chooses. */
 class LanguagePreferences(context: Context) : LanguageStore {
     private val prefs = context.getSharedPreferences(AppConfig.Storage.PREF_NAME_LANGUAGE, Context.MODE_PRIVATE)
 
-    override fun getLanguage(): AppLanguage {
-        val stored = prefs.getString(KEY_LANGUAGE_TAG, null) ?: return AppLanguage.fromDevice(deviceLocales())
-        return AppLanguage.fromTag(stored)
-    }
+    override fun getLanguage(): AppLanguage = AppLanguage.resolve(stored(), ::deviceLocales)
 
-    /** System list, not the app's: [AppLocale] overrides `Locale.getDefault()` and the context configuration. */
-    private fun deviceLocales(): List<Locale> {
-        val list = android.content.res.Resources.getSystem().configuration.locales
-        return List(list.size()) { list[it] }
-    }
+    override fun isAutomatic(): Boolean = stored() == AUTOMATIC
 
-    override fun setLanguage(language: AppLanguage) {
-        prefs.edit().putString(KEY_LANGUAGE_TAG, language.tag).apply()
-    }
+    override fun setLanguage(language: AppLanguage) = store(language.tag)
+
+    override fun setAutomatic() = store(AUTOMATIC)
+
+    private fun stored(): String? = prefs.getString(KEY_LANGUAGE_TAG, null)
+
+    private fun store(value: String) = prefs.edit().putString(KEY_LANGUAGE_TAG, value).apply()
 
     private companion object {
         const val KEY_LANGUAGE_TAG = "language_tag"

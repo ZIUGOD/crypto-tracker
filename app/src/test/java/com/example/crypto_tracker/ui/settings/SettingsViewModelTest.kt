@@ -55,7 +55,10 @@ class SettingsViewModelTest {
 
     private class FakeLanguageStore(var stored: AppLanguage = AppLanguage.Default) : LanguageStore {
         override fun getLanguage() = stored
-        override fun setLanguage(language: AppLanguage) { stored = language }
+        private var automatic = false
+        override fun isAutomatic() = automatic
+        override fun setLanguage(language: AppLanguage) { stored = language; automatic = false }
+        override fun setAutomatic() { stored = AppLanguage.PORTUGUESE_BRAZIL; automatic = true } // "The device" is Brazilian
     }
 
     private class FakeNotifier : PriceNotifier {
@@ -217,6 +220,19 @@ class SettingsViewModelTest {
 
         assertEquals(AppLanguage.PORTUGUESE_BRAZIL, languageStore.stored)
         assertEquals(AppLanguage.PORTUGUESE_BRAZIL, vm.uiState.value.language)
+    }
+
+    @Test
+    fun automaticLanguage_showsTheOneFoundAndEndsWithAnExplicitChoice() {
+        val vm = viewModel()
+
+        vm.setLanguage(null)
+        assertEquals(AppLanguage.PORTUGUESE_BRAZIL, vm.uiState.value.language)
+        assertTrue(vm.uiState.value.isLanguageAutomatic)
+
+        vm.setLanguage(AppLanguage.ENGLISH)
+        assertEquals(AppLanguage.ENGLISH, vm.uiState.value.language)
+        assertFalse(vm.uiState.value.isLanguageAutomatic)
     }
 
     @Test

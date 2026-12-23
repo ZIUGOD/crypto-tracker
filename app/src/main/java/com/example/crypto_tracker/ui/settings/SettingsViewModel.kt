@@ -44,6 +44,8 @@ data class SettingsUiState(
     val themeMode: ThemeMode,
     val dynamicColor: Boolean,
     val language: AppLanguage,
+    /** [language] was found from the device because the user chose "automatic". */
+    val isLanguageAutomatic: Boolean,
     val notificationMode: NotificationMode,
     val notificationIntervalMinutes: Long,
     val account: AccountState,
@@ -82,6 +84,7 @@ class SettingsViewModel(
             themeMode = themeStore.getThemeMode(),
             dynamicColor = themeStore.getDynamicColor(),
             language = languageStore.getLanguage(),
+            isLanguageAutomatic = languageStore.isAutomatic(),
             notificationMode = notificationSettings.getMode(),
             notificationIntervalMinutes = notificationSettings.getIntervalMinutes(),
             account = loadAccount()
@@ -102,9 +105,12 @@ class SettingsViewModel(
         _uiState.update { it.copy(dynamicColor = enabled) }
     }
 
-    fun setLanguage(language: AppLanguage) {
-        languageStore.setLanguage(language)
-        _uiState.update { it.copy(language = language) }
+    /** @param language The language to use, or null to follow the device. */
+    fun setLanguage(language: AppLanguage?) {
+        if (language == null) languageStore.setAutomatic() else languageStore.setLanguage(language)
+        _uiState.update {
+            it.copy(language = languageStore.getLanguage(), isLanguageAutomatic = languageStore.isAutomatic())
+        }
     }
 
     /**

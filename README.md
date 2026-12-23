@@ -35,7 +35,7 @@
 - **Works offline** by showing the last prices it received.
 - **Material You design.** Follows your wallpaper colors on Android 12+, with Auto, Light, Dark and
   true-black **OLED** themes.
-- **English and Brazilian Portuguese.** It starts in your phone's language and you can change it in
+- **English and Brazilian Portuguese.** It starts in English; choose Portuguese, or follow your phone, in
   Settings.
 - **Private by design.** No account, no analytics of its own, preferences stay on the device. See the
   [Privacy Policy](https://ziugod.github.io/crypto-tracker/privacy-policy/) and

@@ -121,12 +121,13 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.settings_section_general))
         LanguageSection(
-            selected = uiState.language,
-            onSelected = { language ->
-                if (language != uiState.language) {
-                    viewModel.setLanguage(language)
-                    onLanguageChanged(language)
-                }
+            current = uiState.language,
+            isAutomatic = uiState.isLanguageAutomatic,
+            onSelected = { choice ->
+                val before = uiState.language
+                viewModel.setLanguage(choice)
+                val after = viewModel.uiState.value.language
+                if (after != before) onLanguageChanged(after)
             }
         )
 

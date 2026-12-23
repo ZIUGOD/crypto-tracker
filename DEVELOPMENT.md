@@ -45,7 +45,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
 ## Localization (English + Portuguese-BR)
-- English is the default language **and** the fallback: `res/values/strings.xml`. Until the user picks a language, the app follows the device (`AppLanguage.fromDevice`: any Portuguese becomes pt-BR, anything unsupported becomes English); the choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
+- English is the default language **and** the fallback: `res/values/strings.xml`. The app starts in English for everyone; the device is only consulted when the user picks "Automatic" in Settings (`AppLanguage.resolve`: any Portuguese becomes pt-BR, anything unsupported becomes English). The choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
 - No UI text in Kotlin: use `stringResource(R.string.x)` (or `context.getString` for toasts/notifications). ViewModels never hold text - they emit typed state/events (`HomeError`, `SettingsEvent`) and the screen maps them to strings.
 - Anything that runs without an Activity (notifications, the background worker) wraps its context with `AppLocale.wrap`, see `CryptoNotificationManager`.
 - Prices and percentages are formatted with the selected locale (`US$1.234,50` in pt-BR, always in US dollars). Never format with a hard-coded `Locale.US` in UI code; use `appLocale()` in composables.
