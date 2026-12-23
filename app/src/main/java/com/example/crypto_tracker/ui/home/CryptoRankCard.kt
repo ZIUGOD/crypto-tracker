@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,8 +77,8 @@ internal val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURA
  * Expanded: summary, market stats and a link to the coin's web page.
  *
  * @param isNotified Whether the coin is pinned to the notification bar.
- * @param onToggleExpand Called when the closed card is tapped (opens it) and by the collapse button
- * (closes it). Taps anywhere else on an open card do nothing.
+ * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
+ * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
  */
@@ -91,15 +92,12 @@ fun CryptoRankCard(
     shape: Shape
 ) {
     Surface(
-        onClick = onToggleExpand,
-        // Open cards ignore taps: they close only with their collapse button or when another coin opens.
-        enabled = !isExpanded,
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            CardSummary(coin, isNotified, isExpanded, onToggleNotification)
+            CardSummary(coin, isNotified, isExpanded, onToggleExpand, onToggleNotification)
             // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
             AnimatedVisibility(
                 visible = isExpanded,
@@ -117,6 +115,7 @@ private fun CardSummary(
     coin: CryptoCoin,
     isNotified: Boolean,
     isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit
 ) {
     // With large fonts or narrow windows the price moves under the name, so neither gets squeezed.
@@ -128,6 +127,10 @@ private fun CardSummary(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.coin_expand_details),
+                onClick = onToggleExpand
+            )
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -184,8 +187,7 @@ private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
         )
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowDown,
-            // Purely a state indicator when open; the real collapse control is the button at the card's bottom.
-            contentDescription = if (isExpanded) null else stringResource(R.string.coin_expand_details),
+            contentDescription = null, // Only shows the state; the header it sits in announces the action.
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(18.dp)
