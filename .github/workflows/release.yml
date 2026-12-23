@@ -1,6 +1,6 @@
 name: Release to Google Play
 
-# Pushing a tag such as v1.4 tests the code, builds the signed bundle and uploads it to the Play closed test;
+# Pushing a tag such as v1.4 tests the code, builds the signed bundle and uploads it to the Play closed and open tests;
 # the tag also sets the version name shown to users. Pushing to main never releases. "Run workflow" (manual)
 # only builds and keeps the .aab as a download; it never uploads.
 #
@@ -12,8 +12,8 @@ on:
 
 env:
   PLAY_PACKAGE: com.cryptotrackerapp
-  # Track name as shown in Play Console > Testing. "alpha" is the default closed-testing track.
-  PLAY_TRACK: alpha
+  # Tracks that get each release, separated by commas: "alpha" is the closed test and "beta" the open one.
+  PLAY_TRACKS: alpha,beta
   UPLOAD_KEY_ALIAS: key-cryptotracker
   # Play needs a number that always grows. 100 keeps it above every code uploaded by hand.
   VERSION_CODE_OFFSET: 100
@@ -122,6 +122,6 @@ jobs:
           packageName: ${{ env.PLAY_PACKAGE }}
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           mappingFile: app/build/outputs/mapping/release/mapping.txt
-          track: ${{ env.PLAY_TRACK }}
+          tracks: ${{ env.PLAY_TRACKS }}
           status: completed
           whatsNewDirectory: distribution/whatsnew
