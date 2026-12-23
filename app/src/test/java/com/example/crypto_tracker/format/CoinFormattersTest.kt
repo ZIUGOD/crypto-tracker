@@ -49,4 +49,18 @@ class CoinFormattersTest {
         assertEquals("R$262,823.00", formatPrice(262823.0, PriceCurrency.BRL, Locale.ENGLISH))
         assertEquals("R$5.29T", formatCompactPrice(5_290_000_000_000.0, PriceCurrency.BRL, Locale.ENGLISH))
     }
+
+    @Test
+    fun exactPriceKeepsTheTypedDecimals() {
+        assertEquals("$100,000.00", formatExactPrice(100000.0))
+        assertEquals("$0.00000512", formatExactPrice(0.00000512))
+        assertEquals("R$1.234,567", formatExactPrice(1234.567, PriceCurrency.BRL, ptBr))
+    }
+
+    @Test
+    fun smartPriceNeverShowsACheapCoinAsZero() {
+        assertEquals("$0.00000393", formatSmartPrice(0.00000393))
+        assertEquals("$0.1235", formatSmartPrice(0.123456))
+        assertEquals("$47,170.12", formatSmartPrice(47170.1234))
+    }
 }

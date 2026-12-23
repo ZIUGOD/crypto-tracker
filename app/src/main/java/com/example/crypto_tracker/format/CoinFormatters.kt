@@ -1,6 +1,8 @@
 package com.example.crypto_tracker.format
 
 import com.example.crypto_tracker.data.model.PriceCurrency
+import java.math.BigDecimal
+import java.math.MathContext
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
@@ -36,6 +38,21 @@ fun formatPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, 
     priceFormats.get()!!.getOrPut(currency to locale) {
         NumberFormat.getCurrencyInstance(locale).also { it.currency = Currency.getInstance(currency.code) }
     }.format(value).replace(NBSP, "")
+
+/** Like [formatPrice] but never rounds, for a price typed by the user. */
+fun formatExactPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
+    val format = NumberFormat.getCurrencyInstance(locale)
+    format.currency = Currency.getInstance(currency.code)
+    format.maximumFractionDigits = MAX_PRICE_DECIMALS
+    return format.format(BigDecimal.valueOf(value)).replace(NBSP, "")
+}
+
+/** Like [formatPrice], but below 1 it keeps four significant digits, so a cheap coin does not become "$0.00". */
+fun formatSmartPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String =
+    if (value >= 1.0) formatPrice(value, currency, locale)
+    else formatExactPrice(BigDecimal.valueOf(value).round(MathContext(4)).toDouble(), currency, locale)
+
+private const val MAX_PRICE_DECIMALS = 12
 
 /** Dollars are "$" in English and "US$" in pt-BR; reais are "R$" in both. Spaces are dropped so wide prices still fit in the coin card. */
 private fun symbolOf(currency: PriceCurrency, locale: Locale): String =
