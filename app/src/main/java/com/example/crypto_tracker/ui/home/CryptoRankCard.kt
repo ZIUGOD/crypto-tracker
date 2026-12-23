@@ -81,6 +81,7 @@ internal val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURA
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
+ * @param alerts The coin's price alerts, shown among the details.
  */
 @Composable
 fun CryptoRankCard(
@@ -89,7 +90,8 @@ fun CryptoRankCard(
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit,
-    shape: Shape
+    shape: Shape,
+    alerts: @Composable () -> Unit = {}
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -104,7 +106,7 @@ fun CryptoRankCard(
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, onCollapse = onToggleExpand)
+                CardDetails(coin, onCollapse = onToggleExpand, alerts = alerts)
             }
         }
     }

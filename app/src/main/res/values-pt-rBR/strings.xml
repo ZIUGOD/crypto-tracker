@@ -61,9 +61,35 @@
     <string name="notification_action_refresh">Atualizar</string>
     <string name="notification_more_coins">+%1$d mais · expanda para ver todas</string>
     <string name="notifications_off_title">Notificações desativadas</string>
-    <string name="notifications_off_body">Ative para ver os preços fixados na barra de status.</string>
+    <string name="notifications_off_body">Ative para ver os preços fixados na barra de status e receber seus alertas de preço.</string>
     <string name="notifications_enable">Ativar notificações</string>
     <string name="notifications_not_now">Agora não</string>
+
+    <!-- Price alerts -->
+    <string name="alert_channel_name">Alertas de preço</string>
+    <string name="alert_channel_description">Avisa quando uma moeda chega ao preço que você escolheu</string>
+    <string name="alert_notification_rose">%1$s subiu até %2$s</string>
+    <string name="alert_notification_fell">%1$s caiu até %2$s</string>
+    <string name="alert_notification_text">Agora: %1$s. Este alerta foi desligado.</string>
+    <string name="alert_create">Criar alerta de preço</string>
+    <string name="alert_dialog_title">Alerta de preço: %1$s</string>
+    <string name="alert_price_label">Preço em %1$s</string>
+    <string name="alert_price_now">Preço agora: %1$s</string>
+    <string name="alert_price_saved">Último preço salvo: %1$s</string>
+    <string name="alert_price_invalid">Digite um preço válido</string>
+    <string name="alert_price_same">Escolha um preço diferente do atual</string>
+    <string name="alert_preview">Você será avisado uma vez: %1$s</string>
+    <string name="alert_check_note">Verificado a cada %1$d min, aproximadamente, mesmo com o app fechado. Um pico rápido entre duas verificações pode passar sem aviso.</string>
+    <string name="alert_save">Criar</string>
+    <string name="alert_rises_to">Subir até %1$s</string>
+    <string name="alert_falls_to">Cair até %1$s</string>
+    <string name="alert_reaches">Chegar a %1$s</string>
+    <string name="alert_switch">Alerta de %1$s: %2$s</string>
+    <string name="alert_delete">Apagar alerta de %1$s: %2$s</string>
+    <string name="alert_limit_reached">Você tem %1$d alertas, o máximo. Apague um para criar outro.</string>
+    <string name="alerts_title">Alertas de preço</string>
+    <string name="alerts_empty">Abra uma moeda na tela Início e toque em Criar alerta de preço</string>
+    <string name="alerts_count">%1$d de %2$d · verificados a cada %3$d min, aproximadamente</string>
 
     <!-- News -->
     <string name="news_title">Notícias do Mercado</string>

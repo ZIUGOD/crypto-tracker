@@ -24,6 +24,8 @@ import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.ThemeMode
+import com.example.crypto_tracker.ui.alerts.PriceAlertsSection
+import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.SectionHeader
@@ -47,11 +49,13 @@ fun SettingsScreen(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onSignedOut: () -> Unit = {},
-    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
+    alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
     val loginEnabled = AppConfig.Account.LOGIN_ENABLED
     val webClientId = stringResource(R.string.google_web_client_id)
     val googleSignIn = remember(context, webClientId, loginEnabled) {
@@ -117,6 +121,12 @@ fun SettingsScreen(
             intervalMinutes = uiState.notificationIntervalMinutes,
             onModeSelected = viewModel::setNotificationMode,
             onIntervalSelected = viewModel::setNotificationInterval
+        )
+        PriceAlertsSection(
+            alerts = alerts,
+            onActiveChange = alertsViewModel::setActive,
+            onDelete = alertsViewModel::delete,
+            modifier = Modifier.padding(top = 12.dp)
         )
 
         SectionHeader(stringResource(R.string.settings_section_general))

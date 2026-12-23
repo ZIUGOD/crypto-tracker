@@ -38,6 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.ui.alerts.CoinAlerts
+import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.groupedShape
 
@@ -49,7 +52,8 @@ import com.example.crypto_tracker.ui.components.groupedShape
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+    alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -57,6 +61,7 @@ fun HomeScreen(
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
+    val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
 
     val enableNotifications = rememberNotificationEnabler(
         prompt = notifications.prompt,
@@ -93,7 +98,19 @@ fun HomeScreen(
         showNotificationWarning = notifications.showCard,
         onEnableNotifications = enableNotifications,
         modifier = modifier
-    )
+    ) { coin, isPriceRecent ->
+        CoinAlerts(
+            coin = coin,
+            isPriceRecent = isPriceRecent,
+            allAlerts = alerts,
+            onCreate = { target ->
+                alertsViewModel.create(coin, target, isPriceRecent)
+                viewModel.remindIfNotificationsBlocked()
+            },
+            onActiveChange = alertsViewModel::setActive,
+            onDelete = alertsViewModel::delete
+        )
+    }
 }
 
 /** Stateless Home layout: header, status line and the state-specific body. */
@@ -107,7 +124,8 @@ fun HomeContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     showNotificationWarning: Boolean = false,
-    onEnableNotifications: () -> Unit = {}
+    onEnableNotifications: () -> Unit = {},
+    coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
         modifier = modifier
@@ -131,7 +149,8 @@ fun HomeContent(
                 pinnedCoinIds = pinnedCoinIds,
                 expandedCoinId = expandedCoinId,
                 onToggleExpanded = onToggleExpanded,
-                onTogglePinned = onTogglePinned
+                onTogglePinned = onTogglePinned,
+                coinAlerts = coinAlerts
             )
         }
     }
@@ -247,7 +266,8 @@ private fun CoinList(
     pinnedCoinIds: Set<String>,
     expandedCoinId: String?,
     onToggleExpanded: (String) -> Unit,
-    onTogglePinned: (String) -> Unit
+    onTogglePinned: (String) -> Unit,
+    coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -261,7 +281,8 @@ private fun CoinList(
                 isExpanded = coin.id == expandedCoinId,
                 onToggleExpand = { onToggleExpanded(coin.id) },
                 onToggleNotification = { onTogglePinned(coin.id) },
-                shape = groupedShape(index, state.coins.size)
+                shape = groupedShape(index, state.coins.size),
+                alerts = { coinAlerts(coin, !state.isStale) }
             )
         }
     }

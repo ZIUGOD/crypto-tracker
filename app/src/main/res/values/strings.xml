@@ -68,9 +68,35 @@
     <string name="notification_action_refresh">Refresh</string>
     <string name="notification_more_coins">+%1$d more · expand to see all</string>
     <string name="notifications_off_title">Notifications are off</string>
-    <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar.</string>
+    <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar and get your price alerts.</string>
     <string name="notifications_enable">Turn on notifications</string>
     <string name="notifications_not_now">Not now</string>
+
+    <!-- Price alerts -->
+    <string name="alert_channel_name">Price alerts</string>
+    <string name="alert_channel_description">Tells you when a coin reaches the price you chose</string>
+    <string name="alert_notification_rose">%1$s rose to %2$s</string>
+    <string name="alert_notification_fell">%1$s fell to %2$s</string>
+    <string name="alert_notification_text">Now %1$s. This alert is now off.</string>
+    <string name="alert_create">Create price alert</string>
+    <string name="alert_dialog_title">%1$s price alert</string>
+    <string name="alert_price_label">Price in %1$s</string>
+    <string name="alert_price_now">Price now: %1$s</string>
+    <string name="alert_price_saved">Last saved price: %1$s</string>
+    <string name="alert_price_invalid">Enter a valid price</string>
+    <string name="alert_price_same">Choose a price different from the current one</string>
+    <string name="alert_preview">You will be notified once: %1$s</string>
+    <string name="alert_check_note">Checked about every %1$d min, also with the app closed. A quick peak between two checks can go unnoticed.</string>
+    <string name="alert_save">Create</string>
+    <string name="alert_rises_to">Rises to %1$s</string>
+    <string name="alert_falls_to">Falls to %1$s</string>
+    <string name="alert_reaches">Reaches %1$s</string>
+    <string name="alert_switch">%1$s alert: %2$s</string>
+    <string name="alert_delete">Delete %1$s alert: %2$s</string>
+    <string name="alert_limit_reached">You have %1$d alerts, the maximum. Delete one to create another.</string>
+    <string name="alerts_title">Price alerts</string>
+    <string name="alerts_empty">Open a coin on the Home screen and tap Create price alert</string>
+    <string name="alerts_count">%1$d of %2$d · checked about every %3$d min</string>
 
     <!-- News -->
     <string name="news_title">Market News</string>

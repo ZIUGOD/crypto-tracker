@@ -197,10 +197,14 @@ class HomeViewModel(
             current.size >= max -> _events.tryEmit(HomeEvent.PinLimitReached(max))
             else -> {
                 savePinned(current + coinId)
-                // The user just asked for a notification that Android will not show.
-                _notifications.update { if (it.blocked) it.copy(prompt = NotificationPrompt.REMINDER) else it }
+                remindIfNotificationsBlocked()
             }
         }
+    }
+
+    /** Call when the user just asked for something that arrives as a notification: Android may not show it. */
+    fun remindIfNotificationsBlocked() {
+        _notifications.update { if (it.blocked) it.copy(prompt = NotificationPrompt.REMINDER) else it }
     }
 
     /**

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.AppLocale
@@ -93,6 +94,9 @@ class MainActivity : ComponentActivity() {
         // Background sync runs only while a coin is pinned; this also re-arms it if the system dropped it.
         WorkManagerPriceSync(applicationContext)
             .setEnabled(NotificationPreferences(this).getSelectedCoinIds().isNotEmpty())
+
+        // Same for the price alerts, which are checked on their own schedule.
+        WorkManagerPriceAlertSync(applicationContext).update()
 
         val themePrefs = ThemePreferences(this)
 

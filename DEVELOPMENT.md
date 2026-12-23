@@ -17,6 +17,8 @@ config/        AppConfig - every tweakable number, flag, URL and ID
 auth/          GoogleSignIn (interface) + GoogleSignInClient (Credential Manager)
 data/          model/, repository/ (CryptoRepository, CachingCryptoRepository, CoinParser, CoinDescriptions, NewsRepository, NewsParser), cache/ (CoinCache, NewsCache: last results saved offline), preferences/
 notification/  PinnedCoinsStore + PriceNotifier (interfaces), their Android implementations, WorkManager worker, PriceSync (turns the background sync on only while a coin is pinned; its cadence follows the notification mode in `NotificationMode.kt`: 15 min for the fixed notification, the chosen interval for periodic ones) + the Refresh action receiver
+alerts/        PriceAlert, PriceAlertStore (one shared instance for screens and worker), checkPriceAlerts + PriceAlertWorker (own 15 min schedule, only while an alert is on), Android notifier, parsePriceInput
+ui/alerts/     CoinAlerts (in the coin card), PriceAlertsSection (in Settings), PriceAlertDialog, PriceAlertsViewModel
 ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type.kt (+ FinancialText)
 ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
@@ -38,6 +40,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | News feed, topics, refresh interval | `AppConfig.News`; parsing in `data/repository/NewsParser.kt` (pure, unit-tested); the screen only renders `NewsViewModel` state |
 | Fixed vs periodic notification | `NotificationMode` + `NotificationSettingsStore`; section in `ui/settings/NotificationSection.kt`; intervals in `AppConfig.Notifications` |
 | Pin/notification rules | `HomeViewModel` (`togglePinned`); the top coin starts pinned until the user changes it (`AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS`) |
+| Price alerts | Rules in `alerts/PriceAlertCheck.kt`; limits in `AppConfig.Alerts`. Prices are fetched by coin id (`CoinPriceRepository`), never from the list on screen, so any coin CoinGecko knows can have an alert |
 | "Notifications are off" card and reminder | State: `HomeViewModel.onNotificationAccessChecked`; UI: `ui/home/NotificationReminder.kt`; system checks: `notification/NotificationAccess.kt` |
 | UI text (any language) | `res/values/strings.xml` (English, default + fallback) and `res/values-<lang>/strings.xml` |
 | Number / currency formats | `format/CoinFormatters.kt` (take a `Locale`) |
