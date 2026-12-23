@@ -62,6 +62,8 @@ fun SettingsScreen(
         if (loginEnabled) GoogleSignInClient(context, webClientId) else null
     }
 
+    LaunchedEffect(viewModel) { viewModel.checkForUpdate() }
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -166,6 +168,6 @@ fun SettingsScreen(
         }
 
         AboutSection()
-        ProjectSection(language = uiState.language)
+        ProjectSection(language = uiState.language, versionStatus = uiState.versionStatus)
     }
 }

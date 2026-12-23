@@ -1,10 +1,10 @@
-package com.example.crypto_tracker.ui.news
+package com.example.crypto_tracker.ui.components
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ArticleLauncherTest {
+class InAppBrowserTest {
 
     @Test
     fun onlyWebLinksCanBeOpened() {

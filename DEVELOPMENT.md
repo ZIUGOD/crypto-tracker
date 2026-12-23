@@ -19,10 +19,11 @@ data/          model/, repository/ (CryptoRepository, CachingCryptoRepository, C
 notification/  PinnedCoinsStore + PriceNotifier (interfaces), their Android implementations, WorkManager worker, PriceSync (turns the background sync on only while a coin is pinned; its cadence follows the notification mode in `NotificationMode.kt`: 15 min for the fixed notification, the chosen interval for periodic ones) + the Refresh action receiver
 alerts/        PriceAlert, PriceAlertStore (one shared instance for screens and worker), checkPriceAlerts + PriceAlertWorker (own 15 min schedule, only while an alert is on), Android notifier, parsePriceInput
 ui/alerts/     CoinAlerts (in the coin card), PriceAlertsSection (in Settings), PriceAlertDialog, PriceAlertsViewModel
+update/        AppUpdateChecker (asks Google Play whether a newer version exists; shown in the Version row of Settings)
 ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type.kt (+ FinancialText)
-ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView
+ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView, InAppBrowser (pages in a window over the app)
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
-ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, AboutSection
+ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, AboutSection, ProjectSection
 ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
 ```
 
@@ -46,6 +47,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Number / currency formats | `format/CoinFormatters.kt` (take a `Locale`) |
 | Currencies offered | `PriceCurrency` in `data/model/`; names in `ui/settings/CurrencySection.kt` |
 | Google sign-in on/off | `AppConfig.Account.LOGIN_ENABLED` (off: no badge, no Account section, only the legal links in Settings) |
+| "About the project" rows | `ui/settings/ProjectSection.kt`; pages are in `docs/`. A new library must be added to both `licenses` pages (`LicensesPageTest` checks it) |
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
 ## Localization (English + Portuguese-BR)

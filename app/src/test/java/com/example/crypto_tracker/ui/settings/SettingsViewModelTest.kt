@@ -16,6 +16,7 @@ import com.example.crypto_tracker.data.preferences.LanguageStore
 import com.example.crypto_tracker.data.preferences.SessionStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemeStore
+import com.example.crypto_tracker.update.VersionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -98,6 +99,31 @@ class SettingsViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(session: FakeSessionStore = sessionStore) = SettingsViewModel(themeStore, languageStore, session)
+
+    @Test
+    fun versionStatus_isUnknownUntilTheCheckAnswers() {
+        val vm = SettingsViewModel(themeStore, languageStore, sessionStore, updateChecker = { VersionStatus.UPDATE_AVAILABLE })
+        assertEquals(VersionStatus.UNKNOWN, vm.uiState.value.versionStatus)
+
+        vm.checkForUpdate()
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(VersionStatus.UPDATE_AVAILABLE, vm.uiState.value.versionStatus)
+    }
+
+    @Test
+    fun versionCheckWithoutAnAnswer_keepsTheLastKnownStatus() {
+        var answer = VersionStatus.UP_TO_DATE
+        val vm = SettingsViewModel(themeStore, languageStore, sessionStore, updateChecker = { answer })
+        vm.checkForUpdate()
+        dispatcher.scheduler.advanceUntilIdle()
+
+        answer = VersionStatus.UNKNOWN // Offline now
+        vm.checkForUpdate()
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(VersionStatus.UP_TO_DATE, vm.uiState.value.versionStatus)
+    }
 
     @Test
     fun notificationsStartFixedWithTheDefaultInterval() {

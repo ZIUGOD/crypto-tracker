@@ -317,6 +317,7 @@ object AppConfig {
         const val SITE_URL = "https://ziugod.github.io/crypto-tracker/"
         const val PRIVACY_PAGE = "privacy-policy/"
         const val TERMS_PAGE = "terms-of-use/"
+        const val LICENSES_PAGE = "licenses/"
         const val PRIVACY_POLICY_URL = SITE_URL + PRIVACY_PAGE
         const val TERMS_OF_USE_URL = SITE_URL + TERMS_PAGE
     }
@@ -324,6 +325,8 @@ object AppConfig {
     // "About the project" block at the end of Settings
     object Project {
         const val SOURCE_CODE_URL = "https://github.com/ZIUGOD/crypto-tracker"
+        const val STORE_PACKAGE = "com.android.vending"
+        const val STORE_PAGE_URL = "https://play.google.com/store/apps/details?id="
         const val CONTACT_EMAIL = "ziugod.sh@gmail.com"
     }
 

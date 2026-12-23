@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,6 +51,9 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.ui.components.CoinBadge
+import com.example.crypto_tracker.ui.components.isAppDark
+import com.example.crypto_tracker.ui.components.openInApp
+import com.example.crypto_tracker.ui.components.openInBrowser
 import com.example.crypto_tracker.ui.home.CollapseBar
 import com.example.crypto_tracker.ui.home.CollapseFadeSpec
 import com.example.crypto_tracker.ui.home.CollapseSizeSpec
@@ -194,7 +196,7 @@ private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
 @Composable
 private fun ColumnScope.NewsCardBody(article: NewsArticle, onCollapse: () -> Unit) {
     val context = LocalContext.current
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val dark = isAppDark()
     if (article.imageUrl != null) {
         AsyncImage(
             model = article.imageUrl,
@@ -219,13 +221,13 @@ private fun ColumnScope.NewsCardBody(article: NewsArticle, onCollapse: () -> Uni
     // Reading happens on the publisher's page, either in a window over the app or in the browser.
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilledTonalButton(
-            onClick = { openArticleInApp(context, article.url, dark) },
+            onClick = { openInApp(context, article.url, dark) },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = stringResource(R.string.news_read_in_app))
         }
         TextButton(
-            onClick = { openArticleInBrowser(context, article.url) },
+            onClick = { openInBrowser(context, article.url) },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = stringResource(R.string.news_open_in_browser, article.source))

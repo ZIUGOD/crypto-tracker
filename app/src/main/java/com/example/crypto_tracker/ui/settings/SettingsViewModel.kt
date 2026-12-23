@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.ui.settings
 
-import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -30,6 +29,9 @@ import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.notification.validPeriodicInterval
+import com.example.crypto_tracker.update.AppUpdateChecker
+import com.example.crypto_tracker.update.PlayUpdateChecker
+import com.example.crypto_tracker.update.VersionStatus
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -56,7 +58,8 @@ data class SettingsUiState(
     val notificationIntervalMinutes: Long,
     val account: AccountState,
     val privacyAccepted: Boolean = false,
-    val isSigningIn: Boolean = false
+    val isSigningIn: Boolean = false,
+    val versionStatus: VersionStatus = VersionStatus.UNKNOWN
 ) {
     /** Sign-in requires explicit consent and must not run twice at once. */
     val canSignIn: Boolean get() = privacyAccepted && !isSigningIn
@@ -83,7 +86,8 @@ class SettingsViewModel(
     private val priceSync: PriceSync = PriceSync.None,
     /** The background job only runs while a coin is pinned, so its schedule depends on this. */
     private val hasPinnedCoins: () -> Boolean = { false },
-    private val currencyStore: CurrencyStore = InMemoryCurrencyStore()
+    private val currencyStore: CurrencyStore = InMemoryCurrencyStore(),
+    private val updateChecker: AppUpdateChecker = AppUpdateChecker { VersionStatus.UNKNOWN }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -103,6 +107,14 @@ class SettingsViewModel(
 
     private val _events = MutableSharedFlow<SettingsEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<SettingsEvent> = _events.asSharedFlow()
+
+    /** Called each time Settings opens. A check without an answer keeps what the last one found. */
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            val status = updateChecker.check()
+            if (status != VersionStatus.UNKNOWN) _uiState.update { it.copy(versionStatus = status) }
+        }
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         themeStore.setThemeMode(mode)
@@ -198,7 +210,7 @@ class SettingsViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY]) as Application
+                val app = checkNotNull(this[APPLICATION_KEY])
                 val notificationPrefs = NotificationPreferences(app)
                 SettingsViewModel(
                     ThemePreferences(app),
@@ -208,7 +220,8 @@ class SettingsViewModel(
                     notifier = CryptoNotificationManager(app, notificationPrefs),
                     priceSync = WorkManagerPriceSync(app, notificationPrefs),
                     hasPinnedCoins = { notificationPrefs.getSelectedCoinIds().isNotEmpty() },
-                    currencyStore = CurrencyPreferences(app)
+                    currencyStore = CurrencyPreferences(app),
+                    updateChecker = PlayUpdateChecker(app)
                 )
             }
         }
