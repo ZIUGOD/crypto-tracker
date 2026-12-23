@@ -1,19 +1,12 @@
 name: Release to Google Play
 
-# Every push to main (a merge from dev) tests the code, builds the signed bundle and uploads it to the Play
-# closed test. Pushing a tag such as v1.2 does the same and also sets the version name shown to users.
-# Pushes that only touch docs or markdown files do not release. "Run workflow" (manual) only builds and keeps
-# the .aab as a download; it never uploads.
+# Pushing a tag such as v1.4 tests the code, builds the signed bundle and uploads it to the Play closed test;
+# the tag also sets the version name shown to users. Pushing to main never releases. "Run workflow" (manual)
+# only builds and keeps the .aab as a download; it never uploads.
 #
 # Without the Play secrets (see issue #9) the tests still run and the upload steps are skipped.
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-      - ".github/ISSUE_TEMPLATE/**"
-      - "scripts/**"
     tags: ["v*"]
   workflow_dispatch:
 
