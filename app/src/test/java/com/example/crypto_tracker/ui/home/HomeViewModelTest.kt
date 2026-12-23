@@ -5,6 +5,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.notification.NotificationPromptStore
 import com.example.crypto_tracker.notification.PinnedCoinsStore
@@ -507,6 +508,31 @@ class HomeViewModelTest {
         val state = vm.uiState.value as HomeUiState.Success
         assertEquals(cached, state.coins)
         assertTrue(state.isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aCurrencyChange_keepsTheOldPricesAsSavedDataUntilNewOnesArrive() = runTest(dispatcher) {
+        var chosen = PriceCurrency.USD
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, currency = { chosen })
+        vm.settle()
+        vm.onScreenShown()
+        assertEquals(1, repository.calls)
+
+        chosen = PriceCurrency.BRL
+        repository.result = Result.failure(UnknownHostException())
+        vm.onScreenShown()
+        vm.settle()
+        val offline = vm.uiState.value as HomeUiState.Success
+        assertTrue(offline.isStale)
+        assertTrue(offline.coins.all { it.currency == PriceCurrency.USD })
+
+        repository.result = Result.success(coins.map { it.copy(currency = PriceCurrency.BRL) })
+        vm.onScreenShown()
+        vm.settle()
+        val online = vm.uiState.value as HomeUiState.Success
+        assertEquals(false, online.isStale)
+        assertTrue(online.coins.all { it.currency == PriceCurrency.BRL })
         vm.viewModelScope.cancel()
     }
 }

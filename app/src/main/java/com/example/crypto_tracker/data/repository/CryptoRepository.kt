@@ -2,7 +2,11 @@ package com.example.crypto_tracker.data.repository
 
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.cache.InMemoryUsdRateStore
+import com.example.crypto_tracker.data.cache.UsdRate
+import com.example.crypto_tracker.data.cache.UsdRateStore
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -19,13 +23,17 @@ interface ICryptoRepository {
     suspend fun fetchTopCryptos(): Result<List<CryptoCoin>>
 }
 
+internal class FetchedCoins(val coins: List<CryptoCoin>, val at: Long)
+
 /** Process-wide request state, shared by every [CryptoRepository] (screen and background worker). */
 class FetchState(val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     internal val mutex = Mutex()
     internal val primary = ProviderGuard(clock)
     internal val fallback = ProviderGuard(clock)
-    internal var lastCoins: List<CryptoCoin>? = null
-    internal var lastFetchAt = 0L
+    internal val usdRates = ProviderGuard(clock)
+
+    /** Last good list of each currency, so switching back and forth does not repeat requests. */
+    internal val last = HashMap<PriceCurrency, FetchedCoins>()
 
     companion object {
         val shared = FetchState()
@@ -40,10 +48,15 @@ class FetchState(val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
  * - one request at a time; callers that arrive while another is running wait and share its result;
  * - a fetch made less than `MIN_FETCH_INTERVAL_MS` after the last good one returns that result;
  * - a provider that fails (HTTP 429/5xx, timeout, bad payload) is skipped for a growing time.
+ *
+ * @param currency Read on every fetch, so a new choice applies to the next one.
  */
 class CryptoRepository(
     private val http: HttpGet = UrlConnectionGet,
     private val state: FetchState = FetchState.shared,
+    private val currency: () -> PriceCurrency = { PriceCurrency.Default },
+    private val rateStore: UsdRateStore = InMemoryUsdRateStore(),
+    private val wallClock: () -> Long = System::currentTimeMillis,
     private val log: (String, Throwable) -> Unit = { message, error -> Log.w(TAG, message, error) }
 ) : ICryptoRepository {
 
@@ -54,37 +67,37 @@ class CryptoRepository(
     private class Provider(
         val name: String,
         val guard: ProviderGuard,
-        val url: String,
-        val parse: (String) -> List<CryptoCoin>
+        val url: (PriceCurrency) -> String,
+        val parse: (String, PriceCurrency) -> List<CryptoCoin>
     )
 
     private val providers = listOf(
-        Provider("CoinGecko", state.primary, AppConfig.Network.COINGECKO_TOP_COINS_URL, CoinParser::fromCoinGecko),
-        Provider("CoinPaprika", state.fallback, AppConfig.Network.COINPAPRIKA_TOP_COINS_URL, CoinParser::fromCoinPaprika)
+        Provider("CoinGecko", state.primary, { AppConfig.Network.coinGeckoTopCoinsUrl(it) }, CoinParser::fromCoinGecko),
+        Provider("CoinPaprika", state.fallback, AppConfig.Network::coinPaprikaTopCoinsUrl, CoinParser::fromCoinPaprika)
     )
 
     override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> = withContext(Dispatchers.IO) {
         state.mutex.withLock {
-            recentCoins()?.let { return@withLock Result.success(it) }
-            fetchFromProviders().onSuccess {
-                state.lastCoins = it
-                state.lastFetchAt = state.clock()
-            }
+            val currency = currency()
+            recentCoins(currency)?.let { return@withLock Result.success(it) }
+            fetchFromProviders(currency)
+                .map { withHistoryIn(currency, it) }
+                .onSuccess { state.last[currency] = FetchedCoins(it, state.clock()) }
         }
     }
 
-    private fun recentCoins(): List<CryptoCoin>? {
-        val coins = state.lastCoins ?: return null
-        val age = state.clock() - state.lastFetchAt
-        return coins.takeIf { age >= 0 && age < AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS }
+    private fun recentCoins(currency: PriceCurrency): List<CryptoCoin>? {
+        val last = state.last[currency] ?: return null
+        val age = state.clock() - last.at
+        return last.coins.takeIf { age >= 0 && age < AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS }
     }
 
-    private fun fetchFromProviders(): Result<List<CryptoCoin>> {
+    private fun fetchFromProviders(currency: PriceCurrency): Result<List<CryptoCoin>> {
         var failure: Throwable = IOException("All providers are cooling down after errors")
         for (provider in providers) {
             if (!provider.guard.canRequest()) continue
             try {
-                val coins = provider.parse(http.get(provider.url))
+                val coins = provider.parse(http.get(provider.url(currency)), currency)
                 if (coins.isEmpty()) throw IOException("${provider.name} returned no coins")
                 provider.guard.recordSuccess()
                 return Result.success(coins)
@@ -100,5 +113,38 @@ class CryptoRepository(
             }
         }
         return Result.failure(failure)
+    }
+
+    /** Converts the dollar price history. Without a rate there is no chart, rather than one in the wrong currency. */
+    private fun withHistoryIn(currency: PriceCurrency, coins: List<CryptoCoin>): List<CryptoCoin> {
+        if (currency == PriceCurrency.USD || coins.all { it.priceHistory24h.isEmpty() }) return coins
+        val rate = usdRate(currency)
+        return coins.map { coin ->
+            val history = if (rate == null) emptyList() else convertedHistory(coin.priceHistory24h, rate, coin.currentPrice)
+            coin.copy(priceHistory24h = history)
+        }
+    }
+
+    /** The saved rate while it is recent, otherwise a new one; the old one still serves if that fails. */
+    private fun usdRate(currency: PriceCurrency): Double? {
+        val saved = rateStore.load(currency)
+        val now = wallClock()
+        if (saved != null && now - saved.fetchedAtMillis in 0 until AppConfig.RateLimit.USD_RATE_INTERVAL_MS) return saved.value
+        if (state.usdRates.canRequest()) {
+            try {
+                val rate = CoinParser.usdRate(http.get(AppConfig.Network.coinGeckoUsdRateUrl(currency)), currency)
+                rateStore.save(currency, UsdRate(rate, now))
+                state.usdRates.recordSuccess()
+                return rate
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (e !is UnknownHostException) {
+                    state.usdRates.recordFailure((e as? HttpStatusException)?.retryAfterMs)
+                }
+                log("Dollar rate failed", e)
+            }
+        }
+        return saved?.value
     }
 }

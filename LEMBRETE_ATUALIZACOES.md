@@ -23,6 +23,7 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 - [ ] `AppConfig.Network` (URLs) e `AppConfig.RateLimit` (intervalos e backoff).
 - [ ] `data/repository`: `CryptoRepository`, `CoinParser`, `ProviderGuard`.
 - [ ] Testes: `CryptoRepositoryTest`, `CoinParserTest`.
+- [ ] Moeda nova: `PriceCurrency`, `CurrencySection.kt` e a ficha da loja; os dois provedores precisam cotar nela. O padrão é sempre inglês e dólar.
 - [ ] Política de Privacidade e Termos (`docs/`): lista de provedores e domínios.
 - [ ] `PLAY_RELEASE.md` (seção "Referência técnica") e `PLAY_LISTING.md` ("Fontes dos dados").
 - [ ] Os ids das moedas devem continuar iguais aos do CoinGecko (moedas fixadas e descrições dependem disso).

@@ -35,8 +35,8 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 internal fun PriceChart(coin: CryptoCoin) {
     if (!AppConfig.Market.SHOW_PRICE_CHART || coin.priceHistory24h.isEmpty()) return
     // The history lags the spot price by up to an hour, so the line ends at the current price.
-    val heights = remember(coin.priceHistory24h, coin.currentPriceUsd) {
-        chartHeights(coin.priceHistory24h + coin.currentPriceUsd)
+    val heights = remember(coin.priceHistory24h, coin.currentPrice) {
+        chartHeights(coin.priceHistory24h + coin.currentPrice)
     }
     // Same sign rule as the 24h change pill, so the two never disagree.
     val color = if (coin.priceChangePercentage24h >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error

@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.notification
 
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -36,5 +37,12 @@ class NotificationTextTest {
 
         assertEquals("BTC $10.00", summary.title)
         assertEquals(0, summary.hiddenCount)
+    }
+
+    @Test
+    fun aPriceIsWrittenInTheCurrencyOfItsCoin() {
+        val inReais = coin(262823.0, 2.0).copy(currency = PriceCurrency.BRL)
+
+        assertEquals("BTC R$262,823.00", notificationSummary(listOf(inReais)).title)
     }
 }

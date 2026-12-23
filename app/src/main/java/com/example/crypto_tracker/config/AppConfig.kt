@@ -3,6 +3,7 @@ package com.example.crypto_tracker.config
 import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.BuildConfig
 import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.data.model.PriceCurrency
 
 /**
  * Centralized Application Configuration object.
@@ -102,17 +103,31 @@ object AppConfig {
          * With a free Demo key (build property `COINGECKO_API_KEY`) the request carries it; without one the app still works.
          * A key inside an APK can be extracted, so only ever use the free Demo key here.
          */
-        fun coinGeckoTopCoinsUrl(apiKey: String): String {
-            val base = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc" +
-                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=${Market.SHOW_PRICE_CHART}"
-            return if (apiKey.isBlank()) base else "$base&x_cg_demo_api_key=${java.net.URLEncoder.encode(apiKey, "UTF-8")}"
-        }
+        fun coinGeckoTopCoinsUrl(
+            currency: PriceCurrency = PriceCurrency.Default,
+            apiKey: String = BuildConfig.COINGECKO_API_KEY
+        ): String = withCoinGeckoKey(
+            "https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.code.lowercase()}&order=market_cap_desc" +
+                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=${Market.SHOW_PRICE_CHART}",
+            apiKey
+        )
 
-        val COINGECKO_TOP_COINS_URL = coinGeckoTopCoinsUrl(BuildConfig.COINGECKO_API_KEY)
+        /**
+         * Bitcoin in US dollars and in [currency]; dividing the two gives the dollar rate. Needed because
+         * CoinGecko's price history is always in dollars, whatever currency the list is asked in.
+         */
+        fun coinGeckoUsdRateUrl(currency: PriceCurrency, apiKey: String = BuildConfig.COINGECKO_API_KEY): String =
+            withCoinGeckoKey(
+                "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,${currency.code.lowercase()}",
+                apiKey
+            )
+
+        private fun withCoinGeckoKey(url: String, apiKey: String): String =
+            if (apiKey.isBlank()) url else "$url&x_cg_demo_api_key=${java.net.URLEncoder.encode(apiKey, "UTF-8")}"
 
         /** Fallback provider (free, no API key). Its ids differ from CoinGecko's; see [CoinParser]. */
-        val COINPAPRIKA_TOP_COINS_URL =
-            "https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=${Market.TOP_COINS_COUNT}"
+        fun coinPaprikaTopCoinsUrl(currency: PriceCurrency = PriceCurrency.Default): String =
+            "https://api.coinpaprika.com/v1/tickers?quotes=${currency.code}&limit=${Market.TOP_COINS_COUNT}"
 
         /** Public web page of a coin; append the coin id. */
         const val COIN_DETAILS_PAGE_URL = "https://www.coingecko.com/en/coins/"
@@ -131,6 +146,9 @@ object AppConfig {
 
         /** Longest a failing provider is left alone (also caps a server's Retry-After). */
         const val BACKOFF_MAX_MS = 600_000L
+
+        /** How long a dollar rate is reused; it only converts the price chart, never the prices. */
+        const val USD_RATE_INTERVAL_MS = 3_600_000L
     }
 
     // Polling & Background Sync Timings
@@ -279,6 +297,7 @@ object AppConfig {
     object Storage {
         const val PREF_NAME_THEME = "theme_prefs"
         const val PREF_NAME_LANGUAGE = "language_prefs"
+        const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"

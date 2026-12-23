@@ -41,6 +41,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | "Notifications are off" card and reminder | State: `HomeViewModel.onNotificationAccessChecked`; UI: `ui/home/NotificationReminder.kt`; system checks: `notification/NotificationAccess.kt` |
 | UI text (any language) | `res/values/strings.xml` (English, default + fallback) and `res/values-<lang>/strings.xml` |
 | Number / currency formats | `format/CoinFormatters.kt` (take a `Locale`) |
+| Currencies offered | `PriceCurrency` in `data/model/`; names in `ui/settings/CurrencySection.kt` |
 | Google sign-in on/off | `AppConfig.Account.LOGIN_ENABLED` (off: no badge, no Account section, only the legal links in Settings) |
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
@@ -48,7 +49,9 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 - English is the default language **and** the fallback: `res/values/strings.xml`. The app starts in English for everyone; the device is only consulted when the user picks "Automatic" in Settings (`AppLanguage.resolve`: any Portuguese becomes pt-BR, anything unsupported becomes English). The choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
 - No UI text in Kotlin: use `stringResource(R.string.x)` (or `context.getString` for toasts/notifications). ViewModels never hold text - they emit typed state/events (`HomeError`, `SettingsEvent`) and the screen maps them to strings.
 - Anything that runs without an Activity (notifications, the background worker) wraps its context with `AppLocale.wrap`, see `CryptoNotificationManager`.
-- Prices and percentages are formatted with the selected locale (`US$1.234,50` in pt-BR, always in US dollars). Never format with a hard-coded `Locale.US` in UI code; use `appLocale()` in composables.
+- Prices and percentages are formatted with the selected locale (`US$1.234,50` in pt-BR). Never format with a hard-coded `Locale.US` in UI code; use `appLocale()` in composables.
+- The currency (`PriceCurrency`, stored by `CurrencyPreferences`) is independent from the language: US dollars for everyone until the user picks another one or "Automatic" (device region). Every `CryptoCoin` carries the currency of its amounts, also in the cache; format with `coin.currency`, never with the stored choice.
+- CoinGecko's price history is always in US dollars, so `CryptoRepository` converts it with a dollar rate refreshed at most hourly (`AppConfig.RateLimit.USD_RATE_INTERVAL_MS`). Without a rate there is no chart.
 - **Add a language:** (1) add an entry to `AppLanguage` (tag + native name); (2) create `res/values-<qualifier>/strings.xml` (`es` -> `values-es`, `pt-BR` -> `values-pt-rBR`) with every key of the default file. `StringResourcesTest` fails when a key or a `%1$s` placeholder is missing. The language picker lists the new entry automatically.
 
 ## Architecture rules

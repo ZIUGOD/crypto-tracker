@@ -9,7 +9,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.auth.GoogleSignIn
 import com.example.crypto_tracker.auth.SignInResult
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.CurrencyPreferences
+import com.example.crypto_tracker.data.preferences.CurrencyStore
+import com.example.crypto_tracker.data.preferences.InMemoryCurrencyStore
 import com.example.crypto_tracker.data.preferences.LanguagePreferences
 import com.example.crypto_tracker.data.preferences.LanguageStore
 import com.example.crypto_tracker.data.preferences.SessionManager
@@ -46,6 +50,8 @@ data class SettingsUiState(
     val language: AppLanguage,
     /** [language] was found from the device because the user chose "automatic". */
     val isLanguageAutomatic: Boolean,
+    val currency: PriceCurrency,
+    val isCurrencyAutomatic: Boolean,
     val notificationMode: NotificationMode,
     val notificationIntervalMinutes: Long,
     val account: AccountState,
@@ -63,7 +69,7 @@ sealed interface SettingsEvent {
 }
 
 /**
- * Owns theme, language and notification-mode choices and account/session state for the Settings screen.
+ * Owns theme, language, currency and notification-mode choices and account/session state for the Settings screen.
  * Changing how notifications behave also re-times the background job and replaces what is on screen.
  */
 class SettingsViewModel(
@@ -76,7 +82,8 @@ class SettingsViewModel(
     },
     private val priceSync: PriceSync = PriceSync.None,
     /** The background job only runs while a coin is pinned, so its schedule depends on this. */
-    private val hasPinnedCoins: () -> Boolean = { false }
+    private val hasPinnedCoins: () -> Boolean = { false },
+    private val currencyStore: CurrencyStore = InMemoryCurrencyStore()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -85,6 +92,8 @@ class SettingsViewModel(
             dynamicColor = themeStore.getDynamicColor(),
             language = languageStore.getLanguage(),
             isLanguageAutomatic = languageStore.isAutomatic(),
+            currency = currencyStore.getCurrency(),
+            isCurrencyAutomatic = currencyStore.isAutomatic(),
             notificationMode = notificationSettings.getMode(),
             notificationIntervalMinutes = notificationSettings.getIntervalMinutes(),
             account = loadAccount()
@@ -111,6 +120,20 @@ class SettingsViewModel(
         _uiState.update {
             it.copy(language = languageStore.getLanguage(), isLanguageAutomatic = languageStore.isAutomatic())
         }
+    }
+
+    /**
+     * The Home screen notices the change by itself; the fixed notification has to be asked for again.
+     *
+     * @param currency The currency to use, or null to follow the device region.
+     */
+    fun setCurrency(currency: PriceCurrency?) {
+        val before = currencyStore.getCurrency()
+        if (currency == null) currencyStore.setAutomatic() else currencyStore.setCurrency(currency)
+        val after = currencyStore.getCurrency()
+        _uiState.update { it.copy(currency = after, isCurrencyAutomatic = currencyStore.isAutomatic()) }
+        val fixed = _uiState.value.notificationMode == NotificationMode.FIXED
+        if (after != before && fixed && hasPinnedCoins()) priceSync.refreshNow()
     }
 
     /**
@@ -184,7 +207,8 @@ class SettingsViewModel(
                     notificationSettings = notificationPrefs,
                     notifier = CryptoNotificationManager(app, notificationPrefs),
                     priceSync = WorkManagerPriceSync(app, notificationPrefs),
-                    hasPinnedCoins = { notificationPrefs.getSelectedCoinIds().isNotEmpty() }
+                    hasPinnedCoins = { notificationPrefs.getSelectedCoinIds().isNotEmpty() },
+                    currencyStore = CurrencyPreferences(app)
                 )
             }
         }

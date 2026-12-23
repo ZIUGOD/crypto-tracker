@@ -118,9 +118,13 @@
     <string name="dynamic_color_description">Match the colors of your phone\'s wallpaper</string>
     <string name="dialog_cancel">Cancel</string>
 
-    <string name="choice_automatic_current">Automatic · %1$s</string>
+    <string name="choice_automatic_current">Auto · %1$s</string>
     <string name="language_title">Language</string>
     <string name="language_automatic">Automatic (phone language)</string>
+    <string name="currency_title">Currency</string>
+    <string name="currency_usd">US dollar ($)</string>
+    <string name="currency_brl">Brazilian real (R$)</string>
+    <string name="currency_automatic">Automatic (phone region)</string>
 
     <string name="account_title">Account</string>
     <string name="account_sign_out">Sign Out</string>

@@ -1,13 +1,13 @@
 package com.example.crypto_tracker.notification
 
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.format.formatCurrencyUsd
+import com.example.crypto_tracker.format.formatPrice
 import java.util.Locale
 
 /** Body of a coin's line in the notification, e.g. "$60,000.50 (+2.5%)". Pure, so it can be unit-tested. */
 fun notificationPriceText(coin: CryptoCoin, locale: Locale = Locale.US): String {
     val sign = if (coin.priceChangePercentage24h >= 0) "+" else ""
-    val price = formatCurrencyUsd(coin.currentPriceUsd, locale)
+    val price = formatPrice(coin.currentPrice, coin.currency, locale)
     val change = String.format(locale, "%,.1f", coin.priceChangePercentage24h)
     return "$price ($sign$change%)"
 }
@@ -22,7 +22,7 @@ data class NotificationSummary(val title: String, val lines: List<String>, val h
 fun notificationSummary(coins: List<CryptoCoin>, locale: Locale = Locale.US): NotificationSummary {
     val first = coins.first()
     return NotificationSummary(
-        title = "${first.symbol} ${formatCurrencyUsd(first.currentPriceUsd, locale)}",
+        title = "${first.symbol} ${formatPrice(first.currentPrice, first.currency, locale)}",
         lines = coins.map { "${it.name}: ${notificationPriceText(it, locale)}" },
         hiddenCount = coins.size - 1
     )

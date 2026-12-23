@@ -5,7 +5,9 @@ import com.example.crypto_tracker.auth.GoogleSignIn
 import com.example.crypto_tracker.auth.SignInResult
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.InMemoryCurrencyStore
 import com.example.crypto_tracker.notification.InMemoryNotificationSettings
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.PriceNotifier
@@ -77,10 +79,12 @@ class SettingsViewModelTest {
     private val notificationSettings = InMemoryNotificationSettings()
     private val notifier = FakeNotifier()
     private val sync = FakeSync()
+    private val currencyStore = InMemoryCurrencyStore(device = PriceCurrency.BRL)
     private var pinned = true
 
     private fun notificationViewModel() = SettingsViewModel(
-        themeStore, languageStore, sessionStore, notificationSettings, notifier, sync, hasPinnedCoins = { pinned }
+        themeStore, languageStore, sessionStore, notificationSettings, notifier, sync, hasPinnedCoins = { pinned },
+        currencyStore = currencyStore
     )
 
     private val themeStore = FakeThemeStore()
@@ -285,5 +289,43 @@ class SettingsViewModelTest {
         vm.signOut()
 
         assertEquals(AccountState.SignedOut, vm.uiState.value.account)
+    }
+
+    @Test
+    fun currency_startsInDollarsWhateverTheLanguage() {
+        val vm = notificationViewModel()
+
+        vm.setLanguage(AppLanguage.PORTUGUESE_BRAZIL)
+
+        assertEquals(PriceCurrency.USD, vm.uiState.value.currency)
+        assertFalse(vm.uiState.value.isCurrencyAutomatic)
+    }
+
+    @Test
+    fun setCurrency_persistsAndRefreshesTheFixedNotification() {
+        val vm = notificationViewModel()
+
+        vm.setCurrency(PriceCurrency.BRL)
+
+        assertEquals(PriceCurrency.BRL, currencyStore.getCurrency())
+        assertEquals(PriceCurrency.BRL, vm.uiState.value.currency)
+        assertEquals(1, sync.refreshes)
+
+        vm.setCurrency(null) // The device is Brazilian too: nothing changes on screen.
+        assertTrue(vm.uiState.value.isCurrencyAutomatic)
+        assertEquals(1, sync.refreshes)
+    }
+
+    @Test
+    fun setCurrency_postsNothingWithoutPinsOrInPeriodicMode() {
+        val vm = notificationViewModel()
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+        vm.setCurrency(PriceCurrency.BRL)
+        assertEquals(0, sync.refreshes)
+
+        pinned = false
+        vm.setNotificationMode(NotificationMode.FIXED)
+        vm.setCurrency(PriceCurrency.USD)
+        assertEquals(0, sync.refreshes)
     }
 }

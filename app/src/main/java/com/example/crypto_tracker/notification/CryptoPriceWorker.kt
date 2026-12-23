@@ -3,10 +3,8 @@ package com.example.crypto_tracker.notification
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.crypto_tracker.data.cache.CoinCachePreferences
-import com.example.crypto_tracker.data.repository.CachingCryptoRepository
-import com.example.crypto_tracker.data.repository.CryptoRepository
 import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.data.repository.appCryptoRepository
 
 /**
  * Background worker: refreshes the price notification for the pinned coins.
@@ -17,8 +15,7 @@ class CryptoPriceWorker(
     workerParams: WorkerParameters
 ) : CoroutineWorker(appContext, workerParams) {
 
-    private val repository: ICryptoRepository =
-        CachingCryptoRepository(CryptoRepository(), CoinCachePreferences(appContext))
+    private val repository: ICryptoRepository = appCryptoRepository(appContext)
     private val notifier: PriceNotifier = CryptoNotificationManager(appContext)
     private val pinnedStore: PinnedCoinsStore = NotificationPreferences(appContext)
 

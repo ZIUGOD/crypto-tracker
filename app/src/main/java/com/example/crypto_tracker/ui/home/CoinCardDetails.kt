@@ -25,8 +25,8 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.CompactSuffixes
-import com.example.crypto_tracker.format.formatCompactUsd
-import com.example.crypto_tracker.format.formatCurrencyUsd
+import com.example.crypto_tracker.format.formatCompactPrice
+import com.example.crypto_tracker.format.formatPrice
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FinancialText
 
@@ -103,24 +103,24 @@ private fun MarketStats(coin: CryptoCoin) {
         Row(modifier = Modifier.fillMaxWidth()) {
             MarketStatItem(
                 stringResource(R.string.coin_stat_high_24h),
-                coin.high24hUsd?.let { formatCurrencyUsd(it, locale) } ?: notAvailable,
+                coin.high24h?.let { formatPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
             MarketStatItem(
                 stringResource(R.string.coin_stat_low_24h),
-                coin.low24hUsd?.let { formatCurrencyUsd(it, locale) } ?: notAvailable,
+                coin.low24h?.let { formatPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             MarketStatItem(
                 stringResource(R.string.coin_stat_market_cap),
-                coin.marketCapUsd?.let { formatCompactUsd(it, locale, suffixes) } ?: notAvailable,
+                coin.marketCap?.let { formatCompactPrice(it, coin.currency, locale, suffixes) } ?: notAvailable,
                 Modifier.weight(1f)
             )
             MarketStatItem(
                 stringResource(R.string.coin_stat_volume_24h),
-                coin.totalVolumeUsd?.let { formatCompactUsd(it, locale, suffixes) } ?: notAvailable,
+                coin.totalVolume?.let { formatCompactPrice(it, coin.currency, locale, suffixes) } ?: notAvailable,
                 Modifier.weight(1f)
             )
         }

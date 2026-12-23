@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.priceHistoryOf
 import org.json.JSONArray
 import org.json.JSONObject
@@ -63,14 +64,15 @@ internal object CoinCacheJson {
                 put("rank", coin.rank)
                 put("symbol", coin.symbol)
                 put("name", coin.name)
-                put("price", coin.currentPriceUsd)
+                put("price", coin.currentPrice)
                 put("change24h", coin.priceChangePercentage24h)
                 put("image", coin.imageUrl ?: JSONObject.NULL)
-                put("high24h", coin.high24hUsd ?: JSONObject.NULL)
-                put("low24h", coin.low24hUsd ?: JSONObject.NULL)
-                put("marketCap", coin.marketCapUsd ?: JSONObject.NULL)
-                put("volume", coin.totalVolumeUsd ?: JSONObject.NULL)
+                put("high24h", coin.high24h ?: JSONObject.NULL)
+                put("low24h", coin.low24h ?: JSONObject.NULL)
+                put("marketCap", coin.marketCap ?: JSONObject.NULL)
+                put("volume", coin.totalVolume ?: JSONObject.NULL)
                 put("history24h", JSONArray(coin.priceHistory24h))
+                put("currency", coin.currency.code)
             })
         }
     }.toString()
@@ -84,14 +86,15 @@ internal object CoinCacheJson {
                 rank = obj.getInt("rank"),
                 symbol = obj.getString("symbol"),
                 name = obj.getString("name"),
-                currentPriceUsd = obj.getDouble("price"),
+                currentPrice = obj.getDouble("price"),
                 priceChangePercentage24h = obj.getDouble("change24h"),
                 imageUrl = obj.optStringOrNull("image"),
-                high24hUsd = obj.optDoubleOrNull("high24h"),
-                low24hUsd = obj.optDoubleOrNull("low24h"),
-                marketCapUsd = obj.optDoubleOrNull("marketCap"),
-                totalVolumeUsd = obj.optDoubleOrNull("volume"),
-                priceHistory24h = priceHistoryOf(obj.optJSONArray("history24h")) // Absent in older caches
+                high24h = obj.optDoubleOrNull("high24h"),
+                low24h = obj.optDoubleOrNull("low24h"),
+                marketCap = obj.optDoubleOrNull("marketCap"),
+                totalVolume = obj.optDoubleOrNull("volume"),
+                priceHistory24h = priceHistoryOf(obj.optJSONArray("history24h")), // Absent in older caches
+                currency = PriceCurrency.fromCode(obj.optString("currency")) // Older caches are all in dollars
             )
         }
     }

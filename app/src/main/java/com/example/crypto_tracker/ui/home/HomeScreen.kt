@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.R
@@ -64,6 +65,11 @@ fun HomeScreen(
         onPermissionAnswered = viewModel::onPermissionAnswered,
         onDismissPrompt = viewModel::dismissNotificationPrompt
     )
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenShown()
+        onPauseOrDispose {}
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->

@@ -110,9 +110,13 @@
     <string name="dynamic_color_description">Usa as cores do papel de parede do seu celular</string>
     <string name="dialog_cancel">Cancelar</string>
 
-    <string name="choice_automatic_current">Automático · %1$s</string>
+    <string name="choice_automatic_current">Auto · %1$s</string>
     <string name="language_title">Idioma</string>
     <string name="language_automatic">Automático (idioma do celular)</string>
+    <string name="currency_title">Moeda</string>
+    <string name="currency_usd">Dólar americano (US$)</string>
+    <string name="currency_brl">Real brasileiro (R$)</string>
+    <string name="currency_automatic">Automática (região do celular)</string>
 
     <string name="account_title">Conta</string>
     <string name="account_sign_out">Sair</string>

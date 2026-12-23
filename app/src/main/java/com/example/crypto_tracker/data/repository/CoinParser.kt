@@ -2,6 +2,7 @@ package com.example.crypto_tracker.data.repository
 
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -11,17 +12,26 @@ import org.json.JSONObject
  */
 object CoinParser {
 
-    fun fromCoinGecko(json: String): List<CryptoCoin> {
+    /** [currency] is the one the list was requested in. The price history still comes in US dollars. */
+    fun fromCoinGecko(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .map { index -> coinGeckoCoin(array.getJSONObject(index), fallbackRank = index + 1) }
+            .map { index -> coinGeckoCoin(array.getJSONObject(index), index + 1, currency) }
             .sortedBy { it.rank }
     }
 
-    fun fromCoinPaprika(json: String): List<CryptoCoin> {
+    /** Dollar rate of [currency] from CoinGecko's price of Bitcoin in both; throws when either is missing or absurd. */
+    fun usdRate(json: String, currency: PriceCurrency): Double {
+        val bitcoin = JSONObject(json).getJSONObject("bitcoin")
+        val rate = bitcoin.getDouble(currency.code.lowercase()) / bitcoin.getDouble("usd")
+        require(rate.isFinite() && rate > 0.0) { "Invalid dollar rate" }
+        return rate
+    }
+
+    fun fromCoinPaprika(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .map { index -> coinPaprikaCoin(array.getJSONObject(index), fallbackRank = index + 1) }
+            .map { index -> coinPaprikaCoin(array.getJSONObject(index), index + 1, currency) }
             .sortedBy { it.rank }
     }
 
@@ -36,7 +46,7 @@ object CoinParser {
         return paprikaSlugToCoinGeckoId[slug] ?: slug
     }
 
-    private fun coinGeckoCoin(obj: JSONObject, fallbackRank: Int): CryptoCoin {
+    private fun coinGeckoCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin {
         val id = obj.getString("id")
         val name = obj.getString("name")
         val symbol = obj.getString("symbol").uppercase()
@@ -45,32 +55,34 @@ object CoinParser {
             rank = obj.optInt("market_cap_rank", fallbackRank),
             symbol = symbol,
             name = name,
-            currentPriceUsd = obj.getDouble("current_price"),
+            currentPrice = obj.getDouble("current_price"),
             priceChangePercentage24h = obj.optDouble("price_change_percentage_24h", 0.0),
             imageUrl = obj.optString("image").takeIf { it.isNotBlank() },
-            high24hUsd = obj.optDoubleOrNull("high_24h"),
-            low24hUsd = obj.optDoubleOrNull("low_24h"),
-            marketCapUsd = obj.optDoubleOrNull("market_cap"),
-            totalVolumeUsd = obj.optDoubleOrNull("total_volume"),
+            high24h = obj.optDoubleOrNull("high_24h"),
+            low24h = obj.optDoubleOrNull("low_24h"),
+            marketCap = obj.optDoubleOrNull("market_cap"),
+            totalVolume = obj.optDoubleOrNull("total_volume"),
             // CoinGecko sends 7 days of hourly prices; only the last 24 hours are kept.
-            priceHistory24h = priceHistoryOf(obj.optJSONObject("sparkline_in_7d")?.optJSONArray("price"))
+            priceHistory24h = priceHistoryOf(obj.optJSONObject("sparkline_in_7d")?.optJSONArray("price")),
+            currency = currency
         )
     }
 
-    private fun coinPaprikaCoin(obj: JSONObject, fallbackRank: Int): CryptoCoin {
+    private fun coinPaprikaCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin {
         val paprikaId = obj.getString("id")
         val symbol = obj.getString("symbol").uppercase()
-        val usd = obj.getJSONObject("quotes").getJSONObject("USD")
+        val quote = obj.getJSONObject("quotes").getJSONObject(currency.code)
         return CryptoCoin(
             id = coinGeckoIdOf(paprikaId, symbol),
             rank = obj.optInt("rank", fallbackRank),
             symbol = symbol,
             name = obj.getString("name"),
-            currentPriceUsd = usd.getDouble("price"),
-            priceChangePercentage24h = usd.optDouble("percent_change_24h", 0.0),
+            currentPrice = quote.getDouble("price"),
+            priceChangePercentage24h = quote.optDouble("percent_change_24h", 0.0),
             imageUrl = AppConfig.Network.coinpaprikaIconUrl(paprikaId),
-            marketCapUsd = usd.optDoubleOrNull("market_cap"),
-            totalVolumeUsd = usd.optDoubleOrNull("volume_24h")
+            marketCap = quote.optDoubleOrNull("market_cap"),
+            totalVolume = quote.optDoubleOrNull("volume_24h"),
+            currency = currency
         )
     }
 

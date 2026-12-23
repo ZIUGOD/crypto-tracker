@@ -53,7 +53,7 @@ import coil.compose.AsyncImage
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.format.formatCurrencyUsd
+import com.example.crypto_tracker.format.formatPrice
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.appLocale
@@ -202,21 +202,22 @@ private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
 @Composable
 private fun PriceColumn(coin: CryptoCoin, alignment: Alignment.Horizontal) {
     val locale = appLocale()
+    val label = remember(coin.currentPrice, coin.currency, locale) { formatPrice(coin.currentPrice, coin.currency, locale) }
     Column(horizontalAlignment = alignment) {
         AnimatedContent(
-            targetState = coin.currentPriceUsd,
+            targetState = label,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "priceAnimation"
-        ) { price -> PriceText(price, locale) }
+        ) { price -> PriceText(price) }
         Spacer(modifier = Modifier.height(2.dp))
         ChangePill(coin.priceChangePercentage24h, locale)
     }
 }
 
 @Composable
-private fun PriceText(price: Double, locale: Locale) {
+private fun PriceText(price: String) {
     Text(
-        text = formatCurrencyUsd(price, locale),
+        text = price,
         style = FinancialText.Price,
         color = MaterialTheme.colorScheme.onSurface
     )

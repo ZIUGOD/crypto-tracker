@@ -30,8 +30,8 @@ class CoinParserTest {
     fun coinGecko_missingOptionalFieldsBecomeNull() {
         val bitcoin = CoinParser.fromCoinGecko(coinGeckoJson).first()
 
-        assertNull(bitcoin.high24hUsd)
-        assertNull(bitcoin.low24hUsd)
+        assertNull(bitcoin.high24h)
+        assertNull(bitcoin.low24h)
         assertNull(bitcoin.imageUrl)
     }
 
@@ -39,9 +39,9 @@ class CoinParserTest {
     fun coinGecko_mapsNumericFields() {
         val ethereum = CoinParser.fromCoinGecko(coinGeckoJson).last()
 
-        assertEquals(3000.5, ethereum.currentPriceUsd, 0.0)
+        assertEquals(3000.5, ethereum.currentPrice, 0.0)
         assertEquals(-1.25, ethereum.priceChangePercentage24h, 0.0)
-        assertEquals(3100.0, ethereum.high24hUsd!!, 0.0)
+        assertEquals(3100.0, ethereum.high24h!!, 0.0)
     }
 
     private fun paprikaJson(id: String, symbol: String, rank: Int) = """
@@ -54,10 +54,10 @@ class CoinParserTest {
         val coin = CoinParser.fromCoinPaprika("[${paprikaJson("btc-bitcoin", "BTC", 1)}]").single()
 
         assertEquals("bitcoin", coin.id)
-        assertEquals(60000.12, coin.currentPriceUsd, 0.0)
+        assertEquals(60000.12, coin.currentPrice, 0.0)
         assertEquals(1.5, coin.priceChangePercentage24h, 0.0)
-        assertEquals(1000.0, coin.marketCapUsd!!, 0.0)
-        assertEquals(500.0, coin.totalVolumeUsd!!, 0.0)
+        assertEquals(1000.0, coin.marketCap!!, 0.0)
+        assertEquals(500.0, coin.totalVolume!!, 0.0)
         assertTrue(coin.imageUrl!!.endsWith("/btc-bitcoin/logo.png"))
     }
 

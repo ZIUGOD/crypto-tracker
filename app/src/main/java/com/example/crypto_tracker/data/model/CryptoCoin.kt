@@ -7,27 +7,30 @@ package com.example.crypto_tracker.data.model
  * @property rank Global market capitalization rank (e.g., 1 for #1 coin).
  * @property symbol Uppercase trading symbol (e.g., "BTC", "ETH").
  * @property name Display name of the cryptocurrency (e.g., "Bitcoin", "Ethereum").
- * @property currentPriceUsd Current spot price in USD ($).
+ * @property currentPrice Current spot price, in [currency] like every other amount here.
  * @property priceChangePercentage24h Price percentage change over the last 24 hours.
  * @property imageUrl Image URL of the coin logo (e.g., "https://assets.coingecko.com/.../bitcoin.png").
- * @property high24hUsd Highest price reached in the last 24 hours in USD.
- * @property low24hUsd Lowest price reached in the last 24 hours in USD.
- * @property marketCapUsd Total market capitalization in USD.
- * @property totalVolumeUsd Total 24h trading volume in USD.
- * @property priceHistory24h Hourly prices in USD of the last 24 hours, oldest first; empty when the
+ * @property high24h Highest price reached in the last 24 hours.
+ * @property low24h Lowest price reached in the last 24 hours.
+ * @property marketCap Total market capitalization.
+ * @property totalVolume Total 24h trading volume.
+ * @property priceHistory24h Hourly prices of the last 24 hours, oldest first; empty when the
  * provider sends none.
+ * @property currency Currency of every amount in this coin. It travels with them so a value can never be shown
+ * with the wrong symbol.
  */
 data class CryptoCoin(
     val id: String,
     val rank: Int,
     val symbol: String,
     val name: String,
-    val currentPriceUsd: Double,
+    val currentPrice: Double,
     val priceChangePercentage24h: Double,
     val imageUrl: String? = null,
-    val high24hUsd: Double? = null,
-    val low24hUsd: Double? = null,
-    val marketCapUsd: Double? = null,
-    val totalVolumeUsd: Double? = null,
-    val priceHistory24h: List<Double> = emptyList()
+    val high24h: Double? = null,
+    val low24h: Double? = null,
+    val marketCap: Double? = null,
+    val totalVolume: Double? = null,
+    val priceHistory24h: List<Double> = emptyList(),
+    val currency: PriceCurrency = PriceCurrency.Default
 )

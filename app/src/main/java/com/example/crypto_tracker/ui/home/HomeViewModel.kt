@@ -13,9 +13,10 @@ import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.data.repository.CachingCryptoRepository
-import com.example.crypto_tracker.data.repository.CryptoRepository
+import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationPromptStore
@@ -122,7 +123,9 @@ class HomeViewModel(
     private val priceSync: PriceSync = PriceSync.None,
     private val promptStore: NotificationPromptStore = NotificationPromptStore.None,
     /** Decides whether the app itself keeps the notification fresh (fixed) or leaves it to the background job. */
-    private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings()
+    private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings(),
+    /** The currency chosen in Settings; [repository] already answers in it. */
+    private val currency: () -> PriceCurrency = { PriceCurrency.Default }
 ) : ViewModel() {
 
     private val timeFormat = SimpleDateFormat(AppConfig.Timing.LAST_UPDATED_TIME_PATTERN, Locale.getDefault())
@@ -162,6 +165,17 @@ class HomeViewModel(
             fetchCryptos()
             delay(AppConfig.Timing.UI_POLLING_INTERVAL_MS)
         }
+    }
+
+    /**
+     * Called every time the screen is shown. After a currency change the old prices stay, in their own currency
+     * and marked as saved data, until the new ones arrive (or for as long as there is no connection).
+     */
+    fun onScreenShown() {
+        val shown = _uiState.value as? HomeUiState.Success ?: return
+        if (shown.coins.all { it.currency == currency() }) return
+        _uiState.value = shown.copy(isStale = true)
+        refresh()
     }
 
     /** Manual refresh or retry. */
@@ -322,14 +336,15 @@ class HomeViewModel(
                 val cache = CoinCachePreferences(app)
                 val notificationPrefs = NotificationPreferences(app)
                 HomeViewModel(
-                    repository = CachingCryptoRepository(CryptoRepository(), cache),
+                    repository = appCryptoRepository(app, cache),
                     pinnedStore = notificationPrefs,
                     notifier = CryptoNotificationManager(app),
                     isAppActive = appInForeground(),
                     cache = cache,
                     priceSync = WorkManagerPriceSync(app),
                     promptStore = notificationPrefs,
-                    notificationSettings = notificationPrefs
+                    notificationSettings = notificationPrefs,
+                    currency = CurrencyPreferences(app)::getCurrency
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.format
 
+import com.example.crypto_tracker.data.model.PriceCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
@@ -10,35 +11,42 @@ class CoinFormattersTest {
 
     @Test
     fun compact_usesTrillionBillionMillionSuffixes() {
-        assertEquals("$1.25T", formatCompactUsd(1_250_000_000_000.0))
-        assertEquals("$3.40B", formatCompactUsd(3_400_000_000.0))
-        assertEquals("$850.50M", formatCompactUsd(850_500_000.0))
+        assertEquals("$1.25T", formatCompactPrice(1_250_000_000_000.0))
+        assertEquals("$3.40B", formatCompactPrice(3_400_000_000.0))
+        assertEquals("$850.50M", formatCompactPrice(850_500_000.0))
     }
 
     @Test
     fun compact_belowAMillionIsPlain() {
-        assertEquals("$999", formatCompactUsd(999.4))
+        assertEquals("$999", formatCompactPrice(999.4))
     }
 
     @Test
     fun compact_followsLocaleAndSuffixes() {
         val suffixes = CompactSuffixes(trillion = " tri", billion = " bi", million = " mi")
 
-        assertEquals("US$3,40 bi", formatCompactUsd(3_400_000_000.0, ptBr, suffixes))
+        assertEquals("US$3,40 bi", formatCompactPrice(3_400_000_000.0, PriceCurrency.USD, ptBr, suffixes))
     }
 
     @Test
     fun currency_formatsWithGroupingAndCents() {
-        assertEquals("$60,000.50", formatCurrencyUsd(60000.5))
+        assertEquals("$60,000.50", formatPrice(60000.5))
     }
 
     @Test
     fun currency_englishLocaleKeepsTheDollarSign() {
-        assertEquals("$60,000.50", formatCurrencyUsd(60000.5, Locale.ENGLISH))
+        assertEquals("$60,000.50", formatPrice(60000.5, PriceCurrency.USD, Locale.ENGLISH))
     }
 
     @Test
     fun currency_portugueseUsesBrazilianSeparatorsAndStaysInDollars() {
-        assertEquals("US$60.000,50", formatCurrencyUsd(60000.5, ptBr))
+        assertEquals("US$60.000,50", formatPrice(60000.5, PriceCurrency.USD, ptBr))
+    }
+
+    @Test
+    fun reais_keepTheirSymbolInBothLanguages() {
+        assertEquals("R$262.823,00", formatPrice(262823.0, PriceCurrency.BRL, ptBr))
+        assertEquals("R$262,823.00", formatPrice(262823.0, PriceCurrency.BRL, Locale.ENGLISH))
+        assertEquals("R$5.29T", formatCompactPrice(5_290_000_000_000.0, PriceCurrency.BRL, Locale.ENGLISH))
     }
 }

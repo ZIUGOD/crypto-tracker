@@ -15,3 +15,13 @@ internal fun priceHistoryOf(array: JSONArray?): List<Double> {
         .filter { it.isFinite() && it > 0.0 }
     return if (prices.size >= AppConfig.Market.PRICE_HISTORY_MIN_POINTS) prices else emptyList()
 }
+
+/**
+ * A US dollar history converted with [usdRate], or nothing when its end is nowhere near [currentPrice]: that means
+ * the provider no longer sends dollars, and a chart in the wrong currency would show a crash that never happened.
+ */
+internal fun convertedHistory(usdHistory: List<Double>, usdRate: Double, currentPrice: Double): List<Double> {
+    val converted = usdHistory.map { it * usdRate }
+    val end = converted.lastOrNull() ?: return emptyList()
+    return if (end in currentPrice / 2..currentPrice * 2) converted else emptyList()
+}

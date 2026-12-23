@@ -98,7 +98,7 @@ class PriceHistoryHardTest {
         val coin = CoinParser.fromCoinGecko(coinJson("null")).single()
 
         assertEquals("x", coin.id)
-        assertEquals(1.0, coin.currentPriceUsd, 0.0)
+        assertEquals(1.0, coin.currentPrice, 0.0)
         assertTrue(coin.priceHistory24h.isEmpty())
     }
 
@@ -125,7 +125,7 @@ class PriceHistoryHardTest {
 
         val coin = CoinCacheJson.decode(json).single()
 
-        assertEquals(2.0, coin.currentPriceUsd, 0.0)
+        assertEquals(2.0, coin.currentPrice, 0.0)
         assertTrue(coin.priceHistory24h.isEmpty())
     }
 }

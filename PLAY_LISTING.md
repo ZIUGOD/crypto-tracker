@@ -23,6 +23,7 @@ KEY FEATURES
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
 • Light, dark and automatic themes.
 • English and Brazilian Portuguese.
+• Prices in US dollars or Brazilian reais.
 • No account, no sign-up. Your preferences stay on your device.
 
 DATA SOURCES
@@ -57,6 +58,7 @@ PRINCIPAIS RECURSOS
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
 • Temas claro, escuro e automático.
 • Inglês e português do Brasil.
+• Preços em dólar ou em real.
 • Sem conta e sem cadastro. Suas preferências ficam no seu aparelho.
 
 FONTES DOS DADOS

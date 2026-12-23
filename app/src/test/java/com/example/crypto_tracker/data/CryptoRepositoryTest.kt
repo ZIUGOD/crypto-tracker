@@ -15,8 +15,8 @@ import java.net.UnknownHostException
 
 class CryptoRepositoryTest {
 
-    private val geckoUrl = AppConfig.Network.COINGECKO_TOP_COINS_URL
-    private val paprikaUrl = AppConfig.Network.COINPAPRIKA_TOP_COINS_URL
+    private val geckoUrl = AppConfig.Network.coinGeckoTopCoinsUrl()
+    private val paprikaUrl = AppConfig.Network.coinPaprikaTopCoinsUrl()
 
     private val geckoJson = """[{"id":"bitcoin","name":"Bitcoin","symbol":"btc","market_cap_rank":1,"current_price":1.0}]"""
     private val paprikaJson = """
@@ -38,7 +38,7 @@ class CryptoRepositoryTest {
 
     private fun repository() = CryptoRepository(http, state) { _, _ -> }
 
-    private suspend fun CryptoRepository.price() = fetchTopCryptos().getOrThrow().single().currentPriceUsd
+    private suspend fun CryptoRepository.price() = fetchTopCryptos().getOrThrow().single().currentPrice
 
     @Test
     fun usesCoinGeckoFirst() = runTest {

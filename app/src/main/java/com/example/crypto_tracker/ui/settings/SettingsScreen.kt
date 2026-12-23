@@ -32,7 +32,7 @@ import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.theme.supportsDynamicColor
 
 /**
- * Settings screen: appearance, language, Google account and app information.
+ * Settings screen: appearance, language, currency, Google account and app information.
  * Stateful entry point; each section is a stateless composable in its own file.
  *
  * @param onThemeChanged Lets the activity re-theme immediately when the mode changes.
@@ -120,16 +120,25 @@ fun SettingsScreen(
         )
 
         SectionHeader(stringResource(R.string.settings_section_general))
-        LanguageSection(
-            current = uiState.language,
-            isAutomatic = uiState.isLanguageAutomatic,
-            onSelected = { choice ->
-                val before = uiState.language
-                viewModel.setLanguage(choice)
-                val after = viewModel.uiState.value.language
-                if (after != before) onLanguageChanged(after)
-            }
-        )
+        CardGroup {
+            LanguageSection(
+                current = uiState.language,
+                isAutomatic = uiState.isLanguageAutomatic,
+                onSelected = { choice ->
+                    val before = uiState.language
+                    viewModel.setLanguage(choice)
+                    val after = viewModel.uiState.value.language
+                    if (after != before) onLanguageChanged(after)
+                },
+                shape = groupedShape(0, 2)
+            )
+            CurrencySection(
+                current = uiState.currency,
+                isAutomatic = uiState.isCurrencyAutomatic,
+                onSelected = viewModel::setCurrency,
+                shape = groupedShape(1, 2)
+            )
+        }
 
         if (googleSignIn != null) {
             AccountSection(
