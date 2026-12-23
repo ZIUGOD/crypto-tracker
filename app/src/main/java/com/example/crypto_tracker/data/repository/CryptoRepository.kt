@@ -73,7 +73,7 @@ class CryptoRepository(
 
     private val providers = listOf(
         Provider("CoinGecko", state.primary, { AppConfig.Network.coinGeckoTopCoinsUrl(it) }, CoinParser::fromCoinGecko),
-        Provider("CoinPaprika", state.fallback, AppConfig.Network::coinPaprikaTopCoinsUrl, CoinParser::fromCoinPaprika)
+        Provider("CoinPaprika", state.fallback, { AppConfig.Network.coinPaprikaTopCoinsUrl(it) }, CoinParser::fromCoinPaprika)
     )
 
     override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> = withContext(Dispatchers.IO) {

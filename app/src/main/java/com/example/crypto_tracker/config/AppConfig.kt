@@ -122,12 +122,26 @@ object AppConfig {
                 apiKey
             )
 
+        /** Prices of any coins by CoinGecko id, listed on screen or not, in every currency at once. */
+        fun coinGeckoPricesUrl(
+            coinIds: Collection<String>,
+            currencies: Collection<PriceCurrency>,
+            apiKey: String = BuildConfig.COINGECKO_API_KEY
+        ): String {
+            val ids = coinIds.joinToString(",") { java.net.URLEncoder.encode(it, "UTF-8") }
+            val codes = currencies.joinToString(",") { it.code.lowercase() }
+            return withCoinGeckoKey(
+                "https://api.coingecko.com/api/v3/simple/price?ids=$ids&vs_currencies=$codes&precision=full",
+                apiKey
+            )
+        }
+
         private fun withCoinGeckoKey(url: String, apiKey: String): String =
             if (apiKey.isBlank()) url else "$url&x_cg_demo_api_key=${java.net.URLEncoder.encode(apiKey, "UTF-8")}"
 
         /** Fallback provider (free, no API key). Its ids differ from CoinGecko's; see [CoinParser]. */
-        fun coinPaprikaTopCoinsUrl(currency: PriceCurrency = PriceCurrency.Default): String =
-            "https://api.coinpaprika.com/v1/tickers?quotes=${currency.code}&limit=${Market.TOP_COINS_COUNT}"
+        fun coinPaprikaTopCoinsUrl(vararg currencies: PriceCurrency = arrayOf(PriceCurrency.Default)): String =
+            "https://api.coinpaprika.com/v1/tickers?quotes=${currencies.joinToString(",") { it.code }}&limit=${Market.TOP_COINS_COUNT}"
 
         /** Public web page of a coin; append the coin id. */
         const val COIN_DETAILS_PAGE_URL = "https://www.coingecko.com/en/coins/"
@@ -244,6 +258,26 @@ object AppConfig {
         const val DEFAULT_PERIODIC_INTERVAL_MINUTES = 60L
     }
 
+    // Price alerts ("tell me when Bitcoin reaches $100,000")
+    object Alerts {
+        /** How many alerts can exist at once, switched on or off. */
+        const val MAX_ALERTS = 5
+
+        /** How often prices are checked while an alert is on, in minutes (WorkManager's minimum is 15). */
+        const val CHECK_INTERVAL_MINUTES = 15L
+
+        /** Highest price accepted, only to refuse typing mistakes. */
+        const val MAX_TARGET_PRICE = 1_000_000_000_000.0
+
+        const val CHECK_WORK_NAME = "PriceAlertCheckWork"
+
+        /** Separate from the price notification: this one makes a sound and can be silenced on its own. */
+        const val CHANNEL_ID = "price_alerts"
+
+        /** Shared by every alert notification; the alert's id is the tag that tells them apart. */
+        const val NOTIFICATION_ID = 2001
+    }
+
     // Advertising
     object Ads {
         /**
@@ -299,6 +333,7 @@ object AppConfig {
         const val PREF_NAME_LANGUAGE = "language_prefs"
         const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
+        const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"

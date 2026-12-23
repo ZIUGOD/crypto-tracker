@@ -28,6 +28,18 @@ object CoinParser {
         return rate
     }
 
+    /** Price of each coin id in each currency. Coins or currencies without a usable price are left out. */
+    fun pricesById(json: String, currencies: Collection<PriceCurrency>): Map<String, Map<PriceCurrency, Double>> {
+        val root = JSONObject(json)
+        return root.keys().asSequence().associateWith { id ->
+            val quotes = root.getJSONObject(id)
+            currencies.mapNotNull { currency ->
+                val price = quotes.optDoubleOrNull(currency.code.lowercase())
+                if (price != null && price.isFinite() && price > 0.0) currency to price else null
+            }.toMap()
+        }
+    }
+
     fun fromCoinPaprika(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
