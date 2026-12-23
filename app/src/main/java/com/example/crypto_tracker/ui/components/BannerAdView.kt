@@ -64,8 +64,10 @@ fun BannerAdView(
 
     // Deferred: ad SDK work on the main thread would otherwise compete with the first frames.
     LaunchedEffect(screen) {
-        if (loaded.add(screen)) {
+        if (screen !in loaded) {
             delay(AppConfig.Ads.BANNER_LOAD_DELAY_MS)
+            // Marked only now: leaving the screen during the wait cancels it, and the next visit tries again.
+            loaded += screen
             adView.loadAd(AdRequest.Builder().build())
         }
     }
