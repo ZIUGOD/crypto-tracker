@@ -7,8 +7,8 @@ As imagens (ícone 512, imagem de destaque 1024×500, capturas de tela) ficam em
 
 **App name:** Crypto Tracker
 
-**Short description (52):**
-Live top 10 crypto prices, pinned to your status bar
+**Short description (62):**
+Live crypto prices in your notification bar, plus price alerts
 
 **Full description:**
 Crypto Tracker shows the live prices of the top 10 cryptocurrencies by market cap in one clean, fast screen - and lets you pin the ones you care about to your notification bar.
@@ -43,8 +43,8 @@ Contact: ziugod.sh@gmail.com
 
 **Nome do app:** Crypto Tracker
 
-**Descrição curta (65):**
-Preços ao vivo do top 10 cripto, fixados na barra de notificações
+**Descrição curta (74):**
+Preços de criptomoedas ao vivo na barra de notificações e alertas de preço
 
 **Descrição completa:**
 O Crypto Tracker mostra os preços ao vivo das 10 maiores criptomoedas por valor de mercado em uma tela limpa e rápida, e deixa você fixar as que mais importam na barra de notificações.
