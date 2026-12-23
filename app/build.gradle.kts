@@ -123,6 +123,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.browser)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.googleid)
     implementation(libs.play.services.auth)
     implementation(libs.play.services.ads)
