@@ -64,10 +64,11 @@ class GoogleSignInClient(
             credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         if (!isGoogleIdToken) return SignInResult.Failed
 
-        val google = GoogleIdTokenCredential.createFrom((credential as CustomCredential).data)
+        val google = GoogleIdTokenCredential.createFrom(credential.data)
+        val email = google.email ?: return SignInResult.Failed
         return SignInResult.Success(
-            email = google.id,
-            displayName = google.displayName ?: google.id.substringBefore("@")
+            email = email,
+            displayName = google.displayName ?: email.substringBefore("@")
         )
     }
 }

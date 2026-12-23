@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.ui.home
 
-import android.app.Application
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModel
@@ -336,7 +335,7 @@ class HomeViewModel(
         /** Production wiring. Tests construct [HomeViewModel] directly with fakes. */
         val Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY]) as Application
+                val app = checkNotNull(this[APPLICATION_KEY])
                 val cache = CoinCachePreferences(app)
                 val notificationPrefs = NotificationPreferences(app)
                 HomeViewModel(

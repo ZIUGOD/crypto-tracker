@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.ui.alerts
 
-import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.initializer
@@ -37,7 +36,7 @@ class PriceAlertsViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY]) as Application
+                val app = checkNotNull(this[APPLICATION_KEY])
                 PriceAlertsViewModel(PriceAlertStore.shared(app), WorkManagerPriceAlertSync(app))
             }
         }

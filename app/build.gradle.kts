@@ -104,6 +104,13 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        // The tests drive the main dispatcher by hand, which the coroutines library still marks as experimental.
+        optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi")
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

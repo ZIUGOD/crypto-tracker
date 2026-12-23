@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.ui.news
 
-import android.app.Application
 import androidx.compose.foundation.ScrollState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -138,7 +137,7 @@ class NewsViewModel(
         /** Production wiring. Tests construct [NewsViewModel] directly with a fake repository. */
         val Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY]) as Application
+                val app = checkNotNull(this[APPLICATION_KEY])
                 val logos = CoinCachePreferences(app).load()?.coins.orEmpty()
                     .mapNotNull { coin -> coin.imageUrl?.let { coin.id to it } }.toMap()
                 NewsViewModel(NewsRepository(NewsCachePreferences(app)), coinLogos = logos)
