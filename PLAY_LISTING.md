@@ -17,6 +17,7 @@ KEY FEATURES
 • Top 10 ranking: Bitcoin, Ethereum, Tether, BNB, XRP and more, with price and 24h change.
 • Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small ₿ icon appears in the status bar while a coin is pinned.
 • Your kind of notification: keep it fixed in the status bar, or switch to a periodic one every 30 minutes to 12 hours.
+• Price alerts: choose a price for a coin and get one notification, with sound, when it is reached. Prices are checked about every 15 minutes, also with the app closed, so an alert can take a while to arrive.
 • Coin details: tap a coin for a 24h price chart, a short description, 24h high and low, market cap and 24h volume. You can select and copy the text.
 • News: a few fresh headlines about Bitcoin, with other coins one tap away. Read them in the app or in your browser. News are in English.
 • Auto-refresh: prices update every minute while the app is open and every 15 minutes in the background for pinned coins (fixed notification).
@@ -52,6 +53,7 @@ PRINCIPAIS RECURSOS
 • Ranking Top 10: Bitcoin, Ethereum, Tether, BNB, XRP e mais, com preço e variação em 24h.
 • Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone ₿ aparece na barra de status enquanto uma moeda estiver fixada.
 • Do seu jeito: mantenha a notificação fixa na barra de status ou use uma periódica, a cada 30 minutos até 12 horas.
+• Alertas de preço: escolha um valor para uma moeda e receba uma notificação, com som, quando ele for atingido. Os preços são verificados a cada 15 minutos, aproximadamente, mesmo com o app fechado, então o aviso pode demorar um pouco.
 • Detalhes da moeda: toque em uma moeda para ver o gráfico de preço de 24h, uma breve descrição, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
 • Notícias: algumas manchetes recentes sobre o Bitcoin, com as outras moedas a um toque. Leia no app ou no navegador. As notícias estão em inglês.
 • Atualização automática: os preços são atualizados a cada minuto com o app aberto e a cada 15 minutos em segundo plano para as moedas fixadas (notificação fixa).
