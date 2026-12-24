@@ -35,8 +35,8 @@ import kotlinx.coroutines.delay
  *
  * Each screen's [AdView] (and its own ad unit, see [AppConfig.Ads.bannerUnitId]) is created the first time
  * the screen is shown and then kept: switching tabs shows the screen's banner again, paused while hidden,
- * instead of requesting a new ad on every switch. Standard banner size (50dp height). The slot keeps its
- * height even when no ad is filled, so content below never jumps. Screens outside
+ * instead of requesting a new ad on every switch. Standard banner size (50dp height), reserved
+ * while the ad loads so content below does not jump; the slot closes when there is no ad to show. Screens outside
  * [AppConfig.Ads.BANNER_SCREENS] have no slot at all, only the space [modifier] asks for.
  *
  * @param canShowAds While false (consent still unanswered, see AdConsent) the slot stays empty and nothing is requested.
@@ -68,7 +68,10 @@ fun BannerAdView(
     }
 
     val adView = adViews.getOrPut(screen) {
-        createAdView(context, AppConfig.Ads.bannerUnitId(screen)) { failed[screen] = it }
+        createAdView(context, AppConfig.Ads.bannerUnitId(screen)) {
+            failed[screen] = it
+            if (it) loaded -= screen // Tried again the next time the screen is shown.
+        }
     }
 
     // Deferred: ad SDK work on the main thread would otherwise compete with the first frames.
@@ -87,23 +90,26 @@ fun BannerAdView(
         onPauseOrDispose { adView.pause() }
     }
 
+    if (failed[screen] == true) {
+        Spacer(modifier.fillMaxWidth())
+        return
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(AppConfig.Ads.BANNER_HEIGHT_DP.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (failed[screen] != true) {
-            key(screen) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = {
-                        // The banner may still be attached to the slot of the screen we just left.
-                        (adView.parent as? ViewGroup)?.removeView(adView)
-                        adView
-                    }
-                )
-            }
+        key(screen) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = {
+                    // The banner may still be attached to the slot of the screen we just left.
+                    (adView.parent as? ViewGroup)?.removeView(adView)
+                    adView
+                }
+            )
         }
     }
 }

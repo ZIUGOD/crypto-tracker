@@ -88,6 +88,9 @@ object AppConfig {
          * Set to true to display screen titles under icons, or false for icon-only navigation bar.
          */
         const val SHOW_NAVIGATION_LABELS = true
+
+        /** Largest text size of those labels; above it "Configurações" breaks in the middle of the word. */
+        const val LABEL_MAX_FONT_SCALE = 1.3f
     }
 
     // Market data
@@ -290,6 +293,9 @@ object AppConfig {
 
         /** Above this system text size, the small charts next to the prices are left out so the prices fit. */
         const val CHART_MAX_FONT_SCALE = 1.15f
+
+        /** Largest text size of the prices in the notification; above it the end of the line would be cut. */
+        const val LINE_MAX_FONT_SCALE = 1.5f
 
         /** The background job waits at most this long for coin logos; a missing one shows the coin's letter. */
         const val LOGO_TIMEOUT_MS = 5_000L

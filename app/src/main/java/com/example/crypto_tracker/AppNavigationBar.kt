@@ -5,8 +5,12 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.rememberHaptics
@@ -37,7 +41,13 @@ fun AppNavigationBar(
                     Icon(imageVector = destination.icon, contentDescription = if (showLabels) null else label)
                 },
                 label = if (showLabels) {
-                    { Text(label) }
+                    {
+                        val density = LocalDensity.current
+                        val fontScale = density.fontScale.coerceAtMost(AppConfig.Navigation.LABEL_MAX_FONT_SCALE)
+                        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 } else null
             )
         }

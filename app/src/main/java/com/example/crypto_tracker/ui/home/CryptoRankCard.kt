@@ -57,7 +57,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatChange
-import com.example.crypto_tracker.format.formatPrice
+import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CoinBadge
@@ -184,7 +184,7 @@ private fun RankBadge(rank: Int) {
             maxLines = 1,
             modifier = Modifier
                 .padding(horizontal = 5.dp, vertical = 2.dp)
-                .widthIn(min = 18.dp)
+                .widthIn(min = 22.dp) // Room for two digits, so every row starts at the same place.
         )
     }
 }
@@ -235,7 +235,7 @@ private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
 @Composable
 private fun PriceColumn(coin: CryptoCoin, alignment: Alignment.Horizontal) {
     val locale = appLocale()
-    val label = remember(coin.currentPrice, coin.currency, locale) { formatPrice(coin.currentPrice, coin.currency, locale) }
+    val label = remember(coin.currentPrice, coin.currency, locale) { formatSmartPrice(coin.currentPrice, coin.currency, locale) }
     Column(horizontalAlignment = alignment) {
         AnimatedContent(
             targetState = label,

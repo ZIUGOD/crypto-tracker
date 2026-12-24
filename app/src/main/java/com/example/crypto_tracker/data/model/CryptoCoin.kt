@@ -33,4 +33,8 @@ data class CryptoCoin(
     val totalVolume: Double? = null,
     val priceHistory24h: List<Double> = emptyList(),
     val currency: PriceCurrency = PriceCurrency.Default
-)
+) {
+    /** [high24h] and [low24h] as shown: the provider updates them later than the price, which may already be past them. */
+    val shownHigh24h: Double? get() = high24h?.let { maxOf(it, currentPrice) }
+    val shownLow24h: Double? get() = low24h?.let { minOf(it, currentPrice) }
+}

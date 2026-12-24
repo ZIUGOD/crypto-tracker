@@ -663,4 +663,29 @@ class HomeViewModelTest {
             TimeZone.setDefault(original)
         }
     }
+
+    @Test
+    fun theConnectionComingBack_refreshesWithoutWaitingForTheNextPoll() = runTest(dispatcher) {
+        val online = MutableStateFlow(true)
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, isOnline = online)
+        vm.settle()
+        val before = repository.calls
+
+        online.value = false
+        vm.settle()
+        assertEquals(before, repository.calls)
+
+        online.value = true
+        vm.settle()
+        assertEquals(before + 1, repository.calls)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aPricePastTheProvidersRange_movesTheShownRange() {
+        val rising = coin("a", 1).copy(currentPrice = 110.0, high24h = 105.0, low24h = 90.0)
+        assertEquals(110.0, rising.shownHigh24h!!, 0.0)
+        assertEquals(90.0, rising.shownLow24h!!, 0.0)
+        assertEquals(80.0, rising.copy(currentPrice = 80.0).shownLow24h!!, 0.0)
+    }
 }

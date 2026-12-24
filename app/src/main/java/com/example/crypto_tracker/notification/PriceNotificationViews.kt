@@ -9,6 +9,7 @@ import android.text.Spanned
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.example.crypto_tracker.R
@@ -44,6 +45,7 @@ internal class PriceNotificationViews(
     fun collapsed(coins: List<CryptoCoin>, rows: List<NotificationRow>, fetchedAtMillis: Long): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_prices_collapsed)
         views.bindPrice(coins.first(), rows.first())
+        views.limitTextSize(R.id.notification_price to 16f, R.id.notification_change to 14f)
         views.setTextViewText(R.id.notification_details, details(rows, fetchedAtMillis))
         views.bindTrend(coins.first(), rows.first(), R.dimen.notification_trend_width, R.dimen.notification_trend_height)
         return views
@@ -56,6 +58,7 @@ internal class PriceNotificationViews(
         coins.zip(rows).forEach { (coin, row) ->
             val line = RemoteViews(context.packageName, R.layout.notification_price_row)
             line.bindPrice(coin, row)
+            line.limitTextSize(R.id.notification_name to 14f, R.id.notification_price to 14f, R.id.notification_change to 13f)
             line.setTextViewText(R.id.notification_name, row.symbol) // Names do not fit next to a price and a chart.
             line.bindTrend(coin, row, R.dimen.notification_row_trend_width, R.dimen.notification_row_trend_height)
             views.addView(R.id.notification_rows, line)
@@ -68,8 +71,8 @@ internal class PriceNotificationViews(
         views.bindPrice(coin, row)
         views.setTextViewText(R.id.notification_name, row.name)
         views.bindTrend(coin, row, R.dimen.notification_wide_trend_width, R.dimen.notification_wide_trend_height, sharesLine = false)
-        views.bindStat(R.id.notification_low, R.string.coin_stat_low_24h, coin.low24h, coin)
-        views.bindStat(R.id.notification_high, R.string.coin_stat_high_24h, coin.high24h, coin)
+        views.bindStat(R.id.notification_low, R.string.coin_stat_low_24h, coin.shownLow24h, coin)
+        views.bindStat(R.id.notification_high, R.string.coin_stat_high_24h, coin.shownHigh24h, coin)
         return views
     }
 
@@ -83,6 +86,16 @@ internal class PriceNotificationViews(
         } else {
             setTextColor(R.id.notification_change, current(color))
         }
+    }
+
+    /**
+     * Texts that share a line grow with the user's text size only while the line still fits: "+6.2" cut from
+     * "+6.27%" would read as another number. [sizes] are the sizes in the layouts.
+     */
+    private fun RemoteViews.limitTextSize(vararg sizes: Pair<Int, Float>) {
+        val limit = AppConfig.Notifications.LINE_MAX_FONT_SCALE
+        if (systemContext.resources.configuration.fontScale <= limit) return
+        sizes.forEach { (view, size) -> setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_DIP, size * limit) }
     }
 
     /** @param sharesLine The chart is next to texts, so it gives them its place when the user reads with large text. */

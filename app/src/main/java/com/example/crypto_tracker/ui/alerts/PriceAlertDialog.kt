@@ -3,6 +3,7 @@ package com.example.crypto_tracker.ui.alerts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.alerts.AlertDirection
 import com.example.crypto_tracker.alerts.parsePriceInput
@@ -65,6 +67,9 @@ internal fun PriceAlertDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // Keeps the buttons above the keyboard, also in landscape.
+        modifier = Modifier.imePadding(),
+        properties = DialogProperties(decorFitsSystemWindows = false),
         title = { Text(stringResource(R.string.alert_dialog_title, coin.name)) },
         text = {
             Column(

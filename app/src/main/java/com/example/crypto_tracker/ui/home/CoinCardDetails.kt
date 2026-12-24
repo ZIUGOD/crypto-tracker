@@ -26,7 +26,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.CompactSuffixes
 import com.example.crypto_tracker.format.formatCompactPrice
-import com.example.crypto_tracker.format.formatPrice
+import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FinancialText
 
@@ -104,12 +104,12 @@ private fun MarketStats(coin: CryptoCoin) {
         Row(modifier = Modifier.fillMaxWidth()) {
             MarketStatItem(
                 stringResource(R.string.coin_stat_high_24h),
-                coin.high24h?.let { formatPrice(it, coin.currency, locale) } ?: notAvailable,
+                coin.shownHigh24h?.let { formatSmartPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
             MarketStatItem(
                 stringResource(R.string.coin_stat_low_24h),
-                coin.low24h?.let { formatPrice(it, coin.currency, locale) } ?: notAvailable,
+                coin.shownLow24h?.let { formatSmartPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
         }

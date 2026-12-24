@@ -16,6 +16,7 @@ import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
+import com.example.crypto_tracker.data.repository.connectionState
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationPromptStore
@@ -26,6 +27,7 @@ import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,6 +38,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -127,6 +132,8 @@ class HomeViewModel(
     private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings(),
     /** The currency chosen in Settings; [repository] already answers in it. */
     private val currency: () -> PriceCurrency = { PriceCurrency.Default },
+    /** The state of the connection now, then its changes. */
+    private val isOnline: Flow<Boolean> = emptyFlow(),
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
@@ -153,9 +160,17 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             isAppActive.distinctUntilChanged().collectLatest { active ->
-                if (active) pollWhileActive()
+                if (!active) return@collectLatest
+                coroutineScope {
+                    launch { refreshWhenConnectionReturns() }
+                    pollWhileActive()
+                }
             }
         }
+    }
+
+    private suspend fun refreshWhenConnectionReturns() {
+        isOnline.distinctUntilChanged().drop(1).filter { it }.collect { fetchCryptos() }
     }
 
     /** Fetches immediately, then every [AppConfig.Timing.UI_POLLING_INTERVAL_MS], until cancelled. */
@@ -368,7 +383,8 @@ class HomeViewModel(
                     priceSync = WorkManagerPriceSync(app),
                     promptStore = notificationPrefs,
                     notificationSettings = notificationPrefs,
-                    currency = CurrencyPreferences(app)::getCurrency
+                    currency = CurrencyPreferences(app)::getCurrency,
+                    isOnline = connectionState(app)
                 )
             }
         }

@@ -101,7 +101,7 @@
     <string name="news_expand_article">Mostrar o resumo da notícia</string>
     <string name="news_read_in_app">Ler no app</string>
     <string name="news_open_in_browser">Abrir no navegador (%1$s) ↗</string>
-    <string name="news_footer">Manchetes da %1$s, em inglês. Toque em uma para ler; a matéria completa abre no site deles.</string>
+    <string name="news_footer">Manchetes do %1$s, em inglês. Toque em uma para ler; a matéria completa abre no site deles.</string>
     <string name="news_age_now">Agora há pouco</string>
     <string name="news_age_minutes">há %1$d min</string>
     <string name="news_age_hours">há %1$d h</string>
@@ -146,7 +146,7 @@
     <string name="currency_title">Moeda</string>
     <string name="currency_usd">Dólar americano (US$)</string>
     <string name="currency_brl">Real brasileiro (R$)</string>
-    <string name="currency_automatic">Automática (região do celular)</string>
+    <string name="currency_automatic">Automático (região do celular)</string>
 
     <string name="account_title">Conta</string>
     <string name="account_sign_out">Sair</string>
