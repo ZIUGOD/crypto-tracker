@@ -58,6 +58,10 @@
     <string name="notification_group_alerts">Alertas</string>
     <string name="notification_group_news">Notícias</string>
     <string name="notification_action_refresh">Atualizar</string>
+    <string name="notification_loading">Atualizando preços…</string>
+    <string name="battery_alert_title">A notificação pode parar de atualizar</string>
+    <string name="battery_alert_body">O Android está otimizando o uso de bateria deste app e pode encerrá-lo em segundo plano. Para a notificação fixa continuar atualizando a cada %1$d min, é preciso desativar isso: nos ajustes que vão abrir, toque em “Permitir o uso em segundo plano”, se aparecer, e escolha “Sem restrições”.</string>
+    <string name="battery_open_settings">Abrir ajustes</string>
     <string name="notifications_off_title">Notificações desativadas</string>
     <string name="notifications_off_body">Ative para ver os preços fixados na barra de status e receber seus alertas de preço.</string>
     <string name="notifications_enable">Ativar notificações</string>
@@ -117,7 +121,12 @@
     <string name="settings_title">Configurações</string>
     <string name="settings_section_display">Tela</string>
     <string name="settings_section_notifications">Notificações</string>
-    <string name="settings_prices_note">Preços do CoinGecko ou do CoinPaprika, a cada %1$d min com o app aberto e a cada %2$d min, aproximadamente, na notificação fixa.</string>
+    <string name="settings_prices_note">Preços do CoinGecko ou do CoinPaprika, a cada %1$d min com o app aberto. A notificação fixa se atualiza a cada %2$d min com a tela ligada, com preços da Binance para as moedas negociadas lá.</string>
+    <string name="settings_section_battery">Bateria</string>
+    <string name="settings_section_alerts">Alertas e notícias</string>
+    <string name="battery_title">Sem otimização de bateria</string>
+    <string name="battery_optimized">O Android pode parar a notificação fixa. Toque, abra “Permitir o uso em segundo plano” e escolha “Sem restrições”.</string>
+    <string name="battery_unrestricted">A notificação fixa pode continuar atualizando em segundo plano</string>
 
     <string name="notification_mode_title">Notificação de preços</string>
     <string name="notification_mode_fixed">Fixa</string>

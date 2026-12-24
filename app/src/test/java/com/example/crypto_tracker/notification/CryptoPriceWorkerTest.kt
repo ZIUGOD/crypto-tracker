@@ -59,6 +59,19 @@ class CryptoPriceWorkerTest {
     }
 
     @Test
+    fun whileTheLiveServiceRuns_onlyItPosts() = runTest {
+        val repo = FakeRepository(Result.success(coins))
+        val live = object : PriceNotifier {
+            override fun isLive() = true
+            override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) =
+                error("must not post")
+        }
+
+        assertTrue(syncPinnedPrices(repo, live, FakeStore(setOf("bitcoin"))))
+        assertEquals("the charts are still renewed", 1, repo.calls)
+    }
+
+    @Test
     fun failedFetch_asksForARetryAndKeepsTheNotification() = runTest {
         val notifier = FakeNotifier()
 

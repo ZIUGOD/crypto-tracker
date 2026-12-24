@@ -21,7 +21,7 @@ KEY FEATURES
 • Price alerts: choose a price for a coin and get one notification, with sound, when it is reached. Prices are checked about every 15 minutes, also with the app closed, so an alert can take a while to arrive.
 • Coin details: tap a coin for a 24h price chart, 24h high and low, market cap and 24h volume. You can select and copy the text.
 • News: a few fresh headlines about Bitcoin, with other coins one tap away. Read them in the app or in your browser. News are in English.
-• Auto-refresh: prices update every minute while the app is open and every 15 minutes in the background for pinned coins (fixed notification).
+• Auto-refresh: prices update every minute while the app is open and in the fixed notification while the screen is on.
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
 • Light, dark and automatic themes.
 • English and Brazilian Portuguese.
@@ -29,7 +29,7 @@ KEY FEATURES
 • No account, no sign-up. Your preferences stay on your device.
 
 DATA SOURCES
-Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup). Values may be delayed or differ slightly from other sources. News headlines come from the public feed of Cointelegraph; each article opens on its own website.
+Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup, and Binance for the fixed notification). Values may be delayed or differ slightly from other sources. News headlines come from the public feed of Cointelegraph; each article opens on its own website.
 
 IMPORTANT
 Crypto Tracker is an informational app. It is not an exchange or broker, does not hold or trade funds, and does not provide financial, investment or tax advice. News are third-party content, not endorsed by us. Cryptocurrency prices are volatile; do your own research.
@@ -58,7 +58,7 @@ PRINCIPAIS RECURSOS
 • Alertas de preço: escolha um valor para uma moeda e receba uma notificação, com som, quando ele for atingido. Os preços são verificados a cada 15 minutos, aproximadamente, mesmo com o app fechado, então o aviso pode demorar um pouco.
 • Detalhes da moeda: toque em uma moeda para ver o gráfico de preço de 24h, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
 • Notícias: algumas manchetes recentes sobre o Bitcoin, com as outras moedas a um toque. Leia no app ou no navegador. As notícias estão em inglês.
-• Atualização automática: os preços são atualizados a cada minuto com o app aberto e a cada 15 minutos em segundo plano para as moedas fixadas (notificação fixa).
+• Atualização automática: os preços são atualizados a cada minuto com o app aberto e, com a tela ligada, também na notificação fixa.
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
 • Temas claro, escuro e automático.
 • Inglês e português do Brasil.
@@ -66,7 +66,7 @@ PRINCIPAIS RECURSOS
 • Sem conta e sem cadastro. Suas preferências ficam no seu aparelho.
 
 FONTES DOS DADOS
-Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva). Os valores podem ter atraso ou diferir um pouco de outras fontes. As manchetes vêm do feed público da Cointelegraph; cada matéria abre no site dela.
+Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva, e Binance na notificação fixa). Os valores podem ter atraso ou diferir um pouco de outras fontes. As manchetes vêm do feed público da Cointelegraph; cada matéria abre no site dela.
 
 IMPORTANTE
 O Crypto Tracker é um app informativo. Não é corretora nem casa de câmbio, não guarda nem negocia valores e não oferece aconselhamento financeiro, de investimento ou tributário. As notícias são conteúdo de terceiros, não endossado por nós. Os preços das criptomoedas são voláteis; faça sua própria pesquisa.

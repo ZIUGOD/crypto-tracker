@@ -65,6 +65,10 @@
     <string name="notification_group_alerts">Alerts</string>
     <string name="notification_group_news">News</string>
     <string name="notification_action_refresh">Refresh</string>
+    <string name="notification_loading">Updating prices…</string>
+    <string name="battery_alert_title">The notification may stop updating</string>
+    <string name="battery_alert_body">Android is optimizing this app\'s battery use and may stop it in the background. For the fixed notification to keep updating every %1$d min, turn this off: in the settings that open, tap “Allow background usage”, if it is there, and choose “Unrestricted”.</string>
+    <string name="battery_open_settings">Open settings</string>
     <string name="notifications_off_title">Notifications are off</string>
     <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar and get your price alerts.</string>
     <string name="notifications_enable">Turn on notifications</string>
@@ -125,7 +129,12 @@
     <string name="settings_section_display">Display</string>
     <string name="settings_section_general">General</string>
     <string name="settings_section_notifications">Notifications</string>
-    <string name="settings_prices_note">Prices from CoinGecko or CoinPaprika, every %1$d min with the app open and about every %2$d min in the fixed notification.</string>
+    <string name="settings_prices_note">Prices from CoinGecko or CoinPaprika, every %1$d min with the app open. The fixed notification updates every %2$d min while the screen is on, with prices from Binance for the coins it trades.</string>
+    <string name="settings_section_battery">Battery</string>
+    <string name="settings_section_alerts">Alerts and news</string>
+    <string name="battery_title">No battery optimization</string>
+    <string name="battery_optimized">Android may stop the fixed notification. Tap, open “Allow background usage” and choose “Unrestricted”.</string>
+    <string name="battery_unrestricted">The fixed notification can keep updating in the background</string>
 
     <string name="notification_mode_title">Price notification</string>
     <string name="notification_mode_fixed">Fixed</string>

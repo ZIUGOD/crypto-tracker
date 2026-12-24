@@ -1,4 +1,5 @@
-• New home screen widget: your pinned coins with price, 24 h change and the time of the prices.
-• The widget follows the language and currency chosen in the app.
-• Dark coin logos are now easy to see in the dark themes.
-• With the phone on its side, the screen is centered and the button that creates an alert is no longer hidden by the keyboard.
+• The fixed notification now updates every minute while the screen is on, with live prices from Binance.
+• New home screen widget with your pinned coins.
+• Charts load as you scroll, and try again when the connection drops.
+• Settings: a battery section, so Android does not stop the notification.
+• Dark logos are easy to see in dark themes, and the alert button is no longer hidden by the keyboard in landscape.

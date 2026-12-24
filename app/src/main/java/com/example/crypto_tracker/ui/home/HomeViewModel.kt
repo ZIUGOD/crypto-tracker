@@ -100,7 +100,10 @@ enum class NotificationPrompt {
     SYSTEM_PERMISSION,
 
     /** Show the app's dialog asking to turn notifications on. */
-    REMINDER
+    REMINDER,
+
+    /** Show the app's dialog about battery optimization, which can stop the fixed notification. */
+    BATTERY
 }
 
 /**
@@ -160,6 +163,8 @@ class HomeViewModel(
 
     /** The unprompted question is asked once per session; this ViewModel outlives tab switches and rotations. */
     private var launchPromptHandled = false
+    private var batteryPromptHandled = false
+    private var isBatteryOptimized = false
 
     private val _loadingChartId = MutableStateFlow<String?>(null)
 
@@ -349,9 +354,12 @@ class HomeViewModel(
     fun onNotificationAccessChecked(blocked: Boolean, canRequestPermission: Boolean) {
         val wasBlocked = _notifications.value.blocked
         if (!blocked) {
-            _notifications.value = NotificationUiState()
+            _notifications.update { NotificationUiState(prompt = it.prompt.takeIf { shown -> shown == NotificationPrompt.BATTERY } ?: NotificationPrompt.NONE) }
             // Show the prices now instead of waiting for the next refresh.
-            if (wasBlocked) postFreshPrices()
+            if (wasBlocked) {
+                postFreshPrices()
+                priceSync.setEnabled(_pinnedCoinIds.value.isNotEmpty())
+            }
             return
         }
         if (launchPromptHandled) {
@@ -365,6 +373,23 @@ class HomeViewModel(
             prompt = prompt,
             awaitingFirstAnswer = prompt == NotificationPrompt.SYSTEM_PERMISSION
         )
+    }
+
+    /** Called every time the screen is resumed, after [onNotificationAccessChecked]. */
+    fun onBatteryChecked(optimized: Boolean) {
+        isBatteryOptimized = optimized
+        if (!optimized && _notifications.value.prompt == NotificationPrompt.BATTERY) dismissNotificationPrompt()
+        warnAboutBattery()
+    }
+
+    /** Once per session, and only when there is a fixed notification to lose. */
+    private fun warnAboutBattery() {
+        val shown = _notifications.value
+        if (!AppConfig.Notifications.REMIND_BATTERY_ON_LAUNCH || batteryPromptHandled || !isBatteryOptimized) return
+        if (shown.blocked || shown.prompt != NotificationPrompt.NONE || _pinnedCoinIds.value.isEmpty()) return
+        if (notificationSettings.getMode() != NotificationMode.FIXED) return
+        batteryPromptHandled = true
+        _notifications.update { it.copy(prompt = NotificationPrompt.BATTERY) }
     }
 
     /** The system permission dialog is about to be opened. */
@@ -409,16 +434,17 @@ class HomeViewModel(
         priceSync.setEnabled(coinIds.isNotEmpty())
         (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it, coinIds) }
         widget.update()
+        warnAboutBattery()
     }
 
     /**
-     * Fixed mode: the app refreshes the ongoing notification whenever it has new prices. Periodic mode: only the
+     * Fixed mode: the app refreshes the ongoing notification whenever it has new prices, unless the live price service does. Periodic mode: only the
      * background job posts, on its own interval, so browsing the app never produces notifications. Unpinning the
      * last coin removes the notification in both.
      */
     private fun updateNotification(prices: HomeUiState.Success, pinned: Set<String>) {
         if (pinned.isEmpty()) return notifier.cancel()
-        if (notificationSettings.getMode() != NotificationMode.FIXED) return
+        if (notificationSettings.getMode() != NotificationMode.FIXED || notifier.isLive()) return
         // The fallback provider does not know every coin: keep the last prices, which show their own time.
         if (prices.coins.none { it.id in pinned }) return
         notifier.showPortfolioNotification(prices.coins, pinned, prices.fetchedAtMillis)

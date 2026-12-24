@@ -80,7 +80,8 @@ Releases are automatic (`.github/workflows/release.yml`) and the branch decides 
 Only pushes that change the app release something; texts, pages, tests and workflows do not. Open a
 **Release** issue (template), then:
 
-1. Run `node scripts/coin-ids.mjs`, which teaches the backup price provider the coins that are new in the ranking.
+1. Run `node scripts/coin-ids.mjs`, which teaches the backup price provider the coins that are new in the ranking,
+   and `node scripts/binance-symbols.mjs`, which does the same for the live prices.
    Raise the default `versionName` in `app/build.gradle.kts` and write the release notes in
    `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500 characters each).
 2. Push to `dev`. The workflow runs tests and lint, builds the signed bundle with a `versionCode`

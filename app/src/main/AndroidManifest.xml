@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Alerts, the pinned prices and news go on after a restart. Has to be here: the ads library removes it otherwise. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The fixed notification with prices to the minute (live/LivePriceService.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Touch feedback only (Haptics.kt): the richer effects of capable motors. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -60,6 +63,17 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- specialUse: no other type fits a ticker that stays on. dataSync is limited to 6 hours a day and may not
+             start with the phone. Google Play reviews the explanation below. -->
+        <service
+            android:name=".live.LivePriceService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows the live prices of the cryptocurrencies the user pinned in an ongoing notification, updated every minute while the screen is on, until the user unpins them or chooses periodic notifications." />
+        </service>
 
         <!-- Home-screen widget with the pinned coins. Exported because the system's widget service sends to it. -->
         <receiver

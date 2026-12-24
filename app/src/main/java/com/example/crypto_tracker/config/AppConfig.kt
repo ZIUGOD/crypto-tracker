@@ -331,6 +331,9 @@ object AppConfig {
          */
         const val REMIND_BLOCKED_ON_LAUNCH = true
 
+        /** While Android optimizes the app's battery use, explain once per app session what that does to the fixed notification. */
+        const val REMIND_BATTERY_ON_LAUNCH = true
+
         /** A channel's importance cannot change after creation, so raising it required a new ID. */
         const val CHANNEL_ID = "crypto_price_status"
 
@@ -361,6 +364,33 @@ object AppConfig {
 
         /** Interval preselected when the user switches to periodic notifications. */
         const val DEFAULT_PERIODIC_INTERVAL_MINUTES = 60L
+    }
+
+    // The fixed notification with prices to the minute (live/LivePriceService.kt)
+    object LivePrices {
+        /** False leaves the fixed notification to the background job, every [Timing.BACKGROUND_SYNC_INTERVAL_MINUTES]. */
+        const val ENABLED = true
+
+        /** Binance's address for market data only, without accounts; the streams follow it. */
+        const val STREAM_URL = "wss://data-stream.binance.vision/stream?streams="
+
+        /** The notification changes this often, however many prices arrive. */
+        const val UPDATE_INTERVAL_MS = 60_000L
+
+        /** How long an update waits for the first prices of a new connection. */
+        const val FIRST_PRICES_TIMEOUT_MS = 8_000L
+
+        /** After the connection drops, its last prices still count as current for this long. */
+        const val MAX_AGE_MS = 90_000L
+
+        /** Coins without a live price are asked for again once theirs is this old: just under the interval above. */
+        const val PROVIDER_PRICE_AGE_MS = 50_000L
+
+        const val PING_INTERVAL_MS = 20_000L
+
+        /** Wait before connecting again; doubles with each failure in a row. */
+        const val RECONNECT_MIN_MS = 1_000L
+        const val RECONNECT_MAX_MS = 60_000L
     }
 
     // Home-screen widget with the pinned coins (at most Notifications.MAX_NOTIFIED_COINS)

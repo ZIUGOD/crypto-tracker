@@ -67,6 +67,7 @@ fun HomeScreen(
     val enableNotifications = rememberNotificationEnabler(
         prompt = notifications.prompt,
         onAccessChecked = viewModel::onNotificationAccessChecked,
+        onBatteryChecked = viewModel::onBatteryChecked,
         onPermissionRequested = viewModel::onPermissionRequested,
         onPermissionAnswered = viewModel::onPermissionAnswered,
         onDismissPrompt = viewModel::dismissNotificationPrompt

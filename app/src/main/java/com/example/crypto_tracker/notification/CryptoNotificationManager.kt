@@ -13,6 +13,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.live.LivePriceService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +44,20 @@ class CryptoNotificationManager(
 
     override fun canNotify(): Boolean = notificationAccess(appContext) == NotificationAccess.ALLOWED
 
+    override fun isLive(): Boolean = LivePriceService.isRunning
+
+    /** The price notification on screen, or one that announces it, for the service that has to show one at once. */
+    fun current(): Notification = showing() ?: AppLocale.wrap(appContext).let { context ->
+        NotificationCompat.Builder(context, AppConfig.Notifications.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notification_loading))
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setContentIntent(openAppIntent(context))
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
+    }
+
     override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
         val pinned = coins.filter { it.id in selectedCoinIds }
         if (pinned.isEmpty()) return cancel()
@@ -70,8 +85,10 @@ class CryptoNotificationManager(
         latestPost.begin { systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID) }
     }
 
-    fun isShowing(): Boolean =
-        systemManager.activeNotifications.any { it.id == AppConfig.Notifications.SUMMARY_NOTIFICATION_ID }
+    fun isShowing(): Boolean = showing() != null
+
+    private fun showing(): Notification? =
+        systemManager.activeNotifications.find { it.id == AppConfig.Notifications.SUMMARY_NOTIFICATION_ID }?.notification
 
     /** @param isRepeat The same prices again, which must not alert a second time. */
     private fun post(request: Int, pinned: List<CryptoCoin>, fetchedAtMillis: Long, isRepeat: Boolean = false) {
@@ -100,6 +117,7 @@ class CryptoNotificationManager(
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOnlyAlertOnce(fixed || isRepeat) // A periodic one is a new message each time and must show again.
             .setOngoing(fixed)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE) // Or Android waits 10 s.
             .setContentIntent(openAppIntent(context))
             .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PriceReturnReceiver::class.java))
             .addAction(

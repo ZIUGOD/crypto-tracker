@@ -36,6 +36,9 @@ interface PriceNotifier {
     /** False while Android would not show the notification, so background work can skip fetching for it. */
     fun canNotify(): Boolean = true
 
+    /** True while the live price service keeps the notification up to date, so nobody else has to. */
+    fun isLive(): Boolean = false
+
     /**
      * Shows one notification with the selected coins, or removes it when there are none. Returns at once.
      *

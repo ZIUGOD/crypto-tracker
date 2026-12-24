@@ -12,6 +12,7 @@ import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
 import com.example.crypto_tracker.notification.CoinLogos
 import com.example.crypto_tracker.notification.NotificationPreferences
+import com.example.crypto_tracker.notification.pinnedPrices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -73,7 +74,7 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
         manager?.getAppWidgetIds(ComponentName(app, PriceWidgetProvider::class.java)) ?: IntArray(0)
 
     private fun savedPrices(): CachedCoins? =
-        widgetPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() })
+        pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() })
 
     private companion object {
         // Shared by every instance (screens, worker and provider), as they all draw the same widgets.

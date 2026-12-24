@@ -144,9 +144,13 @@ fun SettingsScreen(
             stringResource(
                 R.string.settings_prices_note,
                 TimeUnit.MILLISECONDS.toMinutes(AppConfig.Timing.UI_POLLING_INTERVAL_MS).toInt(),
-                AppConfig.Timing.BACKGROUND_SYNC_INTERVAL_MINUTES.toInt()
+                TimeUnit.MILLISECONDS.toMinutes(AppConfig.LivePrices.UPDATE_INTERVAL_MS).toInt()
             )
         )
+        SectionHeader(stringResource(R.string.settings_section_battery))
+        BatterySection()
+
+        SectionHeader(stringResource(R.string.settings_section_alerts))
         PriceAlertsSection(
             alerts = alerts,
             onActiveChange = alertsViewModel::setActive,

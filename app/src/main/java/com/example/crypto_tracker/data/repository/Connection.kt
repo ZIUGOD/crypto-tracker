@@ -26,4 +26,21 @@ fun connectionState(context: Context): Flow<Boolean> = callbackFlow {
     awaitClose { manager.unregisterNetworkCallback(callback) }
 }.distinctUntilChanged()
 
+/** The network the device is using, or null without one; a new value each time it moves to another. */
+fun currentNetwork(context: Context): Flow<Network?> = callbackFlow {
+    val manager = context.getSystemService(ConnectivityManager::class.java)
+    val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            trySend(network)
+        }
+
+        override fun onLost(network: Network) {
+            trySend(null)
+        }
+    }
+    trySend(manager.activeNetwork)
+    manager.registerDefaultNetworkCallback(callback)
+    awaitClose { manager.unregisterNetworkCallback(callback) }
+}.distinctUntilChanged()
+
 private fun NetworkCapabilities.isWorking() = hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)

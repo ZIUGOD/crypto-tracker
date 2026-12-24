@@ -164,7 +164,9 @@ fun SwitchCard(
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    shape: Shape = groupedShape(0, 1)
+    shape: Shape = groupedShape(0, 1),
+    checkedIcon: ImageVector = Icons.Default.Check,
+    uncheckedIcon: ImageVector? = null
 ) {
     val haptics = rememberHaptics()
     GroupCard(shape = shape) {
@@ -181,7 +183,9 @@ fun SwitchCard(
                 },
                 role = Role.Switch
             ),
-            trailing = { AppSwitch(checked = checked, onCheckedChange = null) }
+            trailing = {
+                AppSwitch(checked, onCheckedChange = null, checkedIcon = checkedIcon, uncheckedIcon = uncheckedIcon)
+            }
         )
     }
 }

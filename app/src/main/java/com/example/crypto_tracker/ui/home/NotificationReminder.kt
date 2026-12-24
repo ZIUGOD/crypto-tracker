@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.AlertDialog
@@ -31,11 +32,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.notification.NotificationAccess
+import com.example.crypto_tracker.notification.isBatteryOptimized
 import com.example.crypto_tracker.notification.isNotificationPermissionMissing
 import com.example.crypto_tracker.notification.notificationAccess
 import com.example.crypto_tracker.notification.notificationSettingsIntent
+import com.example.crypto_tracker.notification.openBatterySettings
 import com.example.crypto_tracker.ui.components.GroupCard
+import java.util.concurrent.TimeUnit
 
 /**
  * Connects the Home screen to Android's notification settings: reports the access state on every
@@ -50,6 +55,7 @@ import com.example.crypto_tracker.ui.components.GroupCard
 internal fun rememberNotificationEnabler(
     prompt: NotificationPrompt,
     onAccessChecked: (blocked: Boolean, canRequestPermission: Boolean) -> Unit,
+    onBatteryChecked: (optimized: Boolean) -> Unit,
     onPermissionRequested: () -> Unit,
     onPermissionAnswered: () -> Unit,
     onDismissPrompt: () -> Unit
@@ -59,10 +65,10 @@ internal fun rememberNotificationEnabler(
     // Set when the user taps the button: if Android then refuses without asking, open the settings.
     var settingsIfSilentlyDenied by rememberSaveable { mutableStateOf(false) }
 
-    fun report() = onAccessChecked(
-        notificationAccess(context) != NotificationAccess.ALLOWED,
-        isNotificationPermissionMissing(context)
-    )
+    fun report() {
+        onAccessChecked(notificationAccess(context) != NotificationAccess.ALLOWED, isNotificationPermissionMissing(context))
+        onBatteryChecked(isBatteryOptimized(context))
+    }
 
     fun openSettings() = context.startActivity(notificationSettingsIntent(context, notificationAccess(context)))
 
@@ -100,6 +106,15 @@ internal fun rememberNotificationEnabler(
 
     if (prompt == NotificationPrompt.REMINDER) {
         NotificationsOffDialog(onEnable = enable, onDismiss = onDismissPrompt)
+    }
+    if (prompt == NotificationPrompt.BATTERY) {
+        BatteryDialog(
+            onOpenSettings = {
+                onDismissPrompt()
+                openBatterySettings(context)
+            },
+            onDismiss = onDismissPrompt
+        )
     }
 
     return enable
@@ -139,6 +154,23 @@ private fun NotificationsOffDialog(onEnable: () -> Unit, onDismiss: () -> Unit) 
         text = { Text(stringResource(R.string.notifications_off_body)) },
         confirmButton = {
             TextButton(onClick = onEnable) { Text(stringResource(R.string.notifications_enable)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.notifications_not_now)) }
+        }
+    )
+}
+
+@Composable
+private fun BatteryDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
+    val minutes = TimeUnit.MILLISECONDS.toMinutes(AppConfig.LivePrices.UPDATE_INTERVAL_MS).toInt()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(imageVector = Icons.Outlined.BatteryAlert, contentDescription = null) },
+        title = { Text(stringResource(R.string.battery_alert_title)) },
+        text = { Text(stringResource(R.string.battery_alert_body, minutes)) },
+        confirmButton = {
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.battery_open_settings)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.notifications_not_now)) }

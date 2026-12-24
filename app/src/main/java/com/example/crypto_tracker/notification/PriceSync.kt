@@ -13,6 +13,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.live.LivePriceService
 import java.util.concurrent.TimeUnit
 
 /**
@@ -33,14 +34,16 @@ fun interface PriceSync {
 }
 
 /**
- * WorkManager implementation: a periodic job whose interval follows the notification mode (15 minutes for the
- * fixed notification, the chosen interval for periodic ones), plus a one-off refresh for the notification action.
+ * Android implementation. The fixed notification is kept up to date by [LivePriceService]; a WorkManager job every 15
+ * minutes renews its charts and takes over whenever Android does not let the service run. Periodic notifications come
+ * from the job alone, at the chosen interval.
  */
 class WorkManagerPriceSync(
     context: Context,
     private val settings: NotificationSettingsStore = NotificationPreferences(context)
 ) : PriceSync {
-    private val workManager = WorkManager.getInstance(context.applicationContext)
+    private val app = context.applicationContext
+    private val workManager = WorkManager.getInstance(app)
     private val needsNetwork = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     override fun setEnabled(enabled: Boolean) {
@@ -57,10 +60,12 @@ class WorkManagerPriceSync(
         } else {
             workManager.cancelUniqueWork(AppConfig.Timing.PERIODIC_SYNC_WORK_NAME)
         }
+        LivePriceService.update(app)
     }
 
     /** Runs the sync once, as soon as there is a network. Takes the place of one that failed and is waiting to retry. */
     override fun refreshNow() {
+        if (LivePriceService.update(app)) return
         val request = OneTimeWorkRequestBuilder<CryptoPriceWorker>().setConstraints(needsNetwork).build()
         workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }

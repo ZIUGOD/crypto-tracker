@@ -57,7 +57,7 @@ jobs:
           node-version: "20"
       - name: Release criteria
         run: |
-          node --test scripts/release-check.test.mjs scripts/coin-ids.test.mjs
+          node --test scripts/release-check.test.mjs scripts/coin-ids.test.mjs scripts/binance-symbols.test.mjs
           node scripts/release-check.mjs
       - name: Production gets only what testers had
         if: github.ref == 'refs/heads/main'

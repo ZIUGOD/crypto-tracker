@@ -4,6 +4,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.notification.pinnedPrices
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -23,16 +24,16 @@ class WidgetContentTest {
     fun nothingPinnedOrNothingSaved_hasNoPrices() {
         val saved = listOf(CachedCoins(listOf(coin("a", 1)), 10L))
 
-        assertNull(widgetPrices(emptySet(), saved))
-        assertNull(widgetPrices(setOf("a"), emptyList()))
-        assertNull(widgetPrices(setOf("b"), saved))
+        assertNull(pinnedPrices(emptySet(), saved))
+        assertNull(pinnedPrices(setOf("a"), emptyList()))
+        assertNull(pinnedPrices(setOf("b"), saved))
     }
 
     @Test
     fun onlyPinnedCoins_byRank() {
         val saved = CachedCoins(listOf(coin("c", 3), coin("x", 2), coin("a", 1), coin("unranked", 0)), 10L)
 
-        assertEquals(listOf("a", "c", "unranked"), ids(widgetPrices(setOf("unranked", "a", "c"), listOf(saved))))
+        assertEquals(listOf("a", "c", "unranked"), ids(pinnedPrices(setOf("unranked", "a", "c"), listOf(saved))))
     }
 
     @Test
@@ -42,11 +43,11 @@ class WidgetContentTest {
         val newestWithoutPins = CachedCoins(listOf(coin("x", 1)), 30L)
         val saved = listOf(full, newer, newestWithoutPins)
 
-        val both = widgetPrices(setOf("a", "b"), saved)
+        val both = pinnedPrices(setOf("a", "b"), saved)
         assertEquals(listOf(200.0, 100.0), both?.coins?.map { it.currentPrice })
         assertEquals(10L, both?.savedAtMillis)
 
-        assertEquals(20L, widgetPrices(setOf("a"), saved)?.savedAtMillis)
+        assertEquals(20L, pinnedPrices(setOf("a"), saved)?.savedAtMillis)
     }
 
     @Test
@@ -55,14 +56,14 @@ class WidgetContentTest {
         val other = PriceCurrency.entries.first { it != coin("a", 1).currency }
         val new = CachedCoins(listOf(coin("a", 1).copy(currency = other)), 20L)
 
-        assertEquals(listOf("a"), ids(widgetPrices(setOf("a", "b"), listOf(old, new))))
+        assertEquals(listOf("a"), ids(pinnedPrices(setOf("a", "b"), listOf(old, new))))
     }
 
     @Test
     fun neverMoreCoinsThanTheLimit() {
         val coins = (1..9).map { coin("c$it", it) }
 
-        val prices = widgetPrices(coins.map { it.id }.toSet(), listOf(CachedCoins(coins, 1L)))
+        val prices = pinnedPrices(coins.map { it.id }.toSet(), listOf(CachedCoins(coins, 1L)))
 
         assertEquals(AppConfig.Notifications.MAX_NOTIFIED_COINS, prices?.coins?.size)
     }

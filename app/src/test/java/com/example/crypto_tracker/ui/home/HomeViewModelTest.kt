@@ -269,6 +269,57 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun optimizedBattery_isExplainedOncePerSession_andSurvivesARotation() {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        fun resume(optimized: Boolean) {
+            vm.onNotificationAccessChecked(blocked = false, canRequestPermission = false)
+            vm.onBatteryChecked(optimized)
+        }
+
+        resume(optimized = true)
+        assertEquals(NotificationPrompt.BATTERY, vm.notifications.value.prompt)
+        resume(optimized = true)
+        assertEquals("still open after a rotation", NotificationPrompt.BATTERY, vm.notifications.value.prompt)
+
+        vm.dismissNotificationPrompt()
+        resume(optimized = true)
+        assertEquals(NotificationPrompt.NONE, vm.notifications.value.prompt)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun optimizedBattery_isNotMentionedWithoutAFixedNotificationToLose() {
+        val nothingPinned = viewModelWithPrompts(FakePromptStore())
+        nothingPinned.onBatteryChecked(optimized = true)
+        assertEquals(NotificationPrompt.NONE, nothingPinned.notifications.value.prompt)
+        nothingPinned.viewModelScope.cancel()
+
+        val periodic = HomeViewModel(
+            repository, FakeStore(setOf("coin1")), notifier, appActive,
+            notificationSettings = InMemoryNotificationSettings(NotificationMode.PERIODIC)
+        )
+        periodic.onBatteryChecked(optimized = true)
+        assertEquals(NotificationPrompt.NONE, periodic.notifications.value.prompt)
+        periodic.viewModelScope.cancel()
+
+        val blocked = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        blocked.onNotificationAccessChecked(blocked = true, canRequestPermission = false)
+        blocked.onBatteryChecked(optimized = true)
+        assertEquals("one question at a time", NotificationPrompt.REMINDER, blocked.notifications.value.prompt)
+        blocked.viewModelScope.cancel()
+    }
+
+    @Test
+    fun optimizationTurnedOff_closesTheExplanation() {
+        val vm = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        vm.onBatteryChecked(optimized = true)
+        vm.onBatteryChecked(optimized = false)
+
+        assertEquals(NotificationPrompt.NONE, vm.notifications.value.prompt)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
     fun blockedInSystemSettings_showsTheReminderInsteadOfAPermissionRequest() {
         val vm = viewModelWithPrompts(FakePromptStore())
 

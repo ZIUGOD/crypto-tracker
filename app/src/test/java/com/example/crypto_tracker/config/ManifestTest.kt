@@ -16,6 +16,15 @@ class ManifestTest {
     }
 
     @Test
+    fun theLivePriceServiceHasTheTypeAndthePermissionItNeeds() {
+        // Android 14+ closes the app when any of the three is missing, but only once the service starts.
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        assertTrue(manifest.contains("""android:foregroundServiceType="specialUse""""))
+        assertTrue(manifest.contains("android.permission.FOREGROUND_SERVICE_SPECIAL_USE"))
+        assertTrue(manifest.contains("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"))
+    }
+
+    @Test
     fun adConsentIsLeftOutOfEveryBackup() {
         val files = listOf("com.cryptotrackerapp_preferences.xml", "__GOOGLE_FUNDING_CHOICE_SDK_INTERNAL__.xml")
         for (file in files) {

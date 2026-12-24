@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
+import com.example.crypto_tracker.live.LivePriceService
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
 
@@ -22,13 +23,16 @@ class CryptoPriceWorker(
     private val pinnedStore: PinnedCoinsStore = NotificationPreferences(appContext)
     private val widget: PriceWidget = AndroidPriceWidget(appContext)
 
-    override suspend fun doWork(): Result =
-        if (syncPinnedPrices(repository, notifier, pinnedStore, widget)) Result.success() else retryOrWaitForNextRun()
+    override suspend fun doWork(): Result {
+        // Android may have ended the service. It only lets the job start it again while the battery use is not optimized.
+        if (!notifier.isLive()) LivePriceService.update(applicationContext)
+        return if (syncPinnedPrices(repository, notifier, pinnedStore, widget)) Result.success() else retryOrWaitForNextRun()
+    }
 }
 
 /**
  * One sync pass. With nothing pinned, or while notifications are blocked and there is no
- * widget, it does no network call at all.
+ * widget, it does no network call at all. The live price service posts what is saved here by itself.
  * @return false when the fetch failed and should be retried.
  */
 internal suspend fun syncPinnedPrices(
@@ -43,7 +47,7 @@ internal suspend fun syncPinnedPrices(
 
     return repository.fetchCoins(pinned).fold(
         onSuccess = { coins ->
-            if (coins.isNotEmpty() && canNotify) {
+            if (coins.isNotEmpty() && canNotify && !notifier.isLive()) {
                 // Read again: the user may have unpinned a coin while the prices were on their way.
                 notifier.showAndWait(coins, pinnedStore.getSelectedCoinIds(), System.currentTimeMillis())
             }

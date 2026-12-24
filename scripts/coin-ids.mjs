@@ -55,7 +55,7 @@ ${pairs.map(([paprikaId, geckoId]) => `    "${paprikaId}" to "${geckoId}"`).join
 )
 `;
 
-async function json(url, retries = 6) {
+export async function json(url, retries = 6) {
   const answer = await fetch(url).catch((error) => {
     if (retries === 0) throw error;
   });
