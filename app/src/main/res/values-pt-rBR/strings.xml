@@ -10,15 +10,10 @@
     <string name="account_guest">Convidado</string>
 
     <!-- Home -->
-    <string name="home_title">Mercado</string>
-    <string name="home_status_updating">Atualizando rankings...</string>
-    <string name="home_status_updated">Atualizado: %1$s</string>
-    <string name="home_status_saved">Dados salvos de %1$s</string>
+    <string name="home_status_saved">Dados salvos · %1$s</string>
     <string name="home_loading">Carregando o mercado...</string>
     <string name="home_error_no_connection_title">Sem conexão com a internet</string>
-    <string name="home_error_no_connection_hint">Conecte-se à internet para carregar os rankings e continuar usando o app.</string>
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
-    <string name="home_error_unavailable_hint">Algo deu errado do nosso lado. Tente novamente em instantes.</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
 
@@ -63,6 +58,7 @@
     <string name="notifications_off_title">Notificações desativadas</string>
     <string name="notifications_off_body">Ative para ver os preços fixados na barra de status e receber seus alertas de preço.</string>
     <string name="notifications_enable">Ativar notificações</string>
+    <string name="notifications_enable_short">Ativar</string>
     <string name="notifications_not_now">Agora não</string>
 
     <!-- Price alerts -->

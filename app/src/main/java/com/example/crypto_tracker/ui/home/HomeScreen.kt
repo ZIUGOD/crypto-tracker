@@ -1,5 +1,8 @@
 package com.example.crypto_tracker.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
@@ -23,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -43,7 +49,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.Haptic
-import com.example.crypto_tracker.ui.components.ScreenHeader
+import com.example.crypto_tracker.ui.components.UserAccountHeader
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
@@ -123,7 +129,7 @@ fun HomeScreen(
     }
 }
 
-/** Stateless Home layout: header, status line and the state-specific body. */
+/** Stateless Home layout: the list and nothing else, unless something needs the user (blocked notifications, old prices). */
 @Composable
 fun HomeContent(
     uiState: HomeUiState,
@@ -142,11 +148,11 @@ fun HomeContent(
             .fillMaxSize()
             .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
-        ScreenHeader(title = stringResource(R.string.home_title))
+        if (AppConfig.Account.LOGIN_ENABLED) UserAccountHeader()
 
-        if (showNotificationWarning) NotificationsOffCard(onEnable = onEnableNotifications)
-
-        StatusRow(uiState)
+        if (showNotificationWarning) {
+            NotificationsOffCard(onEnable = onEnableNotifications, modifier = Modifier.padding(top = 8.dp))
+        }
 
         when (uiState) {
             is HomeUiState.Loading -> LoadingState()
@@ -163,62 +169,39 @@ fun HomeContent(
     }
 }
 
-/** Loading indicator, or when the prices on screen were fetched. Nothing after an error, which has its own message. */
+/** Tells that the prices are old ones, and from when. It floats over the list, so the list never moves for it. */
 @Composable
-private fun StatusRow(uiState: HomeUiState) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun SavedDataPill(savedAt: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.inverseSurface,
+        shadowElevation = 2.dp
     ) {
-        when (uiState) {
-            is HomeUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                StatusText(stringResource(R.string.home_status_updating))
-            }
-            is HomeUiState.Success -> StatusText(
-                stringResource(
-                    if (uiState.isStale) R.string.home_status_saved else R.string.home_status_updated,
-                    uiState.lastUpdated
-                )
-            )
-            is HomeUiState.Error -> Unit
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(text = stringResource(R.string.home_status_saved, savedAt), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
 
 @Composable
-private fun StatusText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
-
-@Composable
 private fun ColumnScope.LoadingState() {
+    val description = stringResource(R.string.home_loading)
     CenteredColumn {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.home_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+        CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = description })
     }
 }
 
 @Composable
 private fun ColumnScope.ErrorState(reason: HomeError, onRetry: () -> Unit) {
-    val (title, hint) = when (reason) {
-        HomeError.NO_CONNECTION ->
-            stringResource(R.string.home_error_no_connection_title) to stringResource(R.string.home_error_no_connection_hint)
-        HomeError.UNAVAILABLE ->
-            stringResource(R.string.home_error_unavailable_title) to stringResource(R.string.home_error_unavailable_hint)
+    val title = when (reason) {
+        HomeError.NO_CONNECTION -> stringResource(R.string.home_error_no_connection_title)
+        HomeError.UNAVAILABLE -> stringResource(R.string.home_error_unavailable_title)
     }
     CenteredColumn {
         Icon(
@@ -233,14 +216,6 @@ private fun ColumnScope.ErrorState(reason: HomeError, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = hint,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = onRetry) {
@@ -271,21 +246,32 @@ private fun CoinList(
     onTogglePinned: (String) -> Unit,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
-        contentPadding = PaddingValues(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
-    ) {
-        itemsIndexed(items = state.coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
-            CryptoRankCard(
-                coin = coin,
-                isNotified = coin.id in pinnedCoinIds,
-                isExpanded = coin.id == expandedCoinId,
-                onToggleExpand = { onToggleExpanded(coin.id) },
-                onToggleNotification = { onTogglePinned(coin.id) },
-                shape = groupedShape(index, state.coins.size),
-                alerts = { coinAlerts(coin, !state.isStale) }
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
+            // Room at the end for the pill, so it never hides the last coin.
+            contentPadding = PaddingValues(top = 8.dp, bottom = if (state.isStale) 56.dp else AppConfig.Design.SCREEN_MARGIN_DP.dp)
+        ) {
+            itemsIndexed(items = state.coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
+                CryptoRankCard(
+                    coin = coin,
+                    isNotified = coin.id in pinnedCoinIds,
+                    isExpanded = coin.id == expandedCoinId,
+                    onToggleExpand = { onToggleExpanded(coin.id) },
+                    onToggleNotification = { onTogglePinned(coin.id) },
+                    shape = groupedShape(index, state.coins.size),
+                    alerts = { coinAlerts(coin, !state.isStale) }
+                )
+            }
         }
+        AnimatedVisibility(
+            visible = state.isStale,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp),
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) { SavedDataPill(state.lastUpdated) }
     }
 }

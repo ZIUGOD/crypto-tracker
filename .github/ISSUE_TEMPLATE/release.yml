@@ -15,7 +15,8 @@ body:
     attributes:
       label: Before pushing to dev
       options:
-        - label: "`./gradlew :app:testDebugUnitTest :app:lintDebug` passes"
+        - label: "Every item for `dev` in RELEASE_CRITERIA.md is met (exceptions listed in a comment, with the reason)"
+        - label: "`./gradlew :app:testDebugUnitTest :app:lintDebug` and `node scripts/release-check.mjs` pass"
         - label: "`versionName` raised in `app/build.gradle.kts`; release notes written in both languages"
         - label: Legal pages in `docs/` match the app behaviour (no change, or already updated)
   - type: checkboxes
@@ -25,6 +26,7 @@ body:
       options:
         - label: "`dev` pushed and its release workflow passed (closed and open tests)"
         - label: The test version was installed from the Play Store and tried on a real phone
+        - label: "Every item for `main` in RELEASE_CRITERIA.md is met"
         - label: "`dev` merged into `main` and its release workflow passed (production)"
         - label: "`.aab` and `mapping.txt` copied to the backup folder"
   - type: checkboxes

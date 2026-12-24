@@ -17,15 +17,10 @@
     <string name="account_guest">Guest</string>
 
     <!-- Home -->
-    <string name="home_title">Market</string>
-    <string name="home_status_updating">Updating rankings...</string>
-    <string name="home_status_updated">Updated: %1$s</string>
-    <string name="home_status_saved">Saved data from %1$s</string>
+    <string name="home_status_saved">Saved · %1$s</string>
     <string name="home_loading">Loading the market...</string>
     <string name="home_error_no_connection_title">No internet connection</string>
-    <string name="home_error_no_connection_hint">Connect to the internet to load the rankings and keep using the app.</string>
     <string name="home_error_unavailable_title">Market data is unavailable</string>
-    <string name="home_error_unavailable_hint">Something went wrong on our side. Please try again in a moment.</string>
     <string name="home_try_again">Try Again</string>
     <string name="home_pin_limit_reached">You can pin up to %1$d coins. Turn one off to pin another.</string>
 
@@ -70,6 +65,7 @@
     <string name="notifications_off_title">Notifications are off</string>
     <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar and get your price alerts.</string>
     <string name="notifications_enable">Turn on notifications</string>
+    <string name="notifications_enable_short">Turn on</string>
     <string name="notifications_not_now">Not now</string>
 
     <!-- Price alerts -->

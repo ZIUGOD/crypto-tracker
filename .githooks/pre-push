@@ -1,0 +1,32 @@
+#!/bin/sh
+# Stops a push that would break the flow in CONTRIBUTING.md. Turn it on once per clone:
+#   git config core.hooksPath .githooks
+# Only the branches and tags of the flow leave this machine; a push that releases runs the checks first.
+zero=0000000000000000000000000000000000000000
+releases=
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # Deleting a remote branch sends nothing.
+  case "$remote_ref" in
+    refs/heads/dev | refs/heads/main)
+      releases=yes
+      if [ "$local_sha" != "$(git rev-parse HEAD)" ]; then
+        echo "pre-push: check out what you are pushing to ${remote_ref#refs/heads/}, so the checks run on it." >&2
+        exit 1
+      fi
+      if [ "$remote_ref" = refs/heads/main ]; then
+        node scripts/release-check.mjs --same-app-as origin/dev || exit 1
+      fi
+      ;;
+    refs/heads/feature/* | refs/heads/fix/* | refs/tags/v[0-9]*) ;;
+    *)
+      echo "pre-push: $remote_ref is not part of the flow (dev, main, feature/*, fix/*, tags v1.2)." >&2
+      exit 1
+      ;;
+  esac
+done
+[ -z "$releases" ] && exit 0
+if [ -n "$(git status --porcelain)" ]; then
+  echo "pre-push: commit or set aside your changes first, so the checks run on what is pushed." >&2
+  exit 1
+fi
+node scripts/release-check.mjs && ./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain -q

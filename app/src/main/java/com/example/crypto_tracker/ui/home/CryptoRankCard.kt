@@ -175,7 +175,7 @@ private fun RankBadge(rank: Int) {
         contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant
     ) {
         Text(
-            text = "#$rank",
+            text = "$rank",
             style = FinancialText.Rank,
             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,

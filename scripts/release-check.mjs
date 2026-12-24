@@ -1,0 +1,82 @@
+// Checks the parts of RELEASE_CRITERIA.md that a script can check. Any problem fails the release workflow.
+//   node scripts/release-check.mjs                     the repository
+//   node scripts/release-check.mjs --bundle <file>     the size of a built bundle
+//   node scripts/release-check.mjs --same-app-as <ref> the app code equals the one on another branch
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+export const MAX_NOTES_LENGTH = 500; // Google Play's own limit
+export const MAX_BUNDLE_MB = 10; // 1.7 had 7.9 MB
+const NOTES = ["distribution/whatsnew/whatsnew-en-US", "distribution/whatsnew/whatsnew-pt-BR"];
+const APP_CONFIG = "app/src/main/java/com/example/crypto_tracker/config/AppConfig.kt";
+const APP_PATHS = ["app", "gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.properties"];
+const PRIVATE_FILES = /(^|\/)(keystore\.properties|local\.properties|google-services\.json|HANDOFF[^/]*\.md|PLAY_RELEASE\.md|PROXIMOS_PASSOS[^/]*)$|\.(jks|keystore|p12|pem)$/i;
+
+export function notesProblem(name, text) {
+  const length = [...text.trim()].length;
+  if (length === 0) return `${name} is empty`;
+  return length > MAX_NOTES_LENGTH ? `${name} has ${length} characters (limit ${MAX_NOTES_LENGTH})` : null;
+}
+
+/** Every constant called DEBUG_... must be off in what is released. */
+export function debugSwitchProblems(source) {
+  return [...source.matchAll(/const val (DEBUG_\w+)\s*(?::\s*Boolean\s*)?=\s*(\w+)/g)]
+    .filter(([, , value]) => value !== "false")
+    .map(([, name]) => `${name} is on`);
+}
+
+export function privateFiles(files) {
+  return files.filter((file) => PRIVATE_FILES.test(file)).map((file) => `${file} must not be in the repository`);
+}
+
+/** Compares "1.10" and "1.9" by their numbers. */
+export function isNewer(version, other) {
+  const [a, b] = [version, other].map((text) => text.split(".").map(Number));
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return false;
+}
+
+export function versionProblem(gradle, tags) {
+  const version = gradle.match(/VERSION_NAME"\)\.orElse\("([\d.]+)"\)/)?.[1];
+  if (!version) return "versionName was not found in app/build.gradle.kts";
+  const newest = tags
+    .map((tag) => tag.match(/^v(\d+(?:\.\d+)*)$/)?.[1])
+    .filter(Boolean)
+    .reduce((best, next) => (best === null || isNewer(next, best) ? next : best), null);
+  return newest !== null && !isNewer(version, newest) ? `versionName ${version} is not newer than the tag v${newest}` : null;
+}
+
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
+
+function repositoryProblems() {
+  return [
+    ...NOTES.map((file) => (existsSync(file) ? notesProblem(file, readFileSync(file, "utf8")) : `${file} is missing`)),
+    ...debugSwitchProblems(readFileSync(APP_CONFIG, "utf8")),
+    ...privateFiles(git("ls-files")),
+    versionProblem(readFileSync("app/build.gradle.kts", "utf8"), git("tag")),
+  ].filter(Boolean);
+}
+
+function bundleProblems(file) {
+  const size = statSync(file).size / 1024 / 1024;
+  console.log(`Bundle: ${size.toFixed(1)} MB (limit ${MAX_BUNDLE_MB} MB)`);
+  return size > MAX_BUNDLE_MB ? [`the bundle has ${size.toFixed(1)} MB (limit ${MAX_BUNDLE_MB} MB)`] : [];
+}
+
+function differentAppProblems(ref) {
+  const files = git("diff", "--name-only", ref, "HEAD", "--", ...APP_PATHS);
+  return files.length ? [`the app differs from ${ref}, so testers did not have this version: ${files.slice(0, 5).join(", ")}`] : [];
+}
+
+function main([option, value]) {
+  const problems =
+    option === "--bundle" ? bundleProblems(value) : option === "--same-app-as" ? differentAppProblems(value) : repositoryProblems();
+  for (const problem of problems) console.error(`::error title=Release criteria::${problem}`);
+  if (problems.length) process.exit(1);
+  console.log("Release criteria: passed");
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main(process.argv.slice(2));

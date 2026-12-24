@@ -6,14 +6,12 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,37 +105,27 @@ internal fun rememberNotificationEnabler(
     return enable
 }
 
-/** Stays on the Home screen for as long as notifications are blocked. */
+/** One line that stays on the Home screen for as long as notifications are blocked. The dialog explains why. */
 @Composable
 internal fun NotificationsOffCard(onEnable: () -> Unit, modifier: Modifier = Modifier) {
     GroupCard(modifier = modifier, color = MaterialTheme.colorScheme.errorContainer) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(imageVector = Icons.Outlined.NotificationsOff, contentDescription = null)
-            Column {
-                Text(
-                    text = stringResource(R.string.notifications_off_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = stringResource(R.string.notifications_off_body),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+            Text(
+                text = stringResource(R.string.notifications_off_title),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onEnable,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)
+            ) {
+                Text(stringResource(R.string.notifications_enable_short))
             }
-        }
-        Button(
-            onClick = onEnable,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError
-            ),
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Text(stringResource(R.string.notifications_enable))
         }
     }
 }

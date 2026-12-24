@@ -1,9 +1,9 @@
 name: CI
 
-# Tests and lint on every push to dev and on pull requests, so a problem shows before it reaches main.
+# Tests and lint on every push to dev and to work branches, and on pull requests, so a problem shows early.
 on:
   push:
-    branches: [dev]
+    branches: [dev, "feature/**", "fix/**"]
   pull_request:
     branches: [main]
 
@@ -30,6 +30,8 @@ jobs:
       - run: chmod +x gradlew
       - name: Unit tests and lint
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon
+      - name: Release criteria script
+        run: node --test scripts/release-check.test.mjs
       - name: Store listing script
         run: |
           node --test scripts/play-listing.test.mjs

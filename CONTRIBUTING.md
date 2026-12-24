@@ -24,7 +24,30 @@ only after the user answers the permission dialog"*. It is Done when that senten
 - `dev`: tests. Work lands here first, and a push that changes the app goes to the closed and open tests.
 - Larger or risky work: a short-lived `feature/<name>` branch, merged into `dev` and deleted.
 
-Promote `dev` → `main` only after the Testing column item passes on a phone.
+What a version must meet before each push is in [RELEASE_CRITERIA.md](RELEASE_CRITERIA.md). Both
+are pushed as soon as every item is met, with evidence.
+
+## From idea to release
+
+Every change takes the same path, whatever its size:
+
+1. **Issue** with an acceptance criterion.
+2. **Branch** `feature/<name>` or `fix/<name>`, from `dev`.
+3. **Build it with its test.** A fixed bug gets a test that failed before the fix.
+4. **Checks**: unit tests, lint and `node scripts/release-check.mjs`. CI repeats them on every push of the branch.
+5. **Use it** on the release build, as RELEASE_CRITERIA.md describes. What is found is fixed here, not later.
+6. **`dev`**: merge and push. The closed and open tests get it.
+7. **`main`**: after its days in the tests, merge and push. Production gets it at 20%, then 100%.
+8. **Learn**: a problem that reached users becomes a test, a script check or a new line in RELEASE_CRITERIA.md.
+
+An urgent fix takes the same path; only the days in the tests may be shortened, by the owner.
+
+Turn on the push guard once per clone. It refuses branches outside this flow, and runs the checks before a push
+to `dev` or `main`:
+
+```
+git config core.hooksPath .githooks
+```
 
 ## Commits
 
@@ -37,7 +60,10 @@ Promote `dev` → `main` only after the Testing column item passes on a phone.
 
 ```
 ./gradlew :app:testDebugUnitTest :app:lintDebug
+node scripts/release-check.mjs
 ```
+
+Then go through [RELEASE_CRITERIA.md](RELEASE_CRITERIA.md).
 
 Tests must pass and lint must have no errors. New behaviour gets a test; strings go in both
 `values/` and `values-pt-rBR/`; tweakable values go in `AppConfig`. See `DEVELOPMENT.md`.
