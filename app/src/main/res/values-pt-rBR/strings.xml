@@ -10,19 +10,17 @@
     <string name="account_guest">Convidado</string>
 
     <!-- Home -->
-    <string name="home_title">Top %1$d Criptomoedas</string>
-    <string name="home_subtitle">Fixe até %1$d preços ao vivo na sua barra de notificações</string>
+    <string name="home_title">Mercado</string>
     <string name="home_status_updating">Atualizando rankings...</string>
-    <string name="home_status_auto_refresh">Atualiza automaticamente a cada 1 min</string>
     <string name="home_status_updated">Atualizado: %1$s</string>
     <string name="home_status_saved">Dados salvos de %1$s</string>
-    <string name="home_loading">Carregando o ranking das %1$d maiores do mercado...</string>
+    <string name="home_loading">Carregando o mercado...</string>
     <string name="home_error_no_connection_title">Sem conexão com a internet</string>
     <string name="home_error_no_connection_hint">Conecte-se à internet para carregar os rankings e continuar usando o app.</string>
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_error_unavailable_hint">Algo deu errado do nosso lado. Tente novamente em instantes.</string>
     <string name="home_try_again">Tentar novamente</string>
-    <string name="home_pin_limit_reached">Máximo de %1$d criptomoedas permitidas para notificações</string>
+    <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expandir detalhes</string>
@@ -115,6 +113,7 @@
     <string name="settings_title">Configurações</string>
     <string name="settings_section_display">Tela</string>
     <string name="settings_section_notifications">Notificações</string>
+    <string name="settings_prices_note">Preços do CoinGecko ou do CoinPaprika, a cada %1$d min com o app aberto e a cada %2$d min, aproximadamente, na notificação fixa.</string>
 
     <string name="notification_mode_title">Notificação de preços</string>
     <string name="notification_mode_fixed">Fixa</string>

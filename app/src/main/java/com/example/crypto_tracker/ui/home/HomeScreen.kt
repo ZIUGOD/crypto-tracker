@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.ui.home
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +21,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +47,7 @@ import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
+import kotlinx.coroutines.launch
 
 /**
  * Home screen: top coins ranked by market cap, with expandable cards and per-coin notification pins.
@@ -58,7 +60,6 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
 ) {
-    val context = LocalContext.current
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
@@ -80,44 +81,45 @@ fun HomeScreen(
     }
 
     val haptics = rememberHaptics()
-    LaunchedEffect(viewModel, haptics) {
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(viewModel, haptics, resources) {
         viewModel.events.collect { event ->
             when (event) {
                 is HomeEvent.PinChanged -> haptics.perform(switchHaptic(event.pinned))
                 is HomeEvent.PinLimitReached -> {
                     haptics.perform(Haptic.REJECT)
-                    Toast.makeText(
-                        context,
-                        resources.getString(R.string.home_pin_limit_reached, event.max),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    // Another refusal replaces the message instead of queueing a copy of it.
+                    snackbar.currentSnackbarData?.dismiss()
+                    launch { snackbar.showSnackbar(resources.getString(R.string.home_pin_limit_reached, event.max)) }
                 }
             }
         }
     }
 
-    HomeContent(
-        uiState = uiState,
-        pinnedCoinIds = pinnedCoinIds,
-        expandedCoinId = expandedCoinId,
-        onToggleExpanded = viewModel::toggleExpanded,
-        onTogglePinned = viewModel::togglePinned,
-        onRetry = viewModel::refresh,
-        showNotificationWarning = notifications.showCard,
-        onEnableNotifications = enableNotifications,
-        modifier = modifier
-    ) { coin, isPriceRecent ->
-        CoinAlerts(
-            coin = coin,
-            isPriceRecent = isPriceRecent,
-            allAlerts = alerts,
-            onCreate = { target ->
-                alertsViewModel.create(coin, target, isPriceRecent)
-                viewModel.remindIfNotificationsBlocked()
-            },
-            onActiveChange = alertsViewModel::setActive,
-            onDelete = alertsViewModel::delete
-        )
+    Box(modifier = modifier) {
+        HomeContent(
+            uiState = uiState,
+            pinnedCoinIds = pinnedCoinIds,
+            expandedCoinId = expandedCoinId,
+            onToggleExpanded = viewModel::toggleExpanded,
+            onTogglePinned = viewModel::togglePinned,
+            onRetry = viewModel::refresh,
+            showNotificationWarning = notifications.showCard,
+            onEnableNotifications = enableNotifications
+        ) { coin, isPriceRecent ->
+            CoinAlerts(
+                coin = coin,
+                isPriceRecent = isPriceRecent,
+                allAlerts = alerts,
+                onCreate = { target ->
+                    alertsViewModel.create(coin, target, isPriceRecent)
+                    viewModel.remindIfNotificationsBlocked()
+                },
+                onActiveChange = alertsViewModel::setActive,
+                onDelete = alertsViewModel::delete
+            )
+        }
+        SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -140,10 +142,7 @@ fun HomeContent(
             .fillMaxSize()
             .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
-        ScreenHeader(
-            title = stringResource(R.string.home_title, AppConfig.Market.TOP_COINS_COUNT),
-            subtitle = stringResource(R.string.home_subtitle, AppConfig.Notifications.MAX_NOTIFIED_COINS)
-        )
+        ScreenHeader(title = stringResource(R.string.home_title))
 
         if (showNotificationWarning) NotificationsOffCard(onEnable = onEnableNotifications)
 
@@ -164,33 +163,28 @@ fun HomeContent(
     }
 }
 
-/** Loading indicator / refresh note on the left, last-updated timestamp on the right. */
+/** Loading indicator, or when the prices on screen were fetched. Nothing after an error, which has its own message. */
 @Composable
 private fun StatusRow(uiState: HomeUiState) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            if (uiState is HomeUiState.Loading) {
+        when (uiState) {
+            is HomeUiState.Loading -> {
                 CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(modifier = Modifier.width(6.dp))
                 StatusText(stringResource(R.string.home_status_updating))
-            } else {
-                StatusText(stringResource(R.string.home_status_auto_refresh))
             }
-        }
-
-        if (uiState is HomeUiState.Success) {
-            StatusText(
+            is HomeUiState.Success -> StatusText(
                 stringResource(
                     if (uiState.isStale) R.string.home_status_saved else R.string.home_status_updated,
                     uiState.lastUpdated
                 )
             )
+            is HomeUiState.Error -> Unit
         }
     }
 }
@@ -210,7 +204,7 @@ private fun ColumnScope.LoadingState() {
         CircularProgressIndicator()
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.home_loading, AppConfig.Market.TOP_COINS_COUNT),
+            text = stringResource(R.string.home_loading),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -47,6 +47,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -159,15 +161,30 @@ private fun CardSummary(
     }
 }
 
-/** Same "#n" format for every rank; the top three are highlighted with the accent color. */
+/** Whether a coin at [rank] belongs to the highlighted top. Depends on the rank alone, not on the list's length. */
+internal fun isHighlightedRank(rank: Int): Boolean = rank in 1..AppConfig.Market.HIGHLIGHTED_TOP_COUNT
+
+/** Position in the ranking. Its color alone tells the highlighted top from the other coins. */
 @Composable
 private fun RankBadge(rank: Int) {
-    Text(
-        text = "#$rank",
-        style = FinancialText.Rank,
-        color = if (rank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.widthIn(min = 28.dp)
-    )
+    val highlighted = isHighlightedRank(rank)
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = CircleShape,
+        color = if (highlighted) colors.primaryContainer else colors.surfaceVariant,
+        contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant
+    ) {
+        Text(
+            text = "#$rank",
+            style = FinancialText.Rank,
+            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .widthIn(min = 22.dp)
+        )
+    }
 }
 
 /** Remote logo, or the first letter of the symbol when none is available. */

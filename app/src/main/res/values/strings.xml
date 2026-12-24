@@ -17,19 +17,17 @@
     <string name="account_guest">Guest</string>
 
     <!-- Home -->
-    <string name="home_title">Top %1$d Cryptocurrencies</string>
-    <string name="home_subtitle">Pin up to %1$d live prices to your notification bar</string>
+    <string name="home_title">Market</string>
     <string name="home_status_updating">Updating rankings...</string>
-    <string name="home_status_auto_refresh">Auto-refreshes every 1 min</string>
     <string name="home_status_updated">Updated: %1$s</string>
     <string name="home_status_saved">Saved data from %1$s</string>
-    <string name="home_loading">Loading top %1$d market rankings...</string>
+    <string name="home_loading">Loading the market...</string>
     <string name="home_error_no_connection_title">No internet connection</string>
     <string name="home_error_no_connection_hint">Connect to the internet to load the rankings and keep using the app.</string>
     <string name="home_error_unavailable_title">Market data is unavailable</string>
     <string name="home_error_unavailable_hint">Something went wrong on our side. Please try again in a moment.</string>
     <string name="home_try_again">Try Again</string>
-    <string name="home_pin_limit_reached">Maximum of %1$d cryptocurrencies allowed for notifications</string>
+    <string name="home_pin_limit_reached">You can pin up to %1$d coins. Turn one off to pin another.</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expand details</string>
@@ -123,6 +121,7 @@
     <string name="settings_section_display">Display</string>
     <string name="settings_section_general">General</string>
     <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_prices_note">Prices from CoinGecko or CoinPaprika, every %1$d min with the app open and about every %2$d min in the fixed notification.</string>
 
     <string name="notification_mode_title">Price notification</string>
     <string name="notification_mode_fixed">Fixed</string>

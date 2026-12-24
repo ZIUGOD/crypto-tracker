@@ -27,11 +27,13 @@ import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.ui.alerts.PriceAlertsSection
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.CardGroup
+import com.example.crypto_tracker.ui.components.Footnote
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.SectionHeader
 import com.example.crypto_tracker.ui.components.SwitchCard
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.theme.supportsDynamicColor
+import java.util.concurrent.TimeUnit
 
 /**
  * Settings screen: appearance, language, currency, Google account and app information.
@@ -129,11 +131,18 @@ fun SettingsScreen(
             onModeSelected = viewModel::setNotificationMode,
             onIntervalSelected = viewModel::setNotificationInterval
         )
+        Footnote(
+            stringResource(
+                R.string.settings_prices_note,
+                TimeUnit.MILLISECONDS.toMinutes(AppConfig.Timing.UI_POLLING_INTERVAL_MS).toInt(),
+                AppConfig.Timing.BACKGROUND_SYNC_INTERVAL_MINUTES.toInt()
+            )
+        )
         PriceAlertsSection(
             alerts = alerts,
             onActiveChange = alertsViewModel::setActive,
             onDelete = alertsViewModel::delete,
-            modifier = Modifier.padding(top = 12.dp)
+            modifier = Modifier.padding(top = 4.dp)
         )
 
         SectionHeader(stringResource(R.string.settings_section_general))

@@ -15,7 +15,7 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 ## Textos da interface
 
 - [ ] `res/values/strings.xml` (inglês) **e** `res/values-pt-rBR/strings.xml` (português). O `StringResourcesTest` falha se as chaves ou os `%s`/`%d` não baterem.
-- [ ] Subtítulos e descrições das telas (ex.: `home_subtitle`), se a função mudou.
+- [ ] Subtítulos e descrições das telas (ex.: `welcome_*`, `settings_prices_note`), se a função mudou.
 - [ ] Capturas de tela da loja, se a interface mudou (ver [Loja](#loja-play-console)).
 
 ## Preços e provedores de API

@@ -95,6 +95,9 @@ object AppConfig {
         /** How many top-ranked coins are requested and displayed. */
         const val TOP_COINS_COUNT = 10
 
+        /** Coins ranked up to here get the highlighted position badge, however long the list is. */
+        const val HIGHLIGHTED_TOP_COUNT = 10
+
         /**
          * Show a 24h price chart in the open coin card. The history comes with CoinGecko's list (no extra
          * request, but a larger answer); false stops asking for it. The CoinPaprika fallback has none.
