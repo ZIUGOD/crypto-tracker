@@ -318,13 +318,25 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun currency_startsInDollarsWhateverTheLanguage() {
+    fun currency_doesNotFollowTheLanguage() {
         val vm = notificationViewModel()
 
         vm.setLanguage(AppLanguage.PORTUGUESE_BRAZIL)
 
         assertEquals(PriceCurrency.USD, vm.uiState.value.currency)
         assertFalse(vm.uiState.value.isCurrencyAutomatic)
+    }
+
+    @Test
+    fun aChangeInThePhonesLanguage_showsWhenSettingsOpensAgain() {
+        val vm = viewModel()
+        vm.setLanguage(null)
+        languageStore.stored = AppLanguage.ENGLISH // The phone was switched to English
+
+        vm.refreshAutomaticChoices()
+
+        assertEquals(AppLanguage.ENGLISH, vm.uiState.value.language)
+        assertTrue(vm.uiState.value.isLanguageAutomatic)
     }
 
     @Test

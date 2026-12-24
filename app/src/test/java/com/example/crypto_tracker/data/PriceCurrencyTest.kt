@@ -10,7 +10,7 @@ class PriceCurrencyTest {
     private fun detect(vararg tags: String) = PriceCurrency.fromDevice(tags.map { Locale.forLanguageTag(it) })
 
     @Test
-    fun withoutAChoiceItIsTheDollar() {
+    fun anUnknownCodeIsTheDollar() {
         assertEquals(PriceCurrency.USD, PriceCurrency.fromCode(null))
         assertEquals(PriceCurrency.USD, PriceCurrency.fromCode("XYZ"))
     }

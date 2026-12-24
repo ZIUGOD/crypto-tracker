@@ -50,7 +50,7 @@ data class SettingsUiState(
     val themeMode: ThemeMode,
     val dynamicColor: Boolean,
     val language: AppLanguage,
-    /** [language] was found from the device because the user chose "automatic". */
+    /** [language] was found from the device ("automatic"). */
     val isLanguageAutomatic: Boolean,
     val currency: PriceCurrency,
     val isCurrencyAutomatic: Boolean,
@@ -114,6 +114,11 @@ class SettingsViewModel(
             val status = updateChecker.check()
             if (status != VersionStatus.UNKNOWN) _uiState.update { it.copy(versionStatus = status) }
         }
+    }
+
+    /** Called each time Settings opens: the phone's language or region may have changed since, which moves "automatic". */
+    fun refreshAutomaticChoices() {
+        _uiState.update { it.copy(language = languageStore.getLanguage(), currency = currencyStore.getCurrency()) }
     }
 
     fun setThemeMode(mode: ThemeMode) {

@@ -8,18 +8,13 @@ import org.junit.Test
 import java.io.File
 import java.util.Locale
 
-/** English until the user chooses; the device only counts for "automatic". Legal links follow the app language. */
+/** How a stored choice becomes a language; the device only counts for "automatic". Legal links follow the app language. */
 class AppLanguageDeviceTest {
 
     private fun detect(vararg tags: String) =
         AppLanguage.fromDevice(tags.map { Locale.forLanguageTag(it) })
 
     private val brazilianDevice = { listOf(Locale.forLanguageTag("pt-BR")) }
-
-    @Test
-    fun withoutAChoice_aBrazilianDeviceStillStartsInEnglish() {
-        assertEquals(AppLanguage.ENGLISH, AppLanguage.resolve(null, brazilianDevice))
-    }
 
     @Test
     fun automatic_followsTheDevice() {

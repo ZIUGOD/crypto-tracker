@@ -346,5 +346,17 @@ object AppConfig {
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
+
+        /** What the app remembers about itself, not a choice of the user. */
+        const val PREF_NAME_APP_STATE = "app_state_prefs"
+
+        /** Set once the installation was checked for the automatic language and currency (AutomaticDefaultsMigration). */
+        const val KEY_AUTOMATIC_DEFAULTS_MIGRATED = "prefs_migrated_v2"
+
+        /** Files that existed up to version 1.6: data in any of them means the app was already in use. Do not add new ones. */
+        val PREF_NAMES_BEFORE_MIGRATION = listOf(
+            PREF_NAME_THEME, PREF_NAME_LANGUAGE, PREF_NAME_CURRENCY, PREF_NAME_NOTIFICATIONS,
+            PREF_NAME_PRICE_ALERTS, PREF_NAME_SESSION, PREF_NAME_COIN_CACHE, PREF_NAME_NEWS_CACHE
+        )
     }
 }

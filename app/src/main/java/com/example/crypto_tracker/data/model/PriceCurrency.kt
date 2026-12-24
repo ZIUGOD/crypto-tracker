@@ -14,7 +14,7 @@ enum class PriceCurrency(val code: String) {
     BRL("BRL");
 
     companion object {
-        /** International default: used until the user chooses, and for unknown values. */
+        /** Used when the device's own currency is not supported, and for unknown values. */
         val Default = USD
 
         fun fromCode(code: String?): PriceCurrency = entries.firstOrNull { it.code == code } ?: Default

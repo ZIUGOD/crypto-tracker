@@ -62,7 +62,10 @@ fun SettingsScreen(
         if (loginEnabled) GoogleSignInClient(context, webClientId) else null
     }
 
-    LaunchedEffect(viewModel) { viewModel.checkForUpdate() }
+    LaunchedEffect(viewModel) {
+        viewModel.refreshAutomaticChoices()
+        viewModel.checkForUpdate()
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
