@@ -496,13 +496,16 @@ class HomeViewModelTest {
         }
     }
 
+    /** Long before now, so prices saved then count as old. */
+    private val hoursAgo = System.currentTimeMillis() - 5 * 60 * 60 * 1000L
+
     private fun viewModelWithCache(cache: CoinCache, repo: ICryptoRepository = repository) =
         HomeViewModel(repo, FakeStore(), notifier, appActive, cache)
 
     @Test
-    fun showsCachedCoinsImmediatelyAsStale() {
+    fun showsOldCachedCoinsImmediatelyAsStale() {
         val cached = coins.take(3)
-        val vm = viewModelWithCache(FakeCache(CachedCoins(cached, System.currentTimeMillis())))
+        val vm = viewModelWithCache(FakeCache(CachedCoins(cached, hoursAgo)))
 
         val state = vm.uiState.value as HomeUiState.Success
         assertEquals(cached, state.coins)
@@ -512,7 +515,7 @@ class HomeViewModelTest {
 
     @Test
     fun replacesCachedCoinsWithFreshOnesAfterFetch() = runTest(dispatcher) {
-        val vm = viewModelWithCache(FakeCache(CachedCoins(coins.take(3), System.currentTimeMillis())))
+        val vm = viewModelWithCache(FakeCache(CachedCoins(coins.take(3), hoursAgo)))
         vm.settle()
 
         val state = vm.uiState.value as HomeUiState.Success
@@ -525,7 +528,7 @@ class HomeViewModelTest {
     fun keepsCachedCoinsWhenTheFirstFetchFails() = runTest(dispatcher) {
         val cached = coins.take(3)
         val vm = viewModelWithCache(
-            FakeCache(CachedCoins(cached, System.currentTimeMillis())),
+            FakeCache(CachedCoins(cached, hoursAgo)),
             FakeRepository(Result.failure(Exception("offline")))
         )
         vm.settle()
@@ -687,5 +690,17 @@ class HomeViewModelTest {
         assertEquals(110.0, rising.shownHigh24h!!, 0.0)
         assertEquals(90.0, rising.shownLow24h!!, 0.0)
         assertEquals(80.0, rising.copy(currentPrice = 80.0).shownLow24h!!, 0.0)
+    }
+
+    @Test
+    fun pricesSavedAMomentAgo_areNotMarkedAsSavedData() {
+        val saved = CachedCoins(coins, savedAtMillis = 1_000_000L)
+        fun isStaleAt(time: Long): Boolean {
+            val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, cache = FakeCache(saved), now = { time })
+            return (vm.uiState.value as HomeUiState.Success).isStale.also { vm.viewModelScope.cancel() }
+        }
+
+        assertEquals(false, isStaleAt(1_000_000L + 10_000))
+        assertEquals(true, isStaleAt(1_000_000L + AppConfig.Timing.PRICES_RECENT_FOR_MS))
     }
 }

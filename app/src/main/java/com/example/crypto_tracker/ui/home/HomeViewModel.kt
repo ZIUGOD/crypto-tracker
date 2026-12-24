@@ -137,7 +137,7 @@ class HomeViewModel(
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<HomeUiState>(cache.load()?.toStaleState() ?: HomeUiState.Loading)
+    private val _uiState = MutableStateFlow<HomeUiState>(cache.load()?.toState() ?: HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val _pinnedCoinIds = MutableStateFlow(pinnedStore.getSelectedCoinIds())
@@ -344,10 +344,11 @@ class HomeViewModel(
 
     private fun markStaleIfOld() {
         val shown = _uiState.value as? HomeUiState.Success ?: return
-        // A time in the future (clock changed) cannot be trusted, so it counts as old.
-        val isRecent = now() - shown.fetchedAtMillis in 0 until AppConfig.Timing.PRICES_RECENT_FOR_MS
-        if (!isRecent) _uiState.value = shown.asStale()
+        if (!isRecent(shown.fetchedAtMillis)) _uiState.value = shown.asStale()
     }
+
+    /** A time in the future (clock changed) cannot be trusted, so it counts as old. */
+    private fun isRecent(fetchedAtMillis: Long) = now() - fetchedAtMillis in 0 until AppConfig.Timing.PRICES_RECENT_FOR_MS
 
     private fun HomeUiState.Success.asStale() = copy(isStale = true, lastUpdated = timeLabel(fetchedAtMillis))
 
@@ -360,8 +361,9 @@ class HomeViewModel(
         return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
     }
 
-    private fun CachedCoins.toStaleState() =
-        HomeUiState.Success(coins, timeLabel(savedAtMillis), isStale = true, fetchedAtMillis = savedAtMillis)
+    /** The background job may have saved these a moment ago, in which case they are not marked as saved data. */
+    private fun CachedCoins.toState() =
+        HomeUiState.Success(coins, timeLabel(savedAtMillis), isStale = !isRecent(savedAtMillis), fetchedAtMillis = savedAtMillis)
 
     companion object {
         private fun appInForeground(): Flow<Boolean> =
