@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import com.example.crypto_tracker.format.chartHeights
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

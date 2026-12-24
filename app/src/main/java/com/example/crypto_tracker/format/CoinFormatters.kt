@@ -52,6 +52,16 @@ fun formatSmartPrice(value: Double, currency: PriceCurrency = PriceCurrency.Defa
     if (value >= 1.0) formatPrice(value, currency, locale)
     else formatExactPrice(BigDecimal.valueOf(value).round(MathContext(4)).toDouble(), currency, locale)
 
+/** Like [formatSmartPrice], but without cents from 10,000 up, where they mean little and room is short. */
+fun formatShortPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
+    if (value < NO_CENTS_FROM) return formatSmartPrice(value, currency, locale)
+    val format = NumberFormat.getCurrencyInstance(locale)
+    format.currency = Currency.getInstance(currency.code)
+    format.maximumFractionDigits = 0
+    return format.format(value).replace(NBSP, "")
+}
+
+private const val NO_CENTS_FROM = 10_000.0
 private const val MAX_PRICE_DECIMALS = 12
 
 /** Dollars are "$" in English and "US$" in pt-BR; reais are "R$" in both. Spaces are dropped so wide prices still fit in the coin card. */

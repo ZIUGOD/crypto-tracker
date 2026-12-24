@@ -282,6 +282,15 @@ object AppConfig {
         /** A channel's importance cannot change after creation, so raising it required a new ID. */
         const val CHANNEL_ID = "crypto_price_status"
 
+        /** Draw the trend of the last 24 hours in the price notification. */
+        const val SHOW_CHART = true
+
+        /** Above this system text size, the small charts next to the prices are left out so the prices fit. */
+        const val CHART_MAX_FONT_SCALE = 1.15f
+
+        /** The background job waits at most this long for coin logos; a missing one shows the coin's letter. */
+        const val LOGO_TIMEOUT_MS = 5_000L
+
         /** The single notification that summarizes every pinned coin. */
         const val SUMMARY_NOTIFICATION_ID = 2000
 

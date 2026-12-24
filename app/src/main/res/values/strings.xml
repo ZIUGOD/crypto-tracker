@@ -67,7 +67,6 @@
     <string name="notification_group_alerts">Alerts</string>
     <string name="notification_group_news">News</string>
     <string name="notification_action_refresh">Refresh</string>
-    <string name="notification_more_coins">+%1$d more · expand to see all</string>
     <string name="notifications_off_title">Notifications are off</string>
     <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar and get your price alerts.</string>
     <string name="notifications_enable">Turn on notifications</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Price notification, on the system's light background. Dark variants in values-night. -->
+    <color name="notification_rising">#15803D</color>
+    <color name="notification_falling">#C62828</color>
+    <color name="notification_badge">#D5E8CF</color>
+    <color name="notification_badge_letter">#3A4B38</color>
+</resources>

@@ -60,7 +60,6 @@
     <string name="notification_group_alerts">Alertas</string>
     <string name="notification_group_news">Notícias</string>
     <string name="notification_action_refresh">Atualizar</string>
-    <string name="notification_more_coins">+%1$d mais · expanda para ver todas</string>
     <string name="notifications_off_title">Notificações desativadas</string>
     <string name="notifications_off_body">Ative para ver os preços fixados na barra de status e receber seus alertas de preço.</string>
     <string name="notifications_enable">Ativar notificações</string>

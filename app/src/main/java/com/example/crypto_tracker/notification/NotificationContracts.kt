@@ -33,6 +33,9 @@ interface NotificationPromptStore {
 
 /** Presentation contract for live-price notifications. */
 interface PriceNotifier {
+    /** Gets what the notification needs from the network, for callers whose process may end right after posting. */
+    suspend fun prepare(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+
     /**
      * Shows one notification with the selected coins, or removes it when there are none.
      *

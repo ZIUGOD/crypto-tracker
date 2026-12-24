@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Price notification. Android allows about 48dp of height when it is closed. -->
+    <dimen name="notification_logo">24dp</dimen>
+    <dimen name="notification_trend_line">1.5dp</dimen>
+    <dimen name="notification_trend_width">64dp</dimen>
+    <dimen name="notification_trend_height">22dp</dimen>
+    <dimen name="notification_row_trend_width">44dp</dimen>
+    <dimen name="notification_row_trend_height">20dp</dimen>
+    <!-- Stretched to the width of the notification. -->
+    <dimen name="notification_wide_trend_width">300dp</dimen>
+    <dimen name="notification_wide_trend_height">52dp</dimen>
+</resources>

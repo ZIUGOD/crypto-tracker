@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notification_rising">#34D26A</color>
+    <color name="notification_falling">#FF6B66</color>
+</resources>

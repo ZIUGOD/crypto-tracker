@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.format.chartHeights
 
 /**
  * Trend of the last 24 hours. It shows shape only: exact values are in the stats below it, since
@@ -93,18 +94,4 @@ private fun DrawScope.drawTrend(heights: List<Float>, color: Color) {
     drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = AppConfig.Design.PRICE_CHART_FILL_ALPHA), Color.Transparent)))
     drawPath(line, color, style = Stroke(width = lineWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
     drawCircle(color, radius = dotRadius, center = points.last())
-}
-
-/**
- * Maps prices to heights from 0 (bottom) to 1 (top). The vertical range never shrinks below
- * [AppConfig.Design.PRICE_CHART_MIN_RANGE_PERCENT] of the price, and a calm series stays centered.
- */
-internal fun chartHeights(prices: List<Double>): List<Float> {
-    if (prices.isEmpty()) return emptyList()
-    val min = prices.min()
-    val max = prices.max()
-    val middle = (min + max) / 2
-    val range = maxOf(max - min, middle * AppConfig.Design.PRICE_CHART_MIN_RANGE_PERCENT / 100)
-    if (range <= 0.0) return prices.map { 0.5f }
-    return prices.map { (0.5 + (it - middle) / range).toFloat().coerceIn(0f, 1f) }
 }

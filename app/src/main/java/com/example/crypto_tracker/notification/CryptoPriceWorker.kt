@@ -37,7 +37,11 @@ internal suspend fun syncPinnedPrices(
 
     return repository.fetchTopCryptos().fold(
         onSuccess = { coins ->
-            if (coins.isNotEmpty()) notifier.showPortfolioNotification(coins, pinned, System.currentTimeMillis())
+            if (coins.isNotEmpty()) {
+                val fetchedAt = System.currentTimeMillis()
+                notifier.prepare(coins, pinned)
+                notifier.showPortfolioNotification(coins, pinned, fetchedAt)
+            }
             true
         },
         onFailure = { false }

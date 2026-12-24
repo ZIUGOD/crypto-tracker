@@ -3,7 +3,10 @@ package com.example.crypto_tracker.notification
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class NotificationTextTest {
 
@@ -11,38 +14,56 @@ class NotificationTextTest {
         CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", price, change)
 
     @Test
-    fun priceText_positiveChangeHasPlusSign() {
-        assertEquals("$60,000.50 (+2.5%)", notificationPriceText(coin(60000.5, 2.5)))
+    fun aRisingCoinHasAPlusSign() {
+        val row = notificationRow(coin(60000.4, 2.5))
+
+        assertEquals("$60,000", row.price)
+        assertEquals("+2.50%", row.change)
+        assertTrue(row.isRising)
     }
 
     @Test
-    fun priceText_negativeChangeKeepsItsSign() {
-        assertEquals("$1,234.00 (-1.3%)", notificationPriceText(coin(1234.0, -1.26)))
+    fun aFallingCoinKeepsItsSign() {
+        val row = notificationRow(coin(1234.0, -1.256))
+
+        assertEquals("-1.26%", row.change)
+        assertFalse(row.isRising)
     }
 
     @Test
-    fun summary_collapsedTitleNamesOnlyTheFirstCoinAndRowsListAll() {
+    fun aCheapCoinIsNotShownAsZero() {
+        assertEquals("$0.00001234", notificationRow(coin(0.00001234, 1.0)).price)
+    }
+
+    @Test
+    fun centsAreDroppedOnlyFromTenThousandUp() {
+        assertEquals("$9,999.99", notificationRow(coin(9999.99, 1.0)).price)
+        assertEquals("$10,000", notificationRow(coin(10000.0, 1.0)).price)
+    }
+
+    @Test
+    fun numbersFollowTheLanguageAndTheCurrencyOfTheCoin() {
+        val row = notificationRow(coin(262823.0, 2.0).copy(currency = PriceCurrency.BRL), Locale.forLanguageTag("pt-BR"))
+
+        assertEquals("R$262.823", row.price)
+        assertEquals("+2,00%", row.change)
+    }
+
+    @Test
+    fun plainTextOfASingleCoinIsItsName() {
+        val rows = listOf(notificationRow(coin(10.0, 0.0)))
+
+        assertEquals("BTC $10.00 +0.00%", plainTitle(rows))
+        assertEquals("Bitcoin", plainText(rows))
+    }
+
+    @Test
+    fun plainTextListsTheOtherCoins() {
         val eth = CryptoCoin("ethereum", 2, "ETH", "Ethereum", 3000.0, -1.0)
+        val sol = CryptoCoin("solana", 3, "SOL", "Solana", 60.5, 3.2)
+        val rows = listOf(coin(60000.4, 2.5), eth, sol).map { notificationRow(it) }
 
-        val summary = notificationSummary(listOf(coin(60000.5, 2.5), eth))
-
-        assertEquals("BTC $60,000.50", summary.title)
-        assertEquals(1, summary.hiddenCount)
-        assertEquals(listOf("Bitcoin: $60,000.50 (+2.5%)", "Ethereum: $3,000.00 (-1.0%)"), summary.lines)
-    }
-
-    @Test
-    fun summary_ofASingleCoinHidesNothing() {
-        val summary = notificationSummary(listOf(coin(10.0, 0.0)))
-
-        assertEquals("BTC $10.00", summary.title)
-        assertEquals(0, summary.hiddenCount)
-    }
-
-    @Test
-    fun aPriceIsWrittenInTheCurrencyOfItsCoin() {
-        val inReais = coin(262823.0, 2.0).copy(currency = PriceCurrency.BRL)
-
-        assertEquals("BTC R$262,823.00", notificationSummary(listOf(inReais)).title)
+        assertEquals("BTC $60,000 +2.50%", plainTitle(rows))
+        assertEquals("ETH $3,000.00 -1.00% · SOL $60.50 +3.20%", plainText(rows))
     }
 }

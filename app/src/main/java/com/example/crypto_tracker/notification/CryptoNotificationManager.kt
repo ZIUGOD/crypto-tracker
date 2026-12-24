@@ -11,6 +11,12 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it
@@ -26,6 +32,7 @@ class CryptoNotificationManager(
     // Localized with the language chosen in Settings, also when running from the background worker.
     private val context: Context = AppLocale.wrap(baseContext)
     private val locale = context.resources.configuration.locales[0]
+    private val views = PriceNotificationViews(context, locale)
 
     private val systemManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -34,28 +41,44 @@ class CryptoNotificationManager(
         createNotificationChannel()
     }
 
+    override suspend fun prepare(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+        withTimeoutOrNull(AppConfig.Notifications.LOGO_TIMEOUT_MS) {
+            CoinLogos.load(context, coins.filter { it.id in selectedCoinIds })
+        }
+    }
+
     override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
         val pinned = coins.filter { it.id in selectedCoinIds }
         if (pinned.isEmpty()) {
-            systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
+            cancel()
             return
         }
-
+        val post = latestPost.incrementAndGet()
         val fixed = settings.getMode() == NotificationMode.FIXED
-        val summary = notificationSummary(pinned, locale)
-        val expanded = NotificationCompat.InboxStyle().also { style -> summary.lines.forEach(style::addLine) }
+        // A periodic one is a new message each time and must show again.
+        notify(pinned, fetchedAtMillis, fixed, alertOnce = fixed)
+
+        // Prices never wait for logos: they are shown at once, and again with the logos if nothing newer came.
+        if (CoinLogos.missing(pinned).isEmpty()) return
+        logoScope.launch {
+            CoinLogos.load(context, pinned)
+            if (latestPost.get() == post) notify(pinned, fetchedAtMillis, fixed, alertOnce = true)
+        }
+    }
+
+    private fun notify(pinned: List<CryptoCoin>, fetchedAtMillis: Long, fixed: Boolean, alertOnce: Boolean) {
+        val rows = pinned.map { notificationRow(it, locale) }
         val notification = NotificationCompat.Builder(context, AppConfig.Notifications.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(summary.title)
-            .setContentText(
-                if (summary.hiddenCount > 0) context.getString(R.string.notification_more_coins, summary.hiddenCount)
-                else summary.lines.first()
-            )
-            .setStyle(expanded)
+            .setContentTitle(plainTitle(rows))
+            .setContentText(plainText(rows))
+            .setCustomContentView(views.collapsed(pinned, rows, fetchedAtMillis))
+            .setCustomBigContentView(views.expanded(pinned, rows))
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setWhen(fetchedAtMillis)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOnlyAlertOnce(fixed) // A periodic one is a new message each time and must show again.
+            .setOnlyAlertOnce(alertOnce)
             .setOngoing(fixed)
             .setAutoCancel(!fixed)
             .setContentIntent(openAppIntent())
@@ -64,7 +87,10 @@ class CryptoNotificationManager(
         systemManager.notify(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID, notification)
     }
 
-    override fun cancel() = systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
+    override fun cancel() {
+        latestPost.incrementAndGet() // A post still waiting for logos must not bring it back.
+        systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
+    }
 
     /** Brings the existing app task forward instead of clearing it, so tapping never loses the user's place. */
     private fun openAppIntent(): PendingIntent {
@@ -97,5 +123,9 @@ class CryptoNotificationManager(
     private companion object {
         const val REQUEST_OPEN_APP = 1
         const val REQUEST_REFRESH = 2
+
+        // Shared by every instance (screens and worker), as they all post the same notification.
+        val latestPost = AtomicInteger()
+        val logoScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 }
