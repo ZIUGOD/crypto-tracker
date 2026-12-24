@@ -8,7 +8,7 @@
 ```
 Optional Gradle properties (see `app/build.gradle.kts`):
 - `GOOGLE_WEB_CLIENT_ID` overrides the OAuth web client ID.
-- `COINGECKO_API_KEY` is a free CoinGecko **Demo** key (never a paid one: an APK can be unpacked). Put it in `~/.gradle/gradle.properties`, not in the repo. Empty = keyless access, which CoinGecko limits to about 5 calls/min and does not recommend for production (see `docs/TECHNICAL_AUDIT.md`, F-01).
+- `COINGECKO_API_KEY` is a free CoinGecko **Demo** key (never a paid one: an APK can be unpacked). Put it in `~/.gradle/gradle.properties`, not in the repo. For local builds only: the published app is keyless on purpose. Keyless access is limited per IP address, so each user has their own allowance, while a Demo key has 10,000 calls a month for all users together (about 167 hours of the app open).
 
 ## Project layout (feature-first)
 ```

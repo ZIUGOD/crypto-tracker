@@ -62,7 +62,7 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 
 ## Páginas legais (GitHub Pages)
 
-Ficam em `docs/` na branch `master`.
+Ficam em `docs/` na branch `main`.
 
 - [ ] `docs/privacy-policy` e `docs/terms-of-use` **e** as versões `docs/pt-br/...` (inglês e português dizendo a mesma coisa).
 - [ ] `docs/index.html` e `docs/404.html` (links absolutos).
@@ -87,7 +87,7 @@ Ficam em `docs/` na branch `master`.
 - [ ] `./gradlew :app:bundleRelease` (envio) e `:app:assembleRelease` (teste).
 - [ ] Testar o APK assinado em aparelho real (checklist no `PLAY_RELEASE.md`).
 - [ ] `PLAY_RELEASE.md`: tabela de situação e data da última revisão.
-- [ ] Merge `dev` → `master`, com commits usando o e-mail noreply do GitHub.
+- [ ] Merge `dev` → `main`, com commits usando o e-mail noreply do GitHub.
 
 ## Identidade visual
 
