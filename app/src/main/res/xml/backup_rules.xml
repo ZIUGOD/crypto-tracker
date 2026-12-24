@@ -9,4 +9,6 @@
     <exclude domain="sharedpref" path="coin_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="news_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="onboarding_prefs.xml"/>
+        <!-- Ad consent, saved by Google's library -->
+        <exclude domain="sharedpref" path="com.cryptotrackerapp_preferences.xml"/>
 </full-backup-content>

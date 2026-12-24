@@ -172,6 +172,8 @@
     <string name="project_version_update">Nova versão disponível</string>
     <string name="project_version_open_store">Atualizar no Google Play</string>
     <string name="project_licenses">Licenças e créditos</string>
+    <string name="ad_choices">Privacidade dos anúncios</string>
+    <string name="ad_choices_failed">Não foi possível abrir as opções de anúncios. Verifique sua conexão e tente de novo.</string>
     <string name="project_source_code">Código-fonte</string>
     <string name="project_contact">Falar com o desenvolvedor</string>
     <string name="project_signature">Feito com ☕ por ZIUGOD</string>

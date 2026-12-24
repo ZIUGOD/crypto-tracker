@@ -47,6 +47,7 @@ import java.util.concurrent.TimeUnit
  * @param onDynamicColorChanged Same, when wallpaper colors are switched on or off.
  * @param onLanguageChanged Lets the activity reload its resources when the language changes.
  * @param onShowWelcome Opens the screen that explains how the app works.
+ * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param onSignedOut Invoked after the user signs out.
  */
 @Composable
@@ -56,6 +57,7 @@ fun SettingsScreen(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    onChangeAdChoice: (() -> Unit)? = null,
     onSignedOut: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
@@ -203,7 +205,8 @@ fun SettingsScreen(
         ProjectSection(
             language = uiState.language,
             versionStatus = uiState.versionStatus,
-            onShowWelcome = onShowWelcome
+            onShowWelcome = onShowWelcome,
+            onChangeAdChoice = onChangeAdChoice
         )
     }
 }

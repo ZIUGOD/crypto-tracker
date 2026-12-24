@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AdsClick
 import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
@@ -71,10 +72,16 @@ private fun copyVersion(context: Context, version: String) {
 
 /**
  * Last block of Settings: how the app works, legal pages, source code, licenses, contact and version, then a signature line.
+ * Where the law gives the user a choice about ads, [onChangeAdChoice] adds a card to change it.
  * Every page opens in a window over the app; only email and the Play Store need another app.
  */
 @Composable
-internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus, onShowWelcome: () -> Unit) {
+internal fun ProjectSection(
+    language: AppLanguage,
+    versionStatus: VersionStatus,
+    onShowWelcome: () -> Unit,
+    onChangeAdChoice: (() -> Unit)?
+) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val dark = isAppDark()
@@ -84,7 +91,7 @@ internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus,
         ProjectPage(Icons.Outlined.Code, R.string.project_source_code, AppConfig.Project.SOURCE_CODE_URL),
         ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language))
     )
-    val count = pages.size + 3
+    val count = pages.size + if (onChangeAdChoice != null) 4 else 3
 
     SectionHeader(stringResource(R.string.project_title))
     CardGroup {
@@ -102,6 +109,15 @@ internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus,
                 trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 shape = groupedShape(index + 1, count),
                 onClick = { openInApp(context, page.url, dark) }
+            )
+        }
+        if (onChangeAdChoice != null) {
+            LinkCard(
+                icon = Icons.Outlined.AdsClick,
+                title = stringResource(R.string.ad_choices),
+                trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                shape = groupedShape(pages.size + 1, count),
+                onClick = onChangeAdChoice
             )
         }
         LinkCard(

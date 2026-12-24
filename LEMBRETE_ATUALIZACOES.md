@@ -58,7 +58,7 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 - [ ] `app/build.gradle.kts`: debug usa os ids de teste do Google; release usa os ids reais.
 - [ ] Nunca clicar nos próprios anúncios no build de release.
 - [ ] Política de Privacidade, Termos e "Segurança dos dados", se mudar o SDK.
-- [ ] Para distribuir na Europa ou no Reino Unido: consentimento UMP antes.
+- [ ] Consentimento de anúncios (Europa, Reino Unido e Suíça): `ads/AdConsent.kt` no app e a mensagem publicada em AdMob > Privacidade e mensagens.
 
 ## Páginas legais (GitHub Pages)
 
@@ -77,7 +77,7 @@ Ficam em `docs/` na branch `main`.
 - [ ] `PLAY_LISTING.md`: nome, descrição curta e completa (en e pt-BR).
 - [ ] Capturas, ícone 512 e imagem de destaque em `%USERPROFILE%\Pictures\crypto-tracker-play\`.
 - [ ] Formulário "Segurança dos dados" e declaração de anúncios.
-- [ ] Países de distribuição (hoje só Brasil).
+- [ ] Países de distribuição (hoje 178 países, inclusive a Europa).
 - [ ] Notas da versão.
 
 ## Nova versão e publicação

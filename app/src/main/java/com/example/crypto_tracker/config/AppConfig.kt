@@ -337,6 +337,12 @@ object AppConfig {
 
         /** The ad request waits this long after the first frame so it does not compete with the first draw. */
         const val BANNER_LOAD_DELAY_MS = 1_500L
+
+        /**
+         * Debug builds only: act as if the device were in Europe, to see the consent form (AdConsent). Works on
+         * emulators; a phone also needs its test id, which the library writes to the log.
+         */
+        const val DEBUG_CONSENT_AS_IN_EUROPE = false
     }
 
     // Account

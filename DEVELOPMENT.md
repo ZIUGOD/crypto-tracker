@@ -52,6 +52,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Currencies offered | `PriceCurrency` in `data/model/`; names in `ui/settings/CurrencySection.kt` |
 | Google sign-in on/off | `AppConfig.Account.LOGIN_ENABLED` (off: no badge, no Account section, only the legal links in Settings) |
 | "About the project" rows | `ui/settings/ProjectSection.kt`; pages are in `docs/`. A new library must be added to both `licenses` pages (`LicensesPageTest` checks it) |
+| Consent for ads (Europe, UK, Switzerland) | `ads/AdConsent.kt`; the form itself is a message in AdMob > Privacy & messaging. To see it in a debug build on an emulator: `AppConfig.Ads.DEBUG_CONSENT_AS_IN_EUROPE` |
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
 ## Localization (English + Portuguese-BR)

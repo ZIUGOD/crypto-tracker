@@ -2,3 +2,4 @@
 • The price notification always shows when its prices were fetched.
 • Price alerts created on old data wait for a fresh price, so they no longer go off by mistake.
 • The list keeps working when a coin has no price.
+• In Europe, the UK and Switzerland, the app now asks for your choice about ads.

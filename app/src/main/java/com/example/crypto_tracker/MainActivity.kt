@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
+import com.example.crypto_tracker.ads.AdConsent
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.AppLocale
@@ -56,7 +57,6 @@ import com.example.crypto_tracker.ui.news.NewsScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
-import com.google.android.gms.ads.MobileAds
 
 /**
  * Main Activity entry point for the Crypto Tracker Android application.
@@ -104,9 +104,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (AppConfig.Design.REQUEST_HIGH_REFRESH_RATE) preferHighestRefreshRate()
 
-        // Initialize the Mobile Ads SDK on main thread
-        MobileAds.initialize(this) {}
-
         // Background sync runs only while a coin is pinned; this also re-arms it if the system dropped it.
         WorkManagerPriceSync(applicationContext)
             .setEnabled(NotificationPreferences(this).getSelectedCoinIds().isNotEmpty())
@@ -117,6 +114,7 @@ class MainActivity : ComponentActivity() {
 
         val themePrefs = ThemePreferences(this)
         val onboarding = OnboardingPreferences(this)
+        val adConsent = AdConsent(this)
 
         setContent {
             var themeMode by remember { mutableStateOf(themePrefs.getThemeMode()) }
@@ -143,6 +141,8 @@ class MainActivity : ComponentActivity() {
                         welcome = Welcome.HIDDEN
                     })
                 } else {
+                    // Only now, so the form never covers the welcome of the first start.
+                    LaunchedEffect(Unit) { adConsent.gather() }
                     // Keeps the chosen tab while the welcome, opened from Settings, takes the app's place.
                     appState.SaveableStateProvider("app") {
                         CryptotrackerApp(
@@ -151,6 +151,8 @@ class MainActivity : ComponentActivity() {
                             // Strings are resolved when the Activity is created, so recreate it to apply the new language.
                             onLanguageChanged = { recreate() },
                             onShowWelcome = { welcome = Welcome.REOPENED },
+                            canShowAds = adConsent.canShowAds,
+                            onChangeAdChoice = if (adConsent.canChangeChoice) adConsent::changeChoice else null,
                             newsTopicToOpen = newsTopicToOpen,
                             onNewsTopicOpened = { newsTopicToOpen = null }
                         )
@@ -176,6 +178,8 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onDynamicColorChanged Callback invoked when wallpaper colors are switched on or off.
  * @param onLanguageChanged Callback invoked after the user picks another language.
  * @param onShowWelcome Callback invoked when the user asks how the app works.
+ * @param canShowAds False until the user's region and consent allow ads.
+ * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param newsTopicToOpen Topic the News tab should open on right away, or null to leave the user where they are.
  * @param onNewsTopicOpened Callback invoked once [newsTopicToOpen] is on screen.
  */
@@ -186,6 +190,8 @@ fun CryptotrackerApp(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    canShowAds: Boolean = false,
+    onChangeAdChoice: (() -> Unit)? = null,
     newsTopicToOpen: String? = null,
     onNewsTopicOpened: () -> Unit = {}
 ) {
@@ -208,6 +214,7 @@ fun CryptotrackerApp(
             // kept alive so it is not reloaded on every tab switch.
             BannerAdView(
                 screen = currentDestination,
+                canShowAds = canShowAds,
                 modifier = Modifier.statusBarsPadding()
             )
         },
@@ -239,7 +246,8 @@ fun CryptotrackerApp(
                     onThemeChanged = onThemeChanged,
                     onDynamicColorChanged = onDynamicColorChanged,
                     onLanguageChanged = onLanguageChanged,
-                    onShowWelcome = onShowWelcome
+                    onShowWelcome = onShowWelcome,
+                    onChangeAdChoice = onChangeAdChoice
                 )
             }
         }
