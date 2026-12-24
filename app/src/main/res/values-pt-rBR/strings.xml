@@ -172,14 +172,18 @@
     <string name="toast_welcome">Boas-vindas, %1$s!</string>
     <string name="sign_in_failed">Não foi possível fazer o login. Verifique sua conexão e tente novamente.</string>
 
-    <!-- About -->
-    <string name="about_title">Sobre o Crypto Tracker</string>
-    <string name="about_summary">O Crypto Tracker oferece visibilidade rápida e sem complicações do mercado para traders ativos e entusiastas de criptomoedas.</string>
-    <string name="about_feature_rankings_title">Top %1$d Rankings ao Vivo</string>
-    <string name="about_feature_rankings_description">Rankings de valor de mercado em tempo real, atualizados automaticamente a cada 1 minuto.</string>
-    <string name="about_feature_notifications_title">Notificações na Barra de Status</string>
-    <string name="about_feature_notifications_description">Fixe até %1$d moedas favoritas para ver os preços ao vivo na hora, sem abrir o app.</string>
-    <string name="about_feature_privacy_title">Privacidade e Dados Locais</string>
-    <string name="about_feature_privacy_description">Sem conta. Suas preferências ficam no celular, e o Android pode incluí-las no backup do aparelho.</string>
-
+    <!-- Welcome screen -->
+    <string name="welcome_title">Boas-vindas ao Crypto Tracker</string>
+    <string name="welcome_reopen">Como o app funciona</string>
+    <string name="welcome_prices_title">De onde vêm os preços</string>
+    <string name="welcome_prices_text">Do CoinGecko, com o CoinPaprika como reserva. Com o app aberto, eles se atualizam sozinhos a cada %1$d min.</string>
+    <string name="welcome_data_title">Onde ficam seus dados</string>
+    <string name="welcome_data_text">No seu celular e no backup do Android: não há conta nem servidor nosso. Os últimos preços ficam salvos, e o app funciona até offline.</string>
+    <string name="welcome_notifications_title">Notificações</string>
+    <string name="welcome_notifications_text">Fixe suas moedas na barra de status e crie alertas de preço.</string>
+    <string name="welcome_news_title">Notícias</string>
+    <string name="welcome_news_text">Manchetes do %1$s por tópico, em inglês, dentro do app.</string>
+    <string name="welcome_start">Começar</string>
+    <string name="welcome_start_waiting">Começar, disponível em instantes</string>
+    <string name="welcome_close">Fechar</string>
 </resources>

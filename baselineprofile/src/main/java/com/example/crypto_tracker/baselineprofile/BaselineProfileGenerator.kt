@@ -31,6 +31,9 @@ class BaselineProfileGenerator {
         pressHome()
         startActivityAndWait()
 
+        // Welcome screen, on the first start only; its button is off for a second.
+        device.wait(Until.findObject(By.text("Get started").enabled(true)), 5_000)?.click()
+
         // Coin list: the first launch may need the network, so wait for the first card ("Expand details").
         device.wait(Until.hasObject(By.descContains("Expand details")), 15_000)
         scrollList(device)

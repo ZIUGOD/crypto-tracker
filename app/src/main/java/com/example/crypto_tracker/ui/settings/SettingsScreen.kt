@@ -40,6 +40,7 @@ import com.example.crypto_tracker.ui.theme.supportsDynamicColor
  * @param onThemeChanged Lets the activity re-theme immediately when the mode changes.
  * @param onDynamicColorChanged Same, when wallpaper colors are switched on or off.
  * @param onLanguageChanged Lets the activity reload its resources when the language changes.
+ * @param onShowWelcome Opens the screen that explains how the app works.
  * @param onSignedOut Invoked after the user signs out.
  */
 @Composable
@@ -48,6 +49,7 @@ fun SettingsScreen(
     onThemeChanged: (ThemeMode) -> Unit,
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
+    onShowWelcome: () -> Unit = {},
     onSignedOut: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
@@ -170,7 +172,10 @@ fun SettingsScreen(
             )
         }
 
-        AboutSection()
-        ProjectSection(language = uiState.language, versionStatus = uiState.versionStatus)
+        ProjectSection(
+            language = uiState.language,
+            versionStatus = uiState.versionStatus,
+            onShowWelcome = onShowWelcome
+        )
     }
 }

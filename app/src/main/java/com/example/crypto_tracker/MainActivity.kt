@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.data.preferences.OnboardingPreferences
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.notification.NotificationPreferences
@@ -48,6 +50,7 @@ import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.ui.components.BannerAdView
 import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.news.NewsScreen
+import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 import com.google.android.gms.ads.MobileAds
@@ -99,10 +102,16 @@ class MainActivity : ComponentActivity() {
         WorkManagerPriceAlertSync(applicationContext).update()
 
         val themePrefs = ThemePreferences(this)
+        val onboarding = OnboardingPreferences(this)
 
         setContent {
             var themeMode by remember { mutableStateOf(themePrefs.getThemeMode()) }
             var dynamicColor by remember { mutableStateOf(themePrefs.getDynamicColor()) }
+
+            var welcome by rememberSaveable {
+                mutableStateOf(if (onboarding.shouldShowWelcome()) Welcome.FIRST_START else Welcome.HIDDEN)
+            }
+            val appState = rememberSaveableStateHolder()
 
             val dark = themeMode.isDark(isSystemInDarkTheme())
             DisposableEffect(dark) {
@@ -111,16 +120,33 @@ class MainActivity : ComponentActivity() {
             }
 
             CryptotrackerTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
-                CryptotrackerApp(
-                    onThemeChanged = { themeMode = it },
-                    onDynamicColorChanged = { dynamicColor = it },
-                    // Strings are resolved when the Activity is created, so recreate it to apply the new language.
-                    onLanguageChanged = { recreate() }
-                )
+                if (welcome != Welcome.HIDDEN) {
+                    val firstTime = welcome == Welcome.FIRST_START
+                    // On the first start Back leaves the app and the welcome comes again next time.
+                    BackHandler(enabled = !firstTime) { welcome = Welcome.HIDDEN }
+                    WelcomeScreen(firstTime = firstTime, onDone = {
+                        onboarding.markWelcomeSeen()
+                        welcome = Welcome.HIDDEN
+                    })
+                } else {
+                    // Keeps the chosen tab while the welcome, opened from Settings, takes the app's place.
+                    appState.SaveableStateProvider("app") {
+                        CryptotrackerApp(
+                            onThemeChanged = { themeMode = it },
+                            onDynamicColorChanged = { dynamicColor = it },
+                            // Strings are resolved when the Activity is created, so recreate it to apply the new language.
+                            onLanguageChanged = { recreate() },
+                            onShowWelcome = { welcome = Welcome.REOPENED }
+                        )
+                    }
+                }
             }
         }
     }
 }
+
+/** Whether the welcome screen takes the place of the app, and why. */
+private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
 
 /**
  * Top-level application composable managing the bottom navigation scaffold and destination screens.
@@ -128,13 +154,15 @@ class MainActivity : ComponentActivity() {
  * @param onThemeChanged Callback invoked when theme mode changes.
  * @param onDynamicColorChanged Callback invoked when wallpaper colors are switched on or off.
  * @param onLanguageChanged Callback invoked after the user picks another language.
+ * @param onShowWelcome Callback invoked when the user asks how the app works.
  */
 @PreviewScreenSizes
 @Composable
 fun CryptotrackerApp(
     onThemeChanged: (ThemeMode) -> Unit = {},
     onDynamicColorChanged: (Boolean) -> Unit = {},
-    onLanguageChanged: (AppLanguage) -> Unit = {}
+    onLanguageChanged: (AppLanguage) -> Unit = {},
+    onShowWelcome: () -> Unit = {}
 ) {
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
@@ -177,7 +205,8 @@ fun CryptotrackerApp(
                     modifier = screenModifier,
                     onThemeChanged = onThemeChanged,
                     onDynamicColorChanged = onDynamicColorChanged,
-                    onLanguageChanged = onLanguageChanged
+                    onLanguageChanged = onLanguageChanged,
+                    onShowWelcome = onShowWelcome
                 )
             }
         }

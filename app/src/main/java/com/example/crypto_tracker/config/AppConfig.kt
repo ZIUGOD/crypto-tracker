@@ -72,6 +72,15 @@ object AppConfig {
         const val PRICE_CHART_MIN_RANGE_PERCENT = 1.0
     }
 
+    // Welcome screen of the first start
+    object Onboarding {
+        /** False never shows it by itself; Settings can still open it. */
+        const val WELCOME_ENABLED = true
+
+        /** How long its button waits before it works, so a stray tap does not skip the screen. */
+        const val BUTTON_DELAY_MS = 1_000L
+    }
+
     // Bottom Navigation Bar Configuration
     object Navigation {
         /**
@@ -346,6 +355,9 @@ object AppConfig {
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
+
+        /** Left out of Android's backup (res/xml), so a new installation shows the welcome again. */
+        const val PREF_NAME_ONBOARDING = "onboarding_prefs"
 
         /** What the app remembers about itself, not a choice of the user. */
         const val PREF_NAME_APP_STATE = "app_state_prefs"

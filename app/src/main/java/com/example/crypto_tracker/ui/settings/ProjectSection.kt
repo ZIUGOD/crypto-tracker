@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Balance
@@ -69,11 +70,11 @@ private fun copyVersion(context: Context, version: String) {
 }
 
 /**
- * Last block of Settings: source code, legal pages, licenses, contact and version, then a signature line.
+ * Last block of Settings: how the app works, legal pages, source code, licenses, contact and version, then a signature line.
  * Every page opens in a window over the app; only email and the Play Store need another app.
  */
 @Composable
-internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus) {
+internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus, onShowWelcome: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val dark = isAppDark()
@@ -83,16 +84,23 @@ internal fun ProjectSection(language: AppLanguage, versionStatus: VersionStatus)
         ProjectPage(Icons.Outlined.Code, R.string.project_source_code, AppConfig.Project.SOURCE_CODE_URL),
         ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language))
     )
-    val count = pages.size + 2
+    val count = pages.size + 3
 
     SectionHeader(stringResource(R.string.project_title))
     CardGroup {
+        LinkCard(
+            icon = Icons.AutoMirrored.Outlined.HelpOutline,
+            title = stringResource(R.string.welcome_reopen),
+            trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            shape = groupedShape(0, count),
+            onClick = onShowWelcome
+        )
         pages.forEachIndexed { index, page ->
             LinkCard(
                 icon = page.icon,
                 title = stringResource(page.title),
                 trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                shape = groupedShape(index, count),
+                shape = groupedShape(index + 1, count),
                 onClick = { openInApp(context, page.url, dark) }
             )
         }

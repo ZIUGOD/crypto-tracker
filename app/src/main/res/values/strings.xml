@@ -180,14 +180,18 @@
     <string name="toast_welcome">Welcome, %1$s!</string>
     <string name="sign_in_failed">Couldn\'t sign you in. Check your connection and try again.</string>
 
-    <!-- About -->
-    <string name="about_title">About Crypto Tracker</string>
-    <string name="about_summary">Crypto Tracker provides fast, hassle-free market visibility for active crypto traders and enthusiasts.</string>
-    <string name="about_feature_rankings_title">Top %1$d Live Rankings</string>
-    <string name="about_feature_rankings_description">Real-time market cap rankings updated automatically every 1 minute.</string>
-    <string name="about_feature_notifications_title">Status Bar Notifications</string>
-    <string name="about_feature_notifications_description">Pin up to %1$d favorite coins to check live prices instantly without opening the app.</string>
-    <string name="about_feature_privacy_title">Privacy &amp; Local Data</string>
-    <string name="about_feature_privacy_description">No account needed. Your preferences stay on your phone, and Android may include them in its backup.</string>
-
+    <!-- Welcome screen -->
+    <string name="welcome_title">Welcome to Crypto Tracker</string>
+    <string name="welcome_reopen">How the app works</string>
+    <string name="welcome_prices_title">Where prices come from</string>
+    <string name="welcome_prices_text">From CoinGecko, with CoinPaprika as a backup. With the app open, they update by themselves every %1$d min.</string>
+    <string name="welcome_data_title">Where your data stays</string>
+    <string name="welcome_data_text">On your phone and in its Android backup: no account and no server of ours. The last prices are saved, so the app also works offline.</string>
+    <string name="welcome_notifications_title">Notifications</string>
+    <string name="welcome_notifications_text">Pin your coins to the status bar and create price alerts.</string>
+    <string name="welcome_news_title">News</string>
+    <string name="welcome_news_text">%1$s headlines by topic, in English, inside the app.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_start_waiting">Get started, available in a moment</string>
+    <string name="welcome_close">Close</string>
 </resources>

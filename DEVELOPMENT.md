@@ -23,7 +23,8 @@ update/        AppUpdateChecker (asks Google Play whether a newer version exists
 ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type.kt (+ FinancialText)
 ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView, InAppBrowser (pages in a window over the app)
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
-ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, AboutSection, ProjectSection
+ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, ProjectSection
+ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay in `AppConfig.Onboarding`
 ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
 ```
 
