@@ -12,6 +12,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
+import com.example.crypto_tracker.notification.NotificationCategory
 
 /** Posts one notification with sound per alert, on a channel of its own. */
 class AndroidPriceAlertNotifier(baseContext: Context) : PriceAlertNotifier {
@@ -26,12 +27,14 @@ class AndroidPriceAlertNotifier(baseContext: Context) : PriceAlertNotifier {
                 AppConfig.Alerts.CHANNEL_ID,
                 context.getString(R.string.alert_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
-            ).apply { description = context.getString(R.string.alert_channel_description) }
+            ).apply {
+                description = context.getString(R.string.alert_channel_description)
+                group = NotificationCategory.ALERTS.ensureGroup(manager, context)
+            }
         )
     }
 
-    override fun canNotify(): Boolean = manager.areNotificationsEnabled() &&
-        manager.getNotificationChannel(AppConfig.Alerts.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    override fun canNotify(): Boolean = NotificationCategory.ALERTS.canNotify(manager, AppConfig.Alerts.CHANNEL_ID)
 
     override fun notifyReached(alert: PriceAlert, price: Double) {
         val title = if (alert.direction == AlertDirection.FALLS) R.string.alert_notification_fell else R.string.alert_notification_rose

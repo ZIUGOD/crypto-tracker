@@ -240,6 +240,23 @@ object AppConfig {
 
         /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
         const val SUMMARY_MAX_CHARS = 500
+
+        /** How often followed topics are checked for new headlines while news notifications are on. */
+        const val NOTIFY_INTERVAL_HOURS = 6L
+
+        const val CHECK_WORK_NAME = "NewsCheckWork"
+
+        /** Separate from prices and alerts, so news can be silenced on their own. */
+        const val CHANNEL_ID = "crypto_news"
+
+        /** The single notification with the new headlines. */
+        const val NOTIFICATION_ID = 2002
+
+        /** Its group summary, which Android shows only if there were several (AndroidNewsNotifier). */
+        const val GROUP_SUMMARY_ID = 2003
+
+        /** Links of sent headlines kept to never repeat one; more than all topics can hold at once. */
+        const val NOTIFIED_MEMORY = 60
     }
 
     // Notification & Portfolio Limits
@@ -355,6 +372,7 @@ object AppConfig {
         const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
+        const val PREF_NAME_NEWS_NOTIFICATIONS = "news_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"

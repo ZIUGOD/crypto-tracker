@@ -1,0 +1,57 @@
+package com.example.crypto_tracker.notification
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.NewsTopic
+
+/** Persistence contract for the news notifications: whether they are on, the topics followed and what was already sent. */
+interface NewsNotificationStore {
+    fun isEnabled(): Boolean
+    fun setEnabled(enabled: Boolean)
+
+    /** Ids of the followed topics, all of them known to the app. */
+    fun getTopicIds(): Set<String>
+    fun setTopicIds(topicIds: Set<String>)
+
+    /** Keys of the last headlines notified, whatever the topic: one article can belong to several. */
+    fun notifiedKeys(): List<String>
+    fun rememberNotified(keys: List<String>)
+}
+
+/** What the background check has to look at; empty means it should not even be scheduled. */
+fun NewsNotificationStore.activeTopics(): List<NewsTopic> {
+    if (!isEnabled()) return emptyList()
+    val followed = getTopicIds()
+    return AppConfig.News.TOPICS.filter { it.id in followed }
+}
+
+/** SharedPreferences-backed [NewsNotificationStore]. Off by default; the default topic is followed until the user picks. */
+class NewsNotificationPreferences(private val prefs: SharedPreferences) : NewsNotificationStore {
+    constructor(context: Context) :
+        this(context.getSharedPreferences(AppConfig.Storage.PREF_NAME_NEWS_NOTIFICATIONS, Context.MODE_PRIVATE))
+
+    override fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
+
+    override fun setEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
+
+    override fun getTopicIds(): Set<String> {
+        val stored = prefs.getStringSet(KEY_TOPICS, null) ?: setOf(AppConfig.News.DEFAULT_TOPIC_ID)
+        return AppConfig.News.TOPICS.map { it.id }.filterTo(LinkedHashSet()) { it in stored }
+    }
+
+    override fun setTopicIds(topicIds: Set<String>) = prefs.edit().putStringSet(KEY_TOPICS, topicIds).apply()
+
+    override fun notifiedKeys(): List<String> = prefs.getString(KEY_NOTIFIED, null)?.split('\n').orEmpty()
+
+    override fun rememberNotified(keys: List<String>) {
+        val all = (keys + notifiedKeys()).distinct().take(AppConfig.News.NOTIFIED_MEMORY)
+        prefs.edit().putString(KEY_NOTIFIED, all.joinToString("\n")).apply()
+    }
+
+    private companion object {
+        const val KEY_ENABLED = "enabled"
+        const val KEY_TOPICS = "topic_ids"
+        const val KEY_NOTIFIED = "notified_keys"
+    }
+}

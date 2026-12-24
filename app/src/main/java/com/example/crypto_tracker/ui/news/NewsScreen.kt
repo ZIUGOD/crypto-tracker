@@ -49,15 +49,27 @@ import java.util.Locale
 /**
  * News tab: a few headlines about Bitcoin, or about another coin the user picks. Stateful entry point;
  * [NewsContent] decides what is drawn.
+ *
+ * @param topicToOpen Topic of a tapped news notification, shown instead of the last one chosen.
+ * @param onTopicOpened Invoked once [topicToOpen] is selected.
  */
 @Composable
 fun NewsScreen(
     modifier: Modifier = Modifier,
-    viewModel: NewsViewModel = viewModel(factory = NewsViewModel.Factory)
+    viewModel: NewsViewModel = viewModel(factory = NewsViewModel.Factory),
+    topicToOpen: String? = null,
+    onTopicOpened: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Coming back to the tab refreshes headlines that got old; nothing else ever does.
     LaunchedEffect(viewModel) { viewModel.onScreenShown() }
+    LaunchedEffect(topicToOpen) {
+        if (topicToOpen != null) {
+            viewModel.selectTopic(topicToOpen)
+            viewModel.onScreenShown() // If it was already the chosen one, shows what the background check saved
+            onTopicOpened()
+        }
+    }
     // Another topic is another list: start it from the top.
     LaunchedEffect(state.selectedTopicId) { viewModel.scrollState.scrollTo(0) }
 

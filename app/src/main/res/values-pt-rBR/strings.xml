@@ -56,6 +56,9 @@
     <!-- Notifications -->
     <string name="notification_channel_name">Preços de Cripto ao Vivo</string>
     <string name="notification_channel_description">Notificações persistentes que mantêm você atualizado com os preços das criptomoedas ao vivo</string>
+    <string name="notification_group_prices">Preços</string>
+    <string name="notification_group_alerts">Alertas</string>
+    <string name="notification_group_news">Notícias</string>
     <string name="notification_action_refresh">Atualizar</string>
     <string name="notification_more_coins">+%1$d mais · expanda para ver todas</string>
     <string name="notifications_off_title">Notificações desativadas</string>
@@ -108,6 +111,9 @@
     <string name="news_age_minutes">há %1$d min</string>
     <string name="news_age_hours">há %1$d h</string>
     <string name="news_age_days">há %1$d d</string>
+    <string name="news_channel_name">Notícias</string>
+    <string name="news_channel_description">Novas manchetes sobre os assuntos que você segue</string>
+    <string name="news_notification_title">%1$d novas manchetes</string>
 
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
@@ -124,6 +130,10 @@
     <string name="notification_interval_description">O Android pode atrasar uma notificação alguns minutos para economizar bateria</string>
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
+    <string name="news_notifications_title">Notificações de notícias</string>
+    <string name="news_notifications_description">Novas manchetes, em inglês, verificadas a cada %1$d h, aproximadamente</string>
+    <string name="news_topics_title">Assuntos para seguir</string>
+    <string name="news_topics_none">Escolha pelo menos um para receber avisos</string>
     <string name="settings_section_general">Geral</string>
 
     <string name="theme_title">Tema</string>

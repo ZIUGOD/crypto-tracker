@@ -1,6 +1,9 @@
 package com.example.crypto_tracker.ui.settings
 
+import android.Manifest
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,6 +27,7 @@ import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.ThemeMode
+import com.example.crypto_tracker.notification.isNotificationPermissionMissing
 import com.example.crypto_tracker.ui.alerts.PriceAlertsSection
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.CardGroup
@@ -65,6 +69,9 @@ fun SettingsScreen(
     val googleSignIn = remember(context, webClientId, loginEnabled) {
         if (loginEnabled) GoogleSignInClient(context, webClientId) else null
     }
+
+    // Nothing to do with the answer: while it is no, the Home screen shows how to turn notifications on.
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     LaunchedEffect(viewModel) {
         viewModel.refreshAutomaticChoices()
@@ -143,6 +150,18 @@ fun SettingsScreen(
             onActiveChange = alertsViewModel::setActive,
             onDelete = alertsViewModel::delete,
             modifier = Modifier.padding(top = 4.dp)
+        )
+        NewsNotificationSection(
+            enabled = uiState.newsNotifications,
+            followedTopicIds = uiState.followedTopicIds,
+            onEnabledChange = { enabled ->
+                viewModel.setNewsNotifications(enabled)
+                if (enabled && isNotificationPermissionMissing(context)) {
+                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onTopicToggled = viewModel::toggleNewsTopic,
+            modifier = Modifier.padding(top = 12.dp)
         )
 
         SectionHeader(stringResource(R.string.settings_section_general))

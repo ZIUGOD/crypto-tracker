@@ -1,6 +1,7 @@
 package com.example.crypto_tracker
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.StringRes
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import com.example.crypto_tracker.data.preferences.OnboardingPreferences
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.notification.NotificationPreferences
+import com.example.crypto_tracker.notification.WorkManagerNewsSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.ui.components.BannerAdView
 import com.example.crypto_tracker.ui.home.HomeScreen
@@ -86,8 +89,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
+    /** Topic of the news notification that was just tapped, until the News tab opens on it. */
+    private var newsTopicToOpen by mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A recreated screen already dealt with the intent that first opened it.
+        if (savedInstanceState == null) newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
         enableEdgeToEdge()
         if (AppConfig.Design.REQUEST_HIGH_REFRESH_RATE) preferHighestRefreshRate()
 
@@ -98,8 +111,9 @@ class MainActivity : ComponentActivity() {
         WorkManagerPriceSync(applicationContext)
             .setEnabled(NotificationPreferences(this).getSelectedCoinIds().isNotEmpty())
 
-        // Same for the price alerts, which are checked on their own schedule.
+        // Same for the price alerts and the news, which are checked on their own schedules.
         WorkManagerPriceAlertSync(applicationContext).update()
+        WorkManagerNewsSync(applicationContext).update()
 
         val themePrefs = ThemePreferences(this)
         val onboarding = OnboardingPreferences(this)
@@ -136,12 +150,19 @@ class MainActivity : ComponentActivity() {
                             onDynamicColorChanged = { dynamicColor = it },
                             // Strings are resolved when the Activity is created, so recreate it to apply the new language.
                             onLanguageChanged = { recreate() },
-                            onShowWelcome = { welcome = Welcome.REOPENED }
+                            onShowWelcome = { welcome = Welcome.REOPENED },
+                            newsTopicToOpen = newsTopicToOpen,
+                            onNewsTopicOpened = { newsTopicToOpen = null }
                         )
                     }
                 }
             }
         }
+    }
+
+    companion object {
+        /** Intent extra of a news notification: the id of the topic to show. */
+        const val EXTRA_NEWS_TOPIC = "news_topic"
     }
 }
 
@@ -155,6 +176,8 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onDynamicColorChanged Callback invoked when wallpaper colors are switched on or off.
  * @param onLanguageChanged Callback invoked after the user picks another language.
  * @param onShowWelcome Callback invoked when the user asks how the app works.
+ * @param newsTopicToOpen Topic the News tab should open on right away, or null to leave the user where they are.
+ * @param onNewsTopicOpened Callback invoked once [newsTopicToOpen] is on screen.
  */
 @PreviewScreenSizes
 @Composable
@@ -162,10 +185,16 @@ fun CryptotrackerApp(
     onThemeChanged: (ThemeMode) -> Unit = {},
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
-    onShowWelcome: () -> Unit = {}
+    onShowWelcome: () -> Unit = {},
+    newsTopicToOpen: String? = null,
+    onNewsTopicOpened: () -> Unit = {}
 ) {
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+
+    LaunchedEffect(newsTopicToOpen) {
+        if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
+    }
 
     // Back from News/Settings returns to Home; from Home it falls through and closes the app.
     BackHandler(enabled = currentDestination != AppDestinations.HOME) {
@@ -200,7 +229,11 @@ fun CryptotrackerApp(
             val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
             when (currentDestination) {
                 AppDestinations.HOME -> HomeScreen(modifier = screenModifier)
-                AppDestinations.NEWS -> NewsScreen(modifier = screenModifier)
+                AppDestinations.NEWS -> NewsScreen(
+                    modifier = screenModifier,
+                    topicToOpen = newsTopicToOpen,
+                    onTopicOpened = onNewsTopicOpened
+                )
                 AppDestinations.SETTINGS -> SettingsScreen(
                     modifier = screenModifier,
                     onThemeChanged = onThemeChanged,

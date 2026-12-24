@@ -63,6 +63,9 @@
     <!-- Notifications -->
     <string name="notification_channel_name">Crypto Live Prices</string>
     <string name="notification_channel_description">Persistent notifications keeping you updated with live crypto prices</string>
+    <string name="notification_group_prices">Prices</string>
+    <string name="notification_group_alerts">Alerts</string>
+    <string name="notification_group_news">News</string>
     <string name="notification_action_refresh">Refresh</string>
     <string name="notification_more_coins">+%1$d more · expand to see all</string>
     <string name="notifications_off_title">Notifications are off</string>
@@ -115,6 +118,9 @@
     <string name="news_age_minutes">%1$d min ago</string>
     <string name="news_age_hours">%1$d h ago</string>
     <string name="news_age_days">%1$d d ago</string>
+    <string name="news_channel_name">News</string>
+    <string name="news_channel_description">New headlines about the topics you follow</string>
+    <string name="news_notification_title">%1$d new headlines</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -132,6 +138,10 @@
     <string name="notification_interval_description">Android may delay one by a few minutes to save battery</string>
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
+    <string name="news_notifications_title">News notifications</string>
+    <string name="news_notifications_description">New headlines, in English, checked about every %1$d h</string>
+    <string name="news_topics_title">Topics to follow</string>
+    <string name="news_topics_none">Choose at least one to be notified</string>
 
     <string name="theme_title">Theme</string>
     <string name="theme_description">OLED uses true black, which saves power on OLED screens</string>

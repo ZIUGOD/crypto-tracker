@@ -40,11 +40,11 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 
 ## Notícias
 
-- [ ] `AppConfig.News` (fonte, modelo da URL do feed, assuntos, quantidade, intervalo de 12 h).
+- [ ] `AppConfig.News` (fonte, modelo da URL do feed, assuntos, quantidade, intervalo de 12 h; notificações: `NOTIFY_INTERVAL_HOURS`, que a Política de Privacidade cita).
 - [ ] `data/repository/NewsParser.kt` e `NewsRepository.kt`; testes: `NewsParserTest`, `NewsRepositoryTest`, `NewsViewModelTest`.
 - [ ] Se trocar de fonte: ler os termos de uso dela, atualizar a Política de Privacidade e os Termos (nome e domínio), o rodapé (`news_footer`) e a ficha da loja.
 - [ ] Os ids dos assuntos em `AppConfig.News.TOPICS` precisam existir como tag no feed; `coinId` é o id da moeda no CoinGecko (de onde vem o logo).
-- [ ] Todo cache novo em SharedPreferences que não deva ir para o backup do Android: adicionar em `res/xml/backup_rules.xml` e `data_extraction_rules.xml` (hoje `session_prefs`, `coin_cache_prefs` e `news_cache_prefs` ficam de fora).
+- [ ] Todo cache novo em SharedPreferences que não deva ir para o backup do Android: adicionar em `res/xml/backup_rules.xml` e `data_extraction_rules.xml` (hoje `session_prefs`, `coin_cache_prefs`, `news_cache_prefs` e `onboarding_prefs` ficam de fora).
 - [ ] A aba **não** mostra anúncio (`AppConfig.Ads.BANNER_SCREENS`). Antes de religar: verificar os termos do Cointelegraph e a política do AdMob (ver F-05 em `docs/TECHNICAL_AUDIT.md`).
 
 ## Login com Google

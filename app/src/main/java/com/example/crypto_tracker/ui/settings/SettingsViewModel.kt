@@ -22,11 +22,15 @@ import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.data.preferences.ThemeStore
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NewsNotificationPreferences
+import com.example.crypto_tracker.notification.NewsNotificationStore
+import com.example.crypto_tracker.notification.NewsSync
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
+import com.example.crypto_tracker.notification.WorkManagerNewsSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.notification.validPeriodicInterval
 import com.example.crypto_tracker.update.AppUpdateChecker
@@ -57,6 +61,8 @@ data class SettingsUiState(
     val notificationMode: NotificationMode,
     val notificationIntervalMinutes: Long,
     val account: AccountState,
+    val newsNotifications: Boolean = false,
+    val followedTopicIds: Set<String> = emptySet(),
     val privacyAccepted: Boolean = false,
     val isSigningIn: Boolean = false,
     val versionStatus: VersionStatus = VersionStatus.UNKNOWN
@@ -87,7 +93,10 @@ class SettingsViewModel(
     /** The background job only runs while a coin is pinned, so its schedule depends on this. */
     private val hasPinnedCoins: () -> Boolean = { false },
     private val currencyStore: CurrencyStore = InMemoryCurrencyStore(),
-    private val updateChecker: AppUpdateChecker = AppUpdateChecker { VersionStatus.UNKNOWN }
+    private val updateChecker: AppUpdateChecker = AppUpdateChecker { VersionStatus.UNKNOWN },
+    /** Null leaves the news notifications off. */
+    private val newsStore: NewsNotificationStore? = null,
+    private val newsSync: NewsSync = NewsSync.None
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -100,7 +109,9 @@ class SettingsViewModel(
             isCurrencyAutomatic = currencyStore.isAutomatic(),
             notificationMode = notificationSettings.getMode(),
             notificationIntervalMinutes = notificationSettings.getIntervalMinutes(),
-            account = loadAccount()
+            account = loadAccount(),
+            newsNotifications = newsStore?.isEnabled() ?: false,
+            followedTopicIds = newsStore?.getTopicIds().orEmpty()
         )
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -176,6 +187,22 @@ class SettingsViewModel(
         if (_uiState.value.notificationMode == NotificationMode.PERIODIC) priceSync.setEnabled(hasPinnedCoins())
     }
 
+    fun setNewsNotifications(enabled: Boolean) {
+        val store = newsStore ?: return
+        store.setEnabled(enabled)
+        _uiState.update { it.copy(newsNotifications = enabled) }
+        newsSync.update()
+    }
+
+    /** Follows [topicId], or stops following it. */
+    fun toggleNewsTopic(topicId: String) {
+        val store = newsStore ?: return
+        val followed = store.getTopicIds()
+        store.setTopicIds(if (topicId in followed) followed - topicId else followed + topicId)
+        _uiState.update { it.copy(followedTopicIds = store.getTopicIds()) }
+        newsSync.update()
+    }
+
     fun setPrivacyAccepted(accepted: Boolean) {
         _uiState.update { it.copy(privacyAccepted = accepted) }
     }
@@ -226,7 +253,9 @@ class SettingsViewModel(
                     priceSync = WorkManagerPriceSync(app, notificationPrefs),
                     hasPinnedCoins = { notificationPrefs.getSelectedCoinIds().isNotEmpty() },
                     currencyStore = CurrencyPreferences(app),
-                    updateChecker = PlayUpdateChecker(app)
+                    updateChecker = PlayUpdateChecker(app),
+                    newsStore = NewsNotificationPreferences(app),
+                    newsSync = WorkManagerNewsSync(app)
                 )
             }
         }

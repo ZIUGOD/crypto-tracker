@@ -47,6 +47,8 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | "Notifications are off" card and reminder | State: `HomeViewModel.onNotificationAccessChecked`; UI: `ui/home/NotificationReminder.kt`; system checks: `notification/NotificationAccess.kt` |
 | UI text (any language) | `res/values/strings.xml` (English, default + fallback) and `res/values-<lang>/strings.xml` |
 | Number / currency formats | `format/CoinFormatters.kt` (take a `Locale`) |
+| News notifications | `notification/NewsCheck.kt` (what counts as new, worker, schedule), `AndroidNewsNotifier.kt` (channel `crypto_news`), `NewsNotificationPreferences.kt`; section in `ui/settings/NewsNotificationSection.kt`; interval and ids in `AppConfig.News`. Off by default |
+| Notification groups in Android settings | `notification/NotificationCategory.kt` (Prices, Alerts, News) |
 | Currencies offered | `PriceCurrency` in `data/model/`; names in `ui/settings/CurrencySection.kt` |
 | Google sign-in on/off | `AppConfig.Account.LOGIN_ENABLED` (off: no badge, no Account section, only the legal links in Settings) |
 | "About the project" rows | `ui/settings/ProjectSection.kt`; pages are in `docs/`. A new library must be added to both `licenses` pages (`LicensesPageTest` checks it) |

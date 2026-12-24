@@ -9,9 +9,12 @@ import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.InMemoryCurrencyStore
 import com.example.crypto_tracker.notification.InMemoryNotificationSettings
+import com.example.crypto_tracker.notification.NewsNotificationPreferences
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
+import com.example.crypto_tracker.notification.activeTopics
+import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
 import com.example.crypto_tracker.data.preferences.LanguageStore
 import com.example.crypto_tracker.data.preferences.SessionStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
@@ -203,6 +206,29 @@ class SettingsViewModelTest {
         vm.setNotificationInterval(7)
 
         assertEquals(AppConfig.Notifications.DEFAULT_PERIODIC_INTERVAL_MINUTES, vm.uiState.value.notificationIntervalMinutes)
+    }
+
+    @Test
+    fun newsNotifications_areOffUntilSwitchedOnAndEveryChangeReachesTheSchedule() {
+        val store = NewsNotificationPreferences(FakeSharedPreferences())
+        val scheduled = mutableListOf<List<String>>()
+        val vm = SettingsViewModel(
+            themeStore, languageStore, sessionStore,
+            newsStore = store, newsSync = { scheduled += store.activeTopics().map { it.id } }
+        )
+        assertFalse(vm.uiState.value.newsNotifications)
+
+        vm.setNewsNotifications(true)
+        vm.toggleNewsTopic("solana")
+        vm.toggleNewsTopic("bitcoin")
+        assertEquals(setOf("solana"), vm.uiState.value.followedTopicIds)
+        vm.toggleNewsTopic("solana")
+        vm.setNewsNotifications(false)
+
+        assertEquals(
+            listOf(listOf("bitcoin"), listOf("bitcoin", "solana"), listOf("solana"), emptyList(), emptyList()),
+            scheduled
+        )
     }
 
     @Test

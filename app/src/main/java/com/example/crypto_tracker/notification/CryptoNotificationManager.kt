@@ -87,6 +87,7 @@ class CryptoNotificationManager(
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = context.getString(R.string.notification_channel_description)
+            group = NotificationCategory.PRICES.ensureGroup(systemManager, context)
             setSound(null, null)
             enableVibration(false)
         }

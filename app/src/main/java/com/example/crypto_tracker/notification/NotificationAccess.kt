@@ -14,7 +14,7 @@ import com.example.crypto_tracker.config.AppConfig
 enum class NotificationAccess {
     ALLOWED,
 
-    /** Off for the whole app, which includes a missing Android 13+ permission. */
+    /** Off for the whole app, which includes a missing Android 13+ permission, or for the category of the prices. */
     APP_BLOCKED,
 
     /** The app may notify, but the user switched off the price channel. */
@@ -31,7 +31,8 @@ internal fun resolveNotificationAccess(appEnabled: Boolean, channelImportance: I
 fun notificationAccess(context: Context): NotificationAccess {
     val manager = context.getSystemService(NotificationManager::class.java)
     return resolveNotificationAccess(
-        appEnabled = manager.areNotificationsEnabled(),
+        // Both are switched back on in the app's own page of the system settings.
+        appEnabled = manager.areNotificationsEnabled() && !NotificationCategory.PRICES.isSilenced(manager),
         channelImportance = manager.getNotificationChannel(AppConfig.Notifications.CHANNEL_ID)?.importance
     )
 }
