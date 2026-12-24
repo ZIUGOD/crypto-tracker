@@ -23,9 +23,9 @@ body:
     attributes:
       label: Tests, then production
       options:
-        - label: `dev` pushed and its release workflow passed (closed and open tests)
+        - label: "`dev` pushed and its release workflow passed (closed and open tests)"
         - label: The test version was installed from the Play Store and tried on a real phone
-        - label: `dev` merged into `main` and its release workflow passed (production)
+        - label: "`dev` merged into `main` and its release workflow passed (production)"
         - label: "`.aab` and `mapping.txt` copied to the backup folder"
   - type: checkboxes
     id: after
