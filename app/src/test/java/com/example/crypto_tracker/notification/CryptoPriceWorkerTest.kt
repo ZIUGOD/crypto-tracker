@@ -26,7 +26,7 @@ class CryptoPriceWorkerTest {
 
     private class FakeNotifier : PriceNotifier {
         val shown = mutableListOf<Set<String>>()
-        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
             shown += selectedCoinIds
         }
     }

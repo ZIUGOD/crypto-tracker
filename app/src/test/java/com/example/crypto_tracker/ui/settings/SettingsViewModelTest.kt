@@ -69,7 +69,7 @@ class SettingsViewModelTest {
 
     private class FakeNotifier : PriceNotifier {
         var cancels = 0
-        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) = Unit
         override fun cancel() { cancels++ }
     }
 

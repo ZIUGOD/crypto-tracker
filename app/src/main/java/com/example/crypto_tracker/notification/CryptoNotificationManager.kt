@@ -34,7 +34,7 @@ class CryptoNotificationManager(
         createNotificationChannel()
     }
 
-    override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+    override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
         val pinned = coins.filter { it.id in selectedCoinIds }
         if (pinned.isEmpty()) {
             systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
@@ -52,7 +52,7 @@ class CryptoNotificationManager(
                 else summary.lines.first()
             )
             .setStyle(expanded)
-            .setWhen(System.currentTimeMillis())
+            .setWhen(fetchedAtMillis)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOnlyAlertOnce(fixed) // A periodic one is a new message each time and must show again.

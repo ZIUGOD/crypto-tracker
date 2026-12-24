@@ -87,7 +87,7 @@ class SettingsViewModel(
     private val sessionStore: SessionStore,
     private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings(),
     private val notifier: PriceNotifier = object : PriceNotifier {
-        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) = Unit
     },
     private val priceSync: PriceSync = PriceSync.None,
     /** The background job only runs while a coin is pinned, so its schedule depends on this. */

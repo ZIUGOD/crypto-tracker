@@ -13,6 +13,7 @@ import com.example.crypto_tracker.notification.InMemoryNotificationSettings
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,8 +64,10 @@ class HomeViewModelTest {
 
     private class FakeNotifier : PriceNotifier {
         val shown = mutableListOf<Set<String>>()
-        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
+        val times = mutableListOf<Long>()
+        override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
             shown += selectedCoinIds
+            times += fetchedAtMillis
         }
     }
 
@@ -526,6 +529,73 @@ class HomeViewModelTest {
         val state = vm.uiState.value as HomeUiState.Success
         assertEquals(cached, state.coins)
         assertTrue(state.isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun oldPricesStopCountingAsCurrentWhenRefreshesKeepFailing() = runTest(dispatcher) {
+        var time = 1_000_000L
+        val repo = FakeRepository(Result.success(coins))
+        val vm = HomeViewModel(repo, FakeStore(), notifier, appActive, now = { time })
+        vm.settle()
+
+        repo.result = Result.failure(UnknownHostException())
+        time += Timing.PRICES_RECENT_FOR_MS - 1
+        vm.refresh()
+        vm.settle()
+        assertEquals(false, (vm.uiState.value as HomeUiState.Success).isStale)
+
+        time += 1
+        vm.refresh()
+        vm.settle()
+        assertTrue((vm.uiState.value as HomeUiState.Success).isStale)
+
+        repo.result = Result.success(coins)
+        vm.refresh()
+        vm.settle()
+        assertEquals(false, (vm.uiState.value as HomeUiState.Success).isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun comingBackAfterAWhile_marksThePricesAsSavedBeforeTheAnswerArrives() = runTest(dispatcher) {
+        var time = 1_000_000L
+        val answer = CompletableDeferred<Unit>()
+        var calls = 0
+        val repo = object : ICryptoRepository {
+            override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+                if (++calls > 1) answer.await()
+                return Result.success(coins)
+            }
+        }
+        val vm = HomeViewModel(repo, FakeStore(), notifier, appActive, now = { time })
+        vm.settle()
+        appActive.value = false
+        vm.settle()
+
+        time += 3_600_000L
+        appActive.value = true
+        vm.settle()
+        assertEquals(2, calls)
+        assertTrue((vm.uiState.value as HomeUiState.Success).isStale)
+
+        answer.complete(Unit)
+        vm.settle()
+        assertEquals(false, (vm.uiState.value as HomeUiState.Success).isStale)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun pinningOnSavedData_showsWhenThePricesWereFetched() = runTest(dispatcher) {
+        val vm = HomeViewModel(
+            FakeRepository(Result.failure(UnknownHostException())), FakeStore(), notifier, appActive,
+            FakeCache(CachedCoins(coins, savedAtMillis = 5_000L)), now = { 9_000_000L }
+        )
+        vm.settle()
+
+        vm.togglePinned("coin1")
+
+        assertEquals(listOf(5_000L), notifier.times)
         vm.viewModelScope.cancel()
     }
 

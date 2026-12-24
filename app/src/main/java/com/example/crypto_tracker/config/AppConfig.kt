@@ -188,6 +188,9 @@ object AppConfig {
         /** UI Auto-refresh interval in milliseconds (1 minute) */
         const val UI_POLLING_INTERVAL_MS = 60_000L
 
+        /** Prices on screen older than this count as saved data, not as the current price. Allows one failed refresh. */
+        const val PRICES_RECENT_FOR_MS = 120_000L
+
         /** Background WorkManager periodic sync interval in minutes (WorkManager's minimum is 15) */
         const val BACKGROUND_SYNC_INTERVAL_MINUTES = 15L
 

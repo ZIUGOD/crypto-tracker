@@ -37,7 +37,7 @@ internal suspend fun syncPinnedPrices(
 
     return repository.fetchTopCryptos().fold(
         onSuccess = { coins ->
-            if (coins.isNotEmpty()) notifier.showPortfolioNotification(coins, pinned)
+            if (coins.isNotEmpty()) notifier.showPortfolioNotification(coins, pinned, System.currentTimeMillis())
             true
         },
         onFailure = { false }

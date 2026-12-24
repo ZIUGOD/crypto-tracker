@@ -55,8 +55,9 @@ sealed interface HomeUiState {
     data class Success(
         val coins: List<CryptoCoin>,
         val lastUpdated: String,
-        /** True while showing the locally saved list from an earlier session, not a fresh fetch. */
-        val isStale: Boolean = false
+        /** True when the prices say nothing about now: saved in an earlier session, or not refreshed for a while. */
+        val isStale: Boolean = false,
+        val fetchedAtMillis: Long = 0L
     ) : HomeUiState
     data class Error(val reason: HomeError) : HomeUiState
 }
@@ -125,7 +126,8 @@ class HomeViewModel(
     /** Decides whether the app itself keeps the notification fresh (fixed) or leaves it to the background job. */
     private val notificationSettings: NotificationSettingsStore = InMemoryNotificationSettings(),
     /** The currency chosen in Settings; [repository] already answers in it. */
-    private val currency: () -> PriceCurrency = { PriceCurrency.Default }
+    private val currency: () -> PriceCurrency = { PriceCurrency.Default },
+    private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val timeFormat = SimpleDateFormat(AppConfig.Timing.LAST_UPDATED_TIME_PATTERN, Locale.getDefault())
@@ -161,6 +163,7 @@ class HomeViewModel(
 
     /** Fetches immediately, then every [AppConfig.Timing.UI_POLLING_INTERVAL_MS], until cancelled. */
     private suspend fun pollWhileActive() {
+        markStaleIfOld() // The app may come back hours later, with the prices it had when it was left.
         while (true) {
             fetchCryptos()
             delay(AppConfig.Timing.UI_POLLING_INTERVAL_MS)
@@ -174,7 +177,7 @@ class HomeViewModel(
     fun onScreenShown() {
         val shown = _uiState.value as? HomeUiState.Success ?: return
         if (shown.coins.all { it.currency == currency() }) return
-        _uiState.value = shown.copy(isStale = true)
+        _uiState.value = shown.asStale()
         refresh()
     }
 
@@ -261,7 +264,7 @@ class HomeViewModel(
 
     private fun postFreshPrices() {
         val state = _uiState.value as? HomeUiState.Success ?: return
-        if (!state.isStale) updateNotification(state.coins, _pinnedCoinIds.value)
+        if (!state.isStale) updateNotification(state, _pinnedCoinIds.value)
     }
 
     /**
@@ -278,15 +281,16 @@ class HomeViewModel(
         _pinnedCoinIds.value = coinIds
         pinnedStore.setSelectedCoinIds(coinIds)
         priceSync.setEnabled(coinIds.isNotEmpty())
-        (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it.coins, coinIds) }
+        (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it, coinIds) }
     }
 
     /**
      * Fixed mode: the app refreshes the ongoing notification whenever it has new prices. Periodic mode: only the
      * background job posts, on its own interval, so browsing the app never produces notifications.
      */
-    private fun updateNotification(coins: List<CryptoCoin>, pinned: Set<String>) {
-        if (notificationSettings.getMode() == NotificationMode.FIXED) notifier.showPortfolioNotification(coins, pinned)
+    private fun updateNotification(prices: HomeUiState.Success, pinned: Set<String>) {
+        if (notificationSettings.getMode() != NotificationMode.FIXED) return
+        notifier.showPortfolioNotification(prices.coins, pinned, prices.fetchedAtMillis)
     }
 
     /** Serialized so a manual refresh never overlaps a polling tick. */
@@ -302,11 +306,13 @@ class HomeViewModel(
     }
 
     private fun onMarketDataLoaded(coins: List<CryptoCoin>) {
-        _uiState.update { HomeUiState.Success(coins, currentTimeLabel()) }
+        val fetchedAt = now()
+        val loaded = HomeUiState.Success(coins, timeLabel(fetchedAt), fetchedAtMillis = fetchedAt)
+        _uiState.value = loaded
         if (!pinnedStore.hasSelection() && coins.isNotEmpty()) {
             pinDefaultCoins(coins)
         } else {
-            updateNotification(coins, _pinnedCoinIds.value)
+            updateNotification(loaded, _pinnedCoinIds.value)
         }
     }
 
@@ -317,20 +323,29 @@ class HomeViewModel(
     }
 
     private fun onMarketDataFailed(error: Throwable) {
-        // Keep showing the last good data when a refresh fails.
-        if (_uiState.value !is HomeUiState.Success) {
-            _uiState.update { HomeUiState.Error(error.toHomeError()) }
-        }
+        // Keep showing the last good data when a refresh fails, but not as if it were current.
+        if (_uiState.value is HomeUiState.Success) markStaleIfOld()
+        else _uiState.value = HomeUiState.Error(error.toHomeError())
     }
 
-    private fun currentTimeLabel(): String = timeFormat.format(Date())
+    private fun markStaleIfOld() {
+        val shown = _uiState.value as? HomeUiState.Success ?: return
+        // A time in the future (clock changed) cannot be trusted, so it counts as old.
+        val isRecent = now() - shown.fetchedAtMillis in 0 until AppConfig.Timing.PRICES_RECENT_FOR_MS
+        if (!isRecent) _uiState.value = shown.asStale()
+    }
 
-    private fun CachedCoins.toStaleState(): HomeUiState.Success {
+    private fun HomeUiState.Success.asStale() = copy(isStale = true, lastUpdated = timeLabel(fetchedAtMillis))
+
+    /** The time alone, or with the date when it was on another day. */
+    private fun timeLabel(millis: Long): String {
         val day = SimpleDateFormat("yyyyMMdd", Locale.US)
-        val sameDay = day.format(Date(savedAtMillis)) == day.format(Date())
-        val format = if (sameDay) timeFormat else dateTimeFormat
-        return HomeUiState.Success(coins, format.format(Date(savedAtMillis)), isStale = true)
+        val sameDay = day.format(Date(millis)) == day.format(Date(now()))
+        return (if (sameDay) timeFormat else dateTimeFormat).format(Date(millis))
     }
+
+    private fun CachedCoins.toStaleState() =
+        HomeUiState.Success(coins, timeLabel(savedAtMillis), isStale = true, fetchedAtMillis = savedAtMillis)
 
     companion object {
         private fun appInForeground(): Flow<Boolean> =

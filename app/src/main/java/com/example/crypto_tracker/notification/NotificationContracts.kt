@@ -33,8 +33,12 @@ interface NotificationPromptStore {
 
 /** Presentation contract for live-price notifications. */
 interface PriceNotifier {
-    /** Shows one notification per selected coin and cancels the ones that are no longer selected. */
-    fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>)
+    /**
+     * Shows one notification with the selected coins, or removes it when there are none.
+     *
+     * @param fetchedAtMillis When the prices were fetched, shown as the time of the notification.
+     */
+    fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long)
 
     /** Removes the price notification from the bar, e.g. when the user changes how it behaves. */
     fun cancel() = Unit
