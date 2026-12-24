@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample shown by the widget picker of Android 12 and newer. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_sample_logo" />
+
+        <TextView
+            style="@style/WidgetText.Symbol"
+            android:text="@string/widget_sample_symbol_1" />
+
+        <TextView
+            style="@style/WidgetText.Price"
+            android:text="@string/widget_sample_price_1" />
+
+        <TextView
+            style="@style/WidgetText.Change.Rising"
+            android:layout_marginStart="6dp"
+            android:minWidth="70dp"
+            android:text="@string/widget_sample_change_1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_sample_logo" />
+
+        <TextView
+            style="@style/WidgetText.Symbol"
+            android:text="@string/widget_sample_symbol_2" />
+
+        <TextView
+            style="@style/WidgetText.Price"
+            android:text="@string/widget_sample_price_2" />
+
+        <TextView
+            style="@style/WidgetText.Change.Falling"
+            android:layout_marginStart="6dp"
+            android:minWidth="70dp"
+            android:text="@string/widget_sample_change_2" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_sample_logo" />
+
+        <TextView
+            style="@style/WidgetText.Symbol"
+            android:text="@string/widget_sample_symbol_3" />
+
+        <TextView
+            style="@style/WidgetText.Price"
+            android:text="@string/widget_sample_price_3" />
+
+        <TextView
+            style="@style/WidgetText.Change.Rising"
+            android:layout_marginStart="6dp"
+            android:minWidth="70dp"
+            android:text="@string/widget_sample_change_3" />
+    </LinearLayout>
+</LinearLayout>

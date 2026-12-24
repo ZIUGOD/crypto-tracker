@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget. The text sizes are for the preview; the code sets those of a real one (AppConfig.Widget). -->
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Takes the room the figures leave, so only the symbol is ever shortened. -->
+    <style name="WidgetText.Symbol">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">8dp</item>
+    </style>
+
+    <style name="WidgetText.Price">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="WidgetText.Change">
+        <item name="android:gravity">end</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="WidgetText.Change.Rising">
+        <item name="android:textColor">@color/notification_rising</item>
+    </style>
+
+    <style name="WidgetText.Change.Falling">
+        <item name="android:textColor">@color/notification_falling</item>
+    </style>
+</resources>

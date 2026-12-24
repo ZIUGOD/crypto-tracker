@@ -2,6 +2,7 @@ package com.example.crypto_tracker.notification
 
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +79,25 @@ class CryptoPriceWorkerTest {
 
         assertTrue(syncPinnedPrices(repo, blocked, FakeStore(setOf("bitcoin"))))
         assertEquals(0, repo.calls)
+    }
+
+    @Test
+    fun blockedNotificationsWithAWidget_fetchForTheWidgetOnly() = runTest {
+        val repo = FakeRepository(Result.success(coins))
+        val blocked = object : PriceNotifier {
+            override fun canNotify() = false
+            override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) =
+                error("must not post")
+        }
+        var drawn = 0
+        val widget = object : PriceWidget {
+            override fun isPlaced() = true
+            override fun update() { drawn++ }
+        }
+
+        assertTrue(syncPinnedPrices(repo, blocked, FakeStore(setOf("bitcoin")), widget))
+        assertEquals(1, repo.calls)
+        assertEquals(1, drawn)
     }
 
     @Test

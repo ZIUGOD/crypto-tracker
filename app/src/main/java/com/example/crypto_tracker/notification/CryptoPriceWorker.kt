@@ -5,9 +5,11 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
+import com.example.crypto_tracker.widget.AndroidPriceWidget
+import com.example.crypto_tracker.widget.PriceWidget
 
 /**
- * Background worker: refreshes the price notification for the pinned coins.
+ * Background worker: refreshes the price notification and the widget for the pinned coins.
  * A failed fetch is tried again a few times, see [retryOrWaitForNextRun].
  */
 class CryptoPriceWorker(
@@ -18,29 +20,34 @@ class CryptoPriceWorker(
     private val repository: ICryptoRepository = appCryptoRepository(appContext)
     private val notifier: PriceNotifier = CryptoNotificationManager(appContext)
     private val pinnedStore: PinnedCoinsStore = NotificationPreferences(appContext)
+    private val widget: PriceWidget = AndroidPriceWidget(appContext)
 
     override suspend fun doWork(): Result =
-        if (syncPinnedPrices(repository, notifier, pinnedStore)) Result.success() else retryOrWaitForNextRun()
+        if (syncPinnedPrices(repository, notifier, pinnedStore, widget)) Result.success() else retryOrWaitForNextRun()
 }
 
 /**
- * One sync pass. With nothing pinned, or while notifications are blocked, it does no network call at all.
+ * One sync pass. With nothing pinned, or while notifications are blocked and there is no
+ * widget, it does no network call at all.
  * @return false when the fetch failed and should be retried.
  */
 internal suspend fun syncPinnedPrices(
     repository: ICryptoRepository,
     notifier: PriceNotifier,
-    pinnedStore: PinnedCoinsStore
+    pinnedStore: PinnedCoinsStore,
+    widget: PriceWidget = PriceWidget.None
 ): Boolean {
     val pinned = pinnedStore.getSelectedCoinIds()
-    if (pinned.isEmpty() || !notifier.canNotify()) return true
+    val canNotify = notifier.canNotify()
+    if (pinned.isEmpty() || !(canNotify || widget.isPlaced())) return true
 
     return repository.fetchCoins(pinned).fold(
         onSuccess = { coins ->
-            if (coins.isNotEmpty()) {
+            if (coins.isNotEmpty() && canNotify) {
                 // Read again: the user may have unpinned a coin while the prices were on their way.
                 notifier.showAndWait(coins, pinnedStore.getSelectedCoinIds(), System.currentTimeMillis())
             }
+            widget.updateAndWait() // After the notification, which has already loaded the logos.
             true
         },
         onFailure = { false }

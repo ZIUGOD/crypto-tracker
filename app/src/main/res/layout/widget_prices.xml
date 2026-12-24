@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Its paddings and the height of the header are also in AppConfig.Widget, which tells how many rows fit. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="0dp">
+
+        <TextView
+            android:id="@+id/widget_time"
+            style="@style/WidgetText"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/widget_refresh"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/notification_action_refresh"
+            android:scaleType="center"
+            android:src="@drawable/ic_refresh" />
+    </LinearLayout>
+
+    <!-- The rows share the height. -->
+    <LinearLayout
+        android:id="@+id/widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp" />
+</LinearLayout>

@@ -28,6 +28,8 @@ import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
+import com.example.crypto_tracker.widget.AndroidPriceWidget
+import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -136,6 +138,8 @@ class HomeViewModel(
     private val currency: () -> PriceCurrency = { PriceCurrency.Default },
     /** The state of the connection now, then its changes. */
     private val isOnline: Flow<Boolean> = emptyFlow(),
+    /** Shows the pinned coins from the saved prices, so it is told when either changes. */
+    private val widget: PriceWidget = PriceWidget.None,
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
@@ -357,6 +361,7 @@ class HomeViewModel(
         pinnedStore.setSelectedCoinIds(coinIds)
         priceSync.setEnabled(coinIds.isNotEmpty())
         (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it, coinIds) }
+        widget.update()
     }
 
     /**
@@ -392,6 +397,7 @@ class HomeViewModel(
             pinDefaultCoins(coins)
         } else {
             updateNotification(loaded, _pinnedCoinIds.value)
+            widget.update()
         }
     }
 
@@ -452,7 +458,8 @@ class HomeViewModel(
                     promptStore = notificationPrefs,
                     notificationSettings = notificationPrefs,
                     currency = CurrencyPreferences(app)::getCurrency,
-                    isOnline = connectionState(app)
+                    isOnline = connectionState(app),
+                    widget = AndroidPriceWidget(app)
                 )
             }
         }

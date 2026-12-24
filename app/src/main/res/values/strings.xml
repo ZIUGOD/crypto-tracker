@@ -203,4 +203,20 @@
     <string name="welcome_start">Get started</string>
     <string name="welcome_start_waiting">Get started, available in a moment</string>
     <string name="welcome_close">Close</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_name">Pinned coins</string>
+    <string name="widget_description">Prices of the coins you pinned, with the change of the last 24 hours</string>
+    <string name="widget_empty">Open the app and pin a coin to see its price here</string>
+    <string name="widget_time_description">Prices from %1$s</string>
+    <!-- Made-up figures of the preview in the widget picker -->
+    <string name="widget_sample_symbol_1" translatable="false">BTC</string>
+    <string name="widget_sample_price_1" translatable="false">$100,000</string>
+    <string name="widget_sample_change_1" translatable="false">▲ +2.50%</string>
+    <string name="widget_sample_symbol_2" translatable="false">ETH</string>
+    <string name="widget_sample_price_2" translatable="false">$4,000.00</string>
+    <string name="widget_sample_change_2" translatable="false">▼ -1.20%</string>
+    <string name="widget_sample_symbol_3" translatable="false">SOL</string>
+    <string name="widget_sample_price_3" translatable="false">$200.00</string>
+    <string name="widget_sample_change_3" translatable="false">▲ +0.80%</string>
 </resources>

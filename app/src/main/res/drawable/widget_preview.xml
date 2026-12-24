@@ -1,0 +1,25 @@
+<!-- Picture of the widget for the picker of Android 11 and older; newer ones draw layout/widget_preview. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="104dp"
+    android:viewportWidth="250"
+    android:viewportHeight="130">
+    <path
+        android:fillColor="@color/widget_background"
+        android:pathData="M16,0H234A16,16 0,0 1,250 16V114A16,16 0,0 1,234 130H16A16,16 0,0 1,0 114V16A16,16 0,0 1,16 0z" />
+    <path
+        android:fillColor="@color/widget_text_secondary"
+        android:pathData="M12,16H82V22H12z" />
+    <path
+        android:fillColor="@color/notification_badge"
+        android:pathData="M12,48a11,11 0,1 0,22 0a11,11 0,1 0,-22 0zM12,78a11,11 0,1 0,22 0a11,11 0,1 0,-22 0zM12,108a11,11 0,1 0,22 0a11,11 0,1 0,-22 0z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M44,44H74V52H44zM112,44H166V52H112zM44,74H74V82H44zM122,74H166V82H122zM44,104H74V112H44zM130,104H166V112H130z" />
+    <path
+        android:fillColor="@color/notification_rising"
+        android:pathData="M182,52L187,44L192,52zM198,44H238V52H198zM182,112L187,104L192,112zM198,104H238V112H198z" />
+    <path
+        android:fillColor="@color/notification_falling"
+        android:pathData="M182,74L187,82L192,74zM198,74H238V82H198z" />
+</vector>
