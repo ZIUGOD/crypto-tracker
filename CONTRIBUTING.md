@@ -20,8 +20,8 @@ only after the user answers the permission dialog"*. It is Done when that senten
 
 ## Branches
 
-- `main`: only what was tested on a real device. Tagged on release (`v1.1`).
-- `dev`: where work lands first. Small changes are committed straight to it.
+- `main`: production. Only what was tested on a real device; a push that changes the app releases it to everyone.
+- `dev`: tests. Work lands here first, and a push that changes the app goes to the closed and open tests.
 - Larger or risky work: a short-lived `feature/<name>` branch, merged into `dev` and deleted.
 
 Promote `dev` → `main` only after the Testing column item passes on a phone.
@@ -44,14 +44,26 @@ Tests must pass and lint must have no errors. New behaviour gets a test; strings
 
 ## Releasing
 
-Releases are automatic (`.github/workflows/release.yml`). Open a **Release** issue (template), then:
+Releases are automatic (`.github/workflows/release.yml`) and the branch decides who gets them:
 
-1. Write the release notes in `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500
-   characters each) and merge `dev` into `main`.
-2. Tag `main` and push the tag: `git tag v1.2 && git push origin v1.2`.
-3. The workflow runs tests and lint, builds the signed bundle with `versionName` from the tag and a
-   `versionCode` that always grows, and uploads it to the closed-test track. The bundle and
-   `mapping.txt` are also kept as a download on the workflow run: copy them to the backup folder.
+| Push to | Google Play track |
+|---|---|
+| `dev` | Closed and open tests |
+| `main` | Production |
+
+Only pushes that change the app release something; texts, pages, tests and workflows do not. Open a
+**Release** issue (template), then:
+
+1. Raise the default `versionName` in `app/build.gradle.kts` and write the release notes in
+   `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500 characters each).
+2. Push to `dev`. The workflow runs tests and lint, builds the signed bundle with a `versionCode`
+   that always grows, and uploads it to the tests.
+3. Try that version on a phone, installed from the Play Store.
+4. Merge `dev` into `main` and push. The same code is built again, with a higher `versionCode`, and
+   goes to production. Tag it (`v1.6`) to mark the version; tags do not release anything.
+
+The bundle and `mapping.txt` are also kept as a download on the workflow run: copy them to the backup
+folder. To release a branch again without a new commit, use "Run workflow" and tick "publish".
 
 Do not upload a bundle built on your own machine: its `versionCode` is a fixed default. One-time
 setup (service account and secrets) is in the "Set up automatic Play releases" issue.

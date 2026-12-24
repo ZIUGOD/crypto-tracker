@@ -1,19 +1,37 @@
 name: Release to Google Play
 
-# Pushing a tag such as v1.4 tests the code, builds the signed bundle and uploads it to the Play closed and open tests;
-# the tag also sets the version name shown to users. Pushing to main never releases. "Run workflow" (manual)
-# only builds and keeps the .aab as a download; it never uploads.
+# The branch decides who gets the app:
+#   dev  -> closed and open tests
+#   main -> production (everyone)
+# A push that changes the app tests the code, builds the signed bundle and uploads it. Pushes that only touch texts,
+# pages or workflows release nothing. "Run workflow" (manual) builds the chosen branch and keeps the .aab as a
+# download; it uploads only when "publish" is ticked.
 #
+# The version name comes from app/build.gradle.kts; the version code is set here.
 # Without the Play secrets (see issue #9) the tests still run and the upload steps are skipped.
 on:
   push:
-    tags: ["v*"]
+    branches: [dev, main]
+    paths:
+      - "app/**"
+      - "!app/src/test/**"
+      - "!app/src/androidTest/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload to Google Play (dev: tests, main: production)"
+        type: boolean
+        default: false
 
 env:
   PLAY_PACKAGE: com.cryptotrackerapp
-  # Tracks that get each release, separated by commas: "alpha" is the closed test and "beta" the open one.
-  PLAY_TRACKS: alpha,beta
+  # Tracks of each branch, separated by commas: "alpha" is the closed test and "beta" the open one.
+  # Any other branch has none, so it never uploads.
+  PLAY_TRACKS: ${{ github.ref == 'refs/heads/main' && 'production' || github.ref == 'refs/heads/dev' && 'alpha,beta' || '' }}
   UPLOAD_KEY_ALIAS: key-cryptotracker
   # Play needs a number that always grows. 100 keeps it above every code uploaded by hand.
   VERSION_CODE_OFFSET: 100
@@ -21,9 +39,9 @@ env:
 permissions:
   contents: read
 
-# One release at a time: two quick tags must not race for the same version code.
+# One release at a time per branch, so a push to dev never takes the place of a waiting production release.
 concurrency:
-  group: play-release
+  group: play-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -88,21 +106,13 @@ jobs:
         id: version
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          # A tag sets the version name; a manual run keeps the one in app/build.gradle.kts.
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            echo "name_arg=-PVERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-            echo "label=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "name_arg=" >> "$GITHUB_OUTPUT"
-            echo "label=main" >> "$GITHUB_OUTPUT"
-          fi
+          echo "label=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
           echo "code=$((GITHUB_RUN_NUMBER + VERSION_CODE_OFFSET))" >> "$GITHUB_OUTPUT"
 
       - name: Build the signed bundle
         if: steps.secrets.outputs.ready == 'true'
         run: >
           ./gradlew :app:bundleRelease --no-daemon
-          ${{ steps.version.outputs.name_arg }}
           -PVERSION_CODE=${{ steps.version.outputs.code }}
 
       - name: Keep the bundle and the R8 mapping
@@ -115,7 +125,7 @@ jobs:
             app/build/outputs/mapping/release/mapping.txt
 
       - name: Upload to Google Play
-        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'workflow_dispatch'
+        if: steps.secrets.outputs.ready == 'true' && env.PLAY_TRACKS != '' && (github.event_name == 'push' || inputs.publish)
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
