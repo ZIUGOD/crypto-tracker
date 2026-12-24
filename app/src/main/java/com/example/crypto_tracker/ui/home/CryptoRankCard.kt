@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -252,7 +254,10 @@ private fun PriceText(price: String) {
     Text(
         text = price,
         style = FinancialText.Price,
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        // Shrinks instead of breaking a long price in two with the largest text sizes.
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = FinancialText.Price.fontSize)
     )
 }
 

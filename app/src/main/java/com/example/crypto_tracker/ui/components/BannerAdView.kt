@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
  * while the ad loads so content below does not jump; the slot closes when there is no ad to show. Screens outside
  * [AppConfig.Ads.BANNER_SCREENS] have no slot at all, only the space [modifier] asks for.
  *
- * @param canShowAds While false (consent still unanswered, see AdConsent) the slot stays empty and nothing is requested.
+ * @param canShowAds While false (consent still unanswered, see AdConsent) there is no slot and nothing is requested.
  */
 @Composable
 fun BannerAdView(
@@ -57,13 +57,8 @@ fun BannerAdView(
     }
 
     // No ad is created or requested here; the other screens' banners stay in adViews for the way back.
-    if (screen !in AppConfig.Ads.BANNER_SCREENS) {
+    if (screen !in AppConfig.Ads.BANNER_SCREENS || !canShowAds) {
         Spacer(modifier.fillMaxWidth())
-        return
-    }
-
-    if (!canShowAds) {
-        Spacer(modifier.fillMaxWidth().height(AppConfig.Ads.BANNER_HEIGHT_DP.dp))
         return
     }
 
