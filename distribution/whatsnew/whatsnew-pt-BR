@@ -1,5 +1,4 @@
-• O app agora começa no idioma e na moeda do seu celular. Suas escolhas atuais continuam como estão.
-• Novo: notificações de notícias. Escolha os assuntos nas Configurações; elas vêm desligadas.
-• Preços, alertas e notícias são categorias separadas nas notificações do Android.
-• Tela inicial mais limpa, com as 10 primeiras moedas em destaque.
-• Uma tela de boas-vindas curta explica como o app funciona.
+• Preços mais confiáveis: quando o app não consegue atualizar, os preços antigos aparecem como dados salvos, e não como atuais.
+• A notificação de preços sempre mostra a hora em que eles foram buscados.
+• Alertas criados com dados antigos esperam um preço novo e não disparam mais por engano.
+• A lista continua funcionando quando uma moeda está sem preço.

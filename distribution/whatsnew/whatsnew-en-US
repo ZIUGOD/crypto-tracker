@@ -1,5 +1,4 @@
-• The app now starts in your phone's language and currency. Your current choices stay as they are.
-• New: news notifications. Pick the topics to follow in Settings; they are off until you turn them on.
-• Prices, alerts and news are separate categories in Android's notification settings.
-• A cleaner Home screen, with the top 10 coins highlighted.
-• A short welcome screen explains how the app works.
+• More reliable prices: when the app cannot update, old prices are shown as saved data instead of as current.
+• The price notification always shows when its prices were fetched.
+• Price alerts created on old data wait for a fresh price, so they no longer go off by mistake.
+• The list keeps working when a coin has no price.
