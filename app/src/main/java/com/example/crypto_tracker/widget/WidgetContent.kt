@@ -8,14 +8,20 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The pinned coins of the newest saved list that has any, by rank. A list is never mixed with another, since the
- * widget shows one time for all its prices. Null when there is nothing to show.
+ * The pinned coins by rank, each from the newest saved list that has it: a coin pinned a moment ago is only in the
+ * list of the app, and the others may be newer in the list of the background job. The one time shown is that of the
+ * oldest list used, so no price passes for newer than it is. Null when there is nothing to show.
  */
-internal fun widgetPrices(pinned: Set<String>, saved: List<CachedCoins>): CachedCoins? =
-    saved.map { list -> list.copy(coins = list.coins.filter { it.id in pinned }) }
-        .filter { it.coins.isNotEmpty() }
-        .maxByOrNull { it.savedAtMillis }
-        ?.let { it.copy(coins = it.coins.sortedByRank().take(AppConfig.Notifications.MAX_NOTIFIED_COINS)) }
+internal fun widgetPrices(pinned: Set<String>, saved: List<CachedCoins>): CachedCoins? {
+    val newestFirst = saved.sortedByDescending { it.savedAtMillis }
+    val found = pinned.mapNotNull { id ->
+        newestFirst.firstNotNullOfOrNull { list -> list.coins.find { it.id == id }?.let { it to list.savedAtMillis } }
+    }.toMap()
+    // Right after the currency changes, a list may still be in the old one.
+    val currency = found.maxByOrNull { it.value }?.key?.currency ?: return null
+    val coins = found.keys.filter { it.currency == currency }.sortedByRank().take(AppConfig.Notifications.MAX_NOTIFIED_COINS)
+    return CachedCoins(coins, coins.minOf(found::getValue))
+}
 
 /**
  * Parts of the time of the prices. The day is always there: nothing redraws the widget at midnight, so without it

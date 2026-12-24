@@ -3,6 +3,7 @@ package com.example.crypto_tracker.widget
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -35,15 +36,26 @@ class WidgetContentTest {
     }
 
     @Test
-    fun theNewestListWithAPinnedCoinWins_withItsOwnTime() {
+    fun eachCoinComesFromTheNewestListThatHasIt_withTheOldestTimeUsed() {
         val full = CachedCoins(listOf(coin("a", 1), coin("b", 2)), 10L)
-        val newer = CachedCoins(listOf(coin("a", 1)), 20L)
+        val newer = CachedCoins(listOf(coin("a", 1).copy(currentPrice = 200.0)), 20L)
         val newestWithoutPins = CachedCoins(listOf(coin("x", 1)), 30L)
+        val saved = listOf(full, newer, newestWithoutPins)
 
-        val prices = widgetPrices(setOf("a", "b"), listOf(full, newer, newestWithoutPins))
+        val both = widgetPrices(setOf("a", "b"), saved)
+        assertEquals(listOf(200.0, 100.0), both?.coins?.map { it.currentPrice })
+        assertEquals(10L, both?.savedAtMillis)
 
-        assertEquals(listOf("a"), ids(prices))
-        assertEquals(20L, prices?.savedAtMillis)
+        assertEquals(20L, widgetPrices(setOf("a"), saved)?.savedAtMillis)
+    }
+
+    @Test
+    fun twoCurrenciesAreNeverMixed() {
+        val old = CachedCoins(listOf(coin("a", 1), coin("b", 2)), 10L)
+        val other = PriceCurrency.entries.first { it != coin("a", 1).currency }
+        val new = CachedCoins(listOf(coin("a", 1).copy(currency = other)), 20L)
+
+        assertEquals(listOf("a"), ids(widgetPrices(setOf("a", "b"), listOf(old, new))))
     }
 
     @Test
