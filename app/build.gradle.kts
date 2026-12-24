@@ -21,8 +21,8 @@ android {
         // only grows) and, for a tag, -PVERSION_NAME. A push to main keeps the default name below, so bump it
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
-        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(9).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.9").get()
+        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(10).get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.10").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
