@@ -181,8 +181,8 @@ private fun RankBadge(rank: Int) {
             textAlign = TextAlign.Center,
             maxLines = 1,
             modifier = Modifier
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-                .widthIn(min = 22.dp)
+                .padding(horizontal = 5.dp, vertical = 2.dp)
+                .widthIn(min = 18.dp)
         )
     }
 }
