@@ -10,19 +10,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 
-/** Round coin logo from [imageUrl], or [fallbackLetter] on a tinted circle when there is none. Decorative. */
+/**
+ * Round coin logo from [imageUrl], or [fallbackLetter] on a tinted circle when there is none. Decorative.
+ * Many logos are black on a transparent background, so dark themes put a light circle behind them.
+ */
 @Composable
 fun CoinBadge(imageUrl: String?, fallbackLetter: String, size: Dp, modifier: Modifier = Modifier) {
     if (!imageUrl.isNullOrBlank()) {
+        val backing = if (isAppDark()) MaterialTheme.colorScheme.inverseSurface else Color.Transparent
         AsyncImage(
             model = imageUrl,
             contentDescription = null, // The coin's name next to it says the same
             modifier = modifier
                 .size(size)
                 .clip(CircleShape)
+                .background(backing)
         )
         return
     }

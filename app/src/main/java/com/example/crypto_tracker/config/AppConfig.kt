@@ -52,6 +52,9 @@ object AppConfig {
         /** Windows narrower than this also stack the coin row. */
         const val COIN_ROW_STACK_BELOW_WIDTH_DP = 360
 
+        /** In windows lower than this (a phone in landscape) the price alert dialog puts its buttons beside the field. */
+        const val SHORT_WINDOW_BELOW_HEIGHT_DP = 480
+
         /** How long a coin card takes to open its details. Higher = slower, softer. */
         const val CARD_EXPAND_DURATION_MS = 450
 
