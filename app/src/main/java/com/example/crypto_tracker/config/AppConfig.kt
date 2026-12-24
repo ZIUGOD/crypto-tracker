@@ -363,6 +363,32 @@ object AppConfig {
         const val DEFAULT_PERIODIC_INTERVAL_MINUTES = 60L
     }
 
+    // Home-screen widget with the pinned coins (at most Notifications.MAX_NOTIFIED_COINS)
+    object Widget {
+        /** From this width on, a row has the price and the change side by side; below it, one under the other. */
+        const val WIDE_FROM_DP = 260
+
+        /** Least height of a row of each kind. They decide how many coins fit; the rows then share the height. */
+        const val ROW_HEIGHT_DP = 30
+        const val STACKED_ROW_HEIGHT_DP = 42
+
+        /** Text sizes at the normal system text size. A long price gets smaller, down to the minimum. */
+        const val PRICE_TEXT_DP = 14f
+        const val PRICE_MIN_TEXT_DP = 8f
+        const val CHANGE_TEXT_DP = 13f
+        const val TIME_TEXT_DP = 12f
+
+        /** Room kept for the other texts of a row, and the width of a digit relative to its height. */
+        const val SYMBOL_WIDTH_DP = 38
+        const val CHANGE_WIDTH_DP = 70
+        const val DIGIT_WIDTH_EM = 0.6f
+
+        /** Measures of res/layout/widget_prices.xml and widget_row.xml; change them there too. */
+        const val HEADER_HEIGHT_DP = 36
+        const val PADDING_DP = 12
+        const val LOGO_AND_GAPS_WIDTH_DP = 46
+    }
+
     // Price alerts ("tell me when Bitcoin reaches $100,000")
     object Alerts {
         /** How many alerts can exist at once, switched on or off. */

@@ -105,23 +105,9 @@ class CryptoNotificationManager(
             .addAction(
                 0,
                 context.getString(R.string.notification_action_refresh),
-                broadcast(context, REQUEST_REFRESH, PriceRefreshReceiver::class.java)
+                refreshIntent(context)
             )
             .build()
-    }
-
-    /** Brings the existing app task forward instead of clearing it, so tapping never loses the user's place. */
-    private fun openAppIntent(context: Context): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        return PendingIntent.getActivity(context, REQUEST_OPEN_APP, intent, PendingIntent.FLAG_IMMUTABLE)
-    }
-
-    private fun broadcast(context: Context, request: Int, receiver: Class<out BroadcastReceiver>): PendingIntent {
-        // In the foreground, so Android delivers it at once even when the app is closed.
-        val intent = Intent(context, receiver).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-        return PendingIntent.getBroadcast(context, request, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun createNotificationChannel(context: Context) {
@@ -140,12 +126,30 @@ class CryptoNotificationManager(
     }
 
     private companion object {
-        const val REQUEST_OPEN_APP = 1
-        const val REQUEST_REFRESH = 2
-        const val REQUEST_DISMISSED = 5
-
         // Shared by every instance (screens, worker and receiver), as they all post the same notification.
         val latestPost = LatestPost()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
+}
+
+private const val REQUEST_OPEN_APP = 1
+private const val REQUEST_REFRESH = 2
+private const val REQUEST_DISMISSED = 5
+
+/** Brings the existing app task forward instead of clearing it, so tapping never loses the user's place. */
+internal fun openAppIntent(context: Context): PendingIntent {
+    val intent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    }
+    return PendingIntent.getActivity(context, REQUEST_OPEN_APP, intent, PendingIntent.FLAG_IMMUTABLE)
+}
+
+/** Asks for new prices, from the notification or the widget. */
+internal fun refreshIntent(context: Context): PendingIntent =
+    broadcast(context, REQUEST_REFRESH, PriceRefreshReceiver::class.java)
+
+private fun broadcast(context: Context, request: Int, receiver: Class<out BroadcastReceiver>): PendingIntent {
+    // In the foreground, so Android delivers it at once even when the app is closed.
+    val intent = Intent(context, receiver).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+    return PendingIntent.getBroadcast(context, request, intent, PendingIntent.FLAG_IMMUTABLE)
 }

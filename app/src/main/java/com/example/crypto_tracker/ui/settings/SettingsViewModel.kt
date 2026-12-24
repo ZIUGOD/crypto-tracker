@@ -36,6 +36,8 @@ import com.example.crypto_tracker.notification.validPeriodicInterval
 import com.example.crypto_tracker.update.AppUpdateChecker
 import com.example.crypto_tracker.update.PlayUpdateChecker
 import com.example.crypto_tracker.update.VersionStatus
+import com.example.crypto_tracker.widget.AndroidPriceWidget
+import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -96,7 +98,8 @@ class SettingsViewModel(
     private val updateChecker: AppUpdateChecker = AppUpdateChecker { VersionStatus.UNKNOWN },
     /** Null leaves the news notifications off. */
     private val newsStore: NewsNotificationStore? = null,
-    private val newsSync: NewsSync = NewsSync.None
+    private val newsSync: NewsSync = NewsSync.None,
+    private val widget: PriceWidget = PriceWidget.None
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -149,7 +152,9 @@ class SettingsViewModel(
         _uiState.update {
             it.copy(language = languageStore.getLanguage(), isLanguageAutomatic = languageStore.isAutomatic())
         }
-        if (languageStore.getLanguage() != before) renewFixedNotification()
+        if (languageStore.getLanguage() == before) return
+        renewFixedNotification()
+        widget.update()
     }
 
     /**
@@ -261,7 +266,8 @@ class SettingsViewModel(
                     currencyStore = CurrencyPreferences(app),
                     updateChecker = PlayUpdateChecker(app),
                     newsStore = NewsNotificationPreferences(app),
-                    newsSync = WorkManagerNewsSync(app)
+                    newsSync = WorkManagerNewsSync(app),
+                    widget = AndroidPriceWidget(app)
                 )
             }
         }

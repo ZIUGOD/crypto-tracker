@@ -195,4 +195,10 @@
     <string name="welcome_start">Começar</string>
     <string name="welcome_start_waiting">Começar, disponível em instantes</string>
     <string name="welcome_close">Fechar</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_name">Moedas fixadas</string>
+    <string name="widget_description">Preços das moedas que você fixou, com a variação das últimas 24 horas</string>
+    <string name="widget_empty">Abra o app e fixe uma moeda para ver o preço dela aqui</string>
+    <string name="widget_time_description">Preços de %1$s</string>
 </resources>

@@ -5,4 +5,9 @@
     <color name="notification_falling">#C62828</color>
     <color name="notification_badge">#D5E8CF</color>
     <color name="notification_badge_letter">#3A4B38</color>
+
+    <!-- Home-screen widget below Android 12: the fallback palette of ui/theme/Color.kt. Newer ones use the system's (-v31). -->
+    <color name="widget_background">#F7FBF1</color>
+    <color name="widget_text">#191D17</color>
+    <color name="widget_text_secondary">#424940</color>
 </resources>

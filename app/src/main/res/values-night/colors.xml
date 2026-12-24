@@ -2,4 +2,9 @@
 <resources>
     <color name="notification_rising">#34D26A</color>
     <color name="notification_falling">#FF6B66</color>
+
+    <!-- Home-screen widget below Android 12: the fallback palette of ui/theme/Color.kt. Newer ones use the system's (-v31). -->
+    <color name="widget_background">#191D17</color>
+    <color name="widget_text">#E0E4DA</color>
+    <color name="widget_text_secondary">#C2C9BD</color>
 </resources>

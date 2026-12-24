@@ -10,4 +10,7 @@
     <!-- Stretched to the width of the notification. -->
     <dimen name="notification_wide_trend_width">300dp</dimen>
     <dimen name="notification_wide_trend_height">52dp</dimen>
+
+    <!-- Home-screen widget; Android 12 and newer have their own (-v31). -->
+    <dimen name="widget_corner">16dp</dimen>
 </resources>
