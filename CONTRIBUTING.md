@@ -20,7 +20,7 @@ only after the user answers the permission dialog"*. It is Done when that senten
 
 ## Branches
 
-- `main`: production. Only what was tested on a real device; a push that changes the app releases it to everyone.
+- `main`: production. Only what was tested on a real device; a push that changes the app releases it to the public.
 - `dev`: tests. Work lands here first, and a push that changes the app goes to the closed and open tests.
 - Larger or risky work: a short-lived `feature/<name>` branch, merged into `dev` and deleted.
 
@@ -49,7 +49,7 @@ Releases are automatic (`.github/workflows/release.yml`) and the branch decides 
 | Push to | Google Play track |
 |---|---|
 | `dev` | Closed and open tests |
-| `main` | Production |
+| `main` | Production, to 20% of the users at first |
 
 Only pushes that change the app release something; texts, pages, tests and workflows do not. Open a
 **Release** issue (template), then:
@@ -60,7 +60,8 @@ Only pushes that change the app release something; texts, pages, tests and workf
    that always grows, and uploads it to the tests.
 3. Try that version on a phone, installed from the Play Store.
 4. Merge `dev` into `main` and push. The same code is built again, with a higher `versionCode`, and
-   goes to production. Tag it (`v1.6`) to mark the version; tags do not release anything.
+   goes to production for 20% of the users (`ROLLOUT_SHARE`). After a day or two without new crashes in
+   Android vitals, raise it to 100% in the Play Console (Production > Releases). Tag it (`v1.6`) to mark the version; tags do not release anything.
 
 The bundle and `mapping.txt` are also kept as a download on the workflow run: copy them to the backup
 folder. To release a branch again without a new commit, use "Run workflow" and tick "publish".
