@@ -9,6 +9,7 @@ import org.json.JSONObject
 /**
  * Pure JSON-to-model mapping for each supported provider. No I/O, so it is trivially unit-testable.
  * When a provider changes its payload, this is the only file that needs to change.
+ * A coin without a usable price is left out of the lists instead of failing the others.
  */
 object CoinParser {
 
@@ -16,7 +17,7 @@ object CoinParser {
     fun fromCoinGecko(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .map { index -> coinGeckoCoin(array.getJSONObject(index), index + 1, currency) }
+            .mapNotNull { index -> coinGeckoCoin(array.getJSONObject(index), index + 1, currency) }
             .sortedBy { it.rank }
     }
 
@@ -34,8 +35,7 @@ object CoinParser {
         return root.keys().asSequence().associateWith { id ->
             val quotes = root.getJSONObject(id)
             currencies.mapNotNull { currency ->
-                val price = quotes.optDoubleOrNull(currency.code.lowercase())
-                if (price != null && price.isFinite() && price > 0.0) currency to price else null
+                quotes.priceOrNull(currency.code.lowercase())?.let { currency to it }
             }.toMap()
         }
     }
@@ -43,7 +43,7 @@ object CoinParser {
     fun fromCoinPaprika(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .map { index -> coinPaprikaCoin(array.getJSONObject(index), index + 1, currency) }
+            .mapNotNull { index -> coinPaprikaCoin(array.getJSONObject(index), index + 1, currency) }
             .sortedBy { it.rank }
     }
 
@@ -58,7 +58,8 @@ object CoinParser {
         return paprikaSlugToCoinGeckoId[slug] ?: slug
     }
 
-    private fun coinGeckoCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin {
+    private fun coinGeckoCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin? {
+        val price = obj.priceOrNull("current_price") ?: return null
         val id = obj.getString("id")
         val name = obj.getString("name")
         val symbol = obj.getString("symbol").uppercase()
@@ -67,7 +68,7 @@ object CoinParser {
             rank = obj.optInt("market_cap_rank", fallbackRank),
             symbol = symbol,
             name = name,
-            currentPrice = obj.getDouble("current_price"),
+            currentPrice = price,
             priceChangePercentage24h = obj.optDouble("price_change_percentage_24h", 0.0),
             imageUrl = obj.optString("image").takeIf { it.isNotBlank() },
             high24h = obj.optDoubleOrNull("high_24h"),
@@ -80,16 +81,17 @@ object CoinParser {
         )
     }
 
-    private fun coinPaprikaCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin {
+    private fun coinPaprikaCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin? {
+        val quote = obj.optJSONObject("quotes")?.optJSONObject(currency.code) ?: return null
+        val price = quote.priceOrNull("price") ?: return null
         val paprikaId = obj.getString("id")
         val symbol = obj.getString("symbol").uppercase()
-        val quote = obj.getJSONObject("quotes").getJSONObject(currency.code)
         return CryptoCoin(
             id = coinGeckoIdOf(paprikaId, symbol),
             rank = obj.optInt("rank", fallbackRank),
             symbol = symbol,
             name = obj.getString("name"),
-            currentPrice = quote.getDouble("price"),
+            currentPrice = price,
             priceChangePercentage24h = quote.optDouble("percent_change_24h", 0.0),
             imageUrl = AppConfig.Network.coinpaprikaIconUrl(paprikaId),
             marketCap = quote.optDoubleOrNull("market_cap"),
@@ -97,6 +99,9 @@ object CoinParser {
             currency = currency
         )
     }
+
+    private fun JSONObject.priceOrNull(key: String): Double? =
+        optDoubleOrNull(key)?.takeIf { it.isFinite() && it > 0.0 }
 
     /** Null when the key is missing or JSON null (unlike [JSONObject.optDouble], which would yield 0.0/NaN). */
     private fun JSONObject.optDoubleOrNull(key: String): Double? =

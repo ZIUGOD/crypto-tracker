@@ -44,6 +44,21 @@ class CoinParserTest {
         assertEquals(3100.0, ethereum.high24h!!, 0.0)
     }
 
+    @Test
+    fun aCoinWithoutAUsablePriceDoesNotTakeTheOthersDown() {
+        val gecko = """
+            [{"id":"a","name":"A","symbol":"a","current_price":null},
+             {"id":"b","name":"B","symbol":"b"},
+             {"id":"c","name":"C","symbol":"c","current_price":0},
+             {"id":"d","name":"D","symbol":"d","current_price":2.0}]
+        """
+        val paprika = "[" + """{"id":"a-a","name":"A","symbol":"A","quotes":{}},""" +
+            """{"id":"b-b","name":"B","symbol":"B","quotes":{"USD":{"price":null}}},""" + paprikaJson("d-d", "D", 1) + "]"
+
+        assertEquals(listOf("d"), CoinParser.fromCoinGecko(gecko).map { it.id })
+        assertEquals(listOf("d"), CoinParser.fromCoinPaprika(paprika).map { it.id })
+    }
+
     private fun paprikaJson(id: String, symbol: String, rank: Int) = """
         {"id":"$id","name":"N","symbol":"$symbol","rank":$rank,
          "quotes":{"USD":{"price":60000.12,"volume_24h":500.0,"market_cap":1000.0,"percent_change_24h":1.5}}}
