@@ -2,7 +2,7 @@ name: Release to Google Play
 
 # The branch decides who gets the app:
 #   dev  -> closed and open tests
-#   main -> production (a share of the users first, see ROLLOUT_SHARE)
+#   main -> production, for everyone
 # What a version must meet for each branch is in RELEASE_CRITERIA.md; the parts a script can check block the upload.
 # A push that changes the app tests the code, builds the signed bundle and uploads it. Pushes that only touch texts,
 # pages or workflows release nothing. "Run workflow" (manual) builds the chosen branch and keeps the .aab as a
@@ -33,10 +33,6 @@ env:
   # Tracks of each branch, separated by commas: "alpha" is the closed test and "beta" the open one.
   # Any other branch has none, so it never uploads.
   PLAY_TRACKS: ${{ github.ref == 'refs/heads/main' && 'production' || github.ref == 'refs/heads/dev' && 'alpha,beta' || '' }}
-  # Production starts with this share of the users (0 to 1); raise it to everyone in the Play Console. Tests get
-  # everything at once, which Google Play wants written as "completed" with no share.
-  ROLLOUT_STATUS: ${{ github.ref == 'refs/heads/main' && 'inProgress' || 'completed' }}
-  ROLLOUT_SHARE: ${{ github.ref == 'refs/heads/main' && '0.2' || '' }}
   UPLOAD_KEY_ALIAS: key-cryptotracker
   # Play needs a number that always grows. 100 keeps it above every code uploaded by hand.
   VERSION_CODE_OFFSET: 100
@@ -61,7 +57,7 @@ jobs:
           node-version: "20"
       - name: Release criteria
         run: |
-          node --test scripts/release-check.test.mjs
+          node --test scripts/release-check.test.mjs scripts/coin-ids.test.mjs
           node scripts/release-check.mjs
       - name: Production gets only what testers had
         if: github.ref == 'refs/heads/main'
@@ -154,6 +150,5 @@ jobs:
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           mappingFile: app/build/outputs/mapping/release/mapping.txt
           tracks: ${{ env.PLAY_TRACKS }}
-          status: ${{ env.ROLLOUT_STATUS }}
-          userFraction: ${{ env.ROLLOUT_SHARE }}
+          status: completed # To everyone on the track, not to a share of them.
           whatsNewDirectory: distribution/whatsnew

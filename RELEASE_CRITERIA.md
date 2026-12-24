@@ -42,7 +42,8 @@ Everything above, and:
 - AdMob has no policy problem that this version would make worse, and the European consent message is published.
 - The owner has not asked to hold this version.
 
-Production starts with 20% of the users. After 1 to 2 days without new crashes, the owner raises it to 100%.
+Production goes to every user at once, as the owner decided on 2026-12-24. If something serious appears, halt the
+release in the Play Console and send a fix with a higher version.
 
 ## Who decides
 
