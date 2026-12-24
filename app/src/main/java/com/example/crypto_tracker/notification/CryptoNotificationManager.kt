@@ -1,8 +1,10 @@
 package com.example.crypto_tracker.notification
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
@@ -15,12 +17,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it
- * is ongoing (cannot be swiped away); in periodic mode it is an ordinary one that alerts on every post.
+ * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it is
+ * ongoing and quietly kept up to date; in periodic mode each one is a new message. Swiped away, it comes back in
+ * both, see [PriceDismissReceiver].
  * Pinned coins missing from the latest list are left out instead of keeping a stale price on screen.
  * The notification is re-posted on every update so its time always says when the prices were fetched.
  */
@@ -29,46 +32,63 @@ class CryptoNotificationManager(
     private val settings: NotificationSettingsStore = NotificationPreferences(baseContext)
 ) : PriceNotifier {
 
-    // Localized with the language chosen in Settings, also when running from the background worker.
-    private val context: Context = AppLocale.wrap(baseContext)
-    private val locale = context.resources.configuration.locales[0]
-    private val views = PriceNotificationViews(context, locale)
+    private val appContext: Context = baseContext.applicationContext
 
     private val systemManager =
-        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     init {
-        createNotificationChannel()
+        createNotificationChannel(AppLocale.wrap(appContext))
     }
 
-    override suspend fun prepare(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) {
-        withTimeoutOrNull(AppConfig.Notifications.LOGO_TIMEOUT_MS) {
-            CoinLogos.load(context, coins.filter { it.id in selectedCoinIds })
-        }
-    }
+    override fun canNotify(): Boolean = notificationAccess(appContext) == NotificationAccess.ALLOWED
 
     override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
         val pinned = coins.filter { it.id in selectedCoinIds }
-        if (pinned.isEmpty()) {
-            cancel()
-            return
-        }
-        val post = latestPost.incrementAndGet()
-        val fixed = settings.getMode() == NotificationMode.FIXED
-        // A periodic one is a new message each time and must show again.
-        notify(pinned, fetchedAtMillis, fixed, alertOnce = fixed)
-
-        // Prices never wait for logos: they are shown at once, and again with the logos if nothing newer came.
-        if (CoinLogos.missing(pinned).isEmpty()) return
-        logoScope.launch {
-            CoinLogos.load(context, pinned)
-            if (latestPost.get() == post) notify(pinned, fetchedAtMillis, fixed, alertOnce = true)
+        if (pinned.isEmpty()) return cancel()
+        val request = latestPost.begin()
+        scope.launch {
+            // Prices never wait for logos: they are shown at once, and again with the logos.
+            post(request, pinned, fetchedAtMillis)
+            if (CoinLogos.missing(pinned).isEmpty()) return@launch
+            CoinLogos.load(appContext, pinned)
+            post(request, pinned, fetchedAtMillis, isRepeat = true)
         }
     }
 
-    private fun notify(pinned: List<CryptoCoin>, fetchedAtMillis: Long, fixed: Boolean, alertOnce: Boolean) {
+    override suspend fun showAndWait(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) {
+        val pinned = coins.filter { it.id in selectedCoinIds }
+        if (pinned.isEmpty()) return cancel()
+        val request = latestPost.begin()
+        withContext(Dispatchers.Default) {
+            withTimeoutOrNull(AppConfig.Notifications.LOGO_TIMEOUT_MS) { CoinLogos.load(appContext, pinned) }
+            post(request, pinned, fetchedAtMillis)
+        }
+    }
+
+    override fun cancel() {
+        latestPost.begin { systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID) }
+    }
+
+    fun isShowing(): Boolean =
+        systemManager.activeNotifications.any { it.id == AppConfig.Notifications.SUMMARY_NOTIFICATION_ID }
+
+    /** @param isRepeat The same prices again, which must not alert a second time. */
+    private fun post(request: Int, pinned: List<CryptoCoin>, fetchedAtMillis: Long, isRepeat: Boolean = false) {
+        val notification = build(pinned, fetchedAtMillis, isRepeat)
+        latestPost.finish(request) {
+            systemManager.notify(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun build(pinned: List<CryptoCoin>, fetchedAtMillis: Long, isRepeat: Boolean): Notification {
+        // Localized on every post: the language may change while this object lives.
+        val context = AppLocale.wrap(appContext)
+        val locale = context.resources.configuration.locales[0]
+        val views = PriceNotificationViews(context, appContext, locale)
         val rows = pinned.map { notificationRow(it, locale) }
-        val notification = NotificationCompat.Builder(context, AppConfig.Notifications.CHANNEL_ID)
+        val fixed = settings.getMode() == NotificationMode.FIXED
+        return NotificationCompat.Builder(context, AppConfig.Notifications.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(plainTitle(rows))
             .setContentText(plainText(rows))
@@ -78,34 +98,33 @@ class CryptoNotificationManager(
             .setWhen(fetchedAtMillis)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOnlyAlertOnce(alertOnce)
+            .setOnlyAlertOnce(fixed || isRepeat) // A periodic one is a new message each time and must show again.
             .setOngoing(fixed)
-            .setAutoCancel(!fixed)
-            .setContentIntent(openAppIntent())
-            .addAction(0, context.getString(R.string.notification_action_refresh), refreshIntent())
+            .setContentIntent(openAppIntent(context))
+            .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PriceDismissReceiver::class.java))
+            .addAction(
+                0,
+                context.getString(R.string.notification_action_refresh),
+                broadcast(context, REQUEST_REFRESH, PriceRefreshReceiver::class.java)
+            )
             .build()
-        systemManager.notify(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID, notification)
-    }
-
-    override fun cancel() {
-        latestPost.incrementAndGet() // A post still waiting for logos must not bring it back.
-        systemManager.cancel(AppConfig.Notifications.SUMMARY_NOTIFICATION_ID)
     }
 
     /** Brings the existing app task forward instead of clearing it, so tapping never loses the user's place. */
-    private fun openAppIntent(): PendingIntent {
+    private fun openAppIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         return PendingIntent.getActivity(context, REQUEST_OPEN_APP, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun refreshIntent(): PendingIntent {
-        val intent = Intent(context, PriceRefreshReceiver::class.java)
-        return PendingIntent.getBroadcast(context, REQUEST_REFRESH, intent, PendingIntent.FLAG_IMMUTABLE)
+    private fun broadcast(context: Context, request: Int, receiver: Class<out BroadcastReceiver>): PendingIntent {
+        // In the foreground, so Android delivers it at once even when the app is closed.
+        val intent = Intent(context, receiver).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        return PendingIntent.getBroadcast(context, request, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun createNotificationChannel() {
+    private fun createNotificationChannel(context: Context) {
         val channel = NotificationChannel(
             AppConfig.Notifications.CHANNEL_ID,
             context.getString(R.string.notification_channel_name),
@@ -123,9 +142,10 @@ class CryptoNotificationManager(
     private companion object {
         const val REQUEST_OPEN_APP = 1
         const val REQUEST_REFRESH = 2
+        const val REQUEST_DISMISSED = 5
 
-        // Shared by every instance (screens and worker), as they all post the same notification.
-        val latestPost = AtomicInteger()
-        val logoScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        // Shared by every instance (screens, worker and receiver), as they all post the same notification.
+        val latestPost = LatestPost()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 }

@@ -39,6 +39,15 @@ fun formatPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, 
         NumberFormat.getCurrencyInstance(locale).also { it.currency = Currency.getInstance(currency.code) }
     }.format(value).replace(NBSP, "")
 
+/** The 24h change as it is shown, with two decimals: a tiny fall is no change, not a red "-0.00%". */
+fun roundedChange(percent: Double): Double = Math.round(percent * 100) / 100.0
+
+/** Signed change, e.g. "+2.50%". */
+fun formatChange(percent: Double, locale: Locale = Locale.US): String {
+    val shown = roundedChange(percent)
+    return (if (shown >= 0) "+" else "") + String.format(locale, "%.2f", shown) + "%"
+}
+
 /** Like [formatPrice] but never rounds, for a price typed by the user. */
 fun formatExactPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
     val format = NumberFormat.getCurrencyInstance(locale)

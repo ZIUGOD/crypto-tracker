@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.data.repository
 
+import android.os.SystemClock
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.InMemoryUsdRateStore
@@ -26,7 +27,7 @@ interface ICryptoRepository {
 internal class FetchedCoins(val coins: List<CryptoCoin>, val at: Long)
 
 /** Process-wide request state, shared by every [CryptoRepository] (screen and background worker). */
-class FetchState(val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
+class FetchState(val clock: () -> Long) {
     internal val mutex = Mutex()
     internal val primary = ProviderGuard(clock)
     internal val fallback = ProviderGuard(clock)
@@ -36,7 +37,8 @@ class FetchState(val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     internal val last = HashMap<PriceCurrency, FetchedCoins>()
 
     companion object {
-        val shared = FetchState()
+        /** This clock also counts while the phone sleeps; one that stops would take hours-old prices for new ones. */
+        val shared = FetchState(SystemClock::elapsedRealtime)
     }
 }
 

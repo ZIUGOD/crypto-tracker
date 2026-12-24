@@ -97,7 +97,7 @@ class NewsWorker(appContext: Context, params: WorkerParameters) : CoroutineWorke
             NewsRepository(NewsCachePreferences(applicationContext)),
             AndroidNewsNotifier(applicationContext)
         )
-        return if (done) Result.success() else Result.retry()
+        return if (done) Result.success() else retryOrWaitForNextRun()
     }
 }
 

@@ -27,6 +27,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.chartHeights
+import com.example.crypto_tracker.format.roundedChange
 
 /**
  * Trend of the last 24 hours. It shows shape only: exact values are in the stats below it, since
@@ -40,7 +41,7 @@ internal fun PriceChart(coin: CryptoCoin) {
         chartHeights(coin.priceHistory24h + coin.currentPrice)
     }
     // Same sign rule as the 24h change pill, so the two never disagree.
-    val color = if (coin.priceChangePercentage24h >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val color = if (roundedChange(coin.priceChangePercentage24h) >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     val description = stringResource(R.string.coin_chart_description, coin.name)
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

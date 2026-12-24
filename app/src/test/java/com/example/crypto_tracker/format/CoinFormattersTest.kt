@@ -63,4 +63,11 @@ class CoinFormattersTest {
         assertEquals("$0.1235", formatSmartPrice(0.123456))
         assertEquals("$47,170.12", formatSmartPrice(47170.1234))
     }
+
+    @Test
+    fun aTinyFallIsShownAsNoChange() {
+        assertEquals("+0.00%", formatChange(-0.004))
+        assertEquals("-0.01%", formatChange(-0.006))
+        assertEquals("+2,50%", formatChange(2.5, ptBr))
+    }
 }

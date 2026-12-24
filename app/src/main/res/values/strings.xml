@@ -128,7 +128,7 @@
     <string name="notification_mode_fixed">Fixed</string>
     <string name="notification_mode_periodic">Periodic</string>
     <string name="notification_mode_fixed_description">Stays in the notification bar and keeps your pinned prices up to date</string>
-    <string name="notification_mode_periodic_description">Arrives now and then and can be dismissed; nothing stays in the bar</string>
+    <string name="notification_mode_periodic_description">Updates and notifies you now and then, at the interval you choose</string>
     <string name="notification_interval_title">Time between notifications</string>
     <string name="notification_interval_description">Android may delay one by a few minutes to save battery</string>
     <string name="notification_interval_minutes">%1$d min</string>

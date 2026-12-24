@@ -23,7 +23,7 @@
 <tr><td>Cache of the last price list and of the last news headlines received (for offline use)</td><td>Market data APIs and the news feed</td><td>Only on your device</td></tr>
 <tr><td>Network technical data (for example, IP address) and advertising data (for example, the Android advertising ID)</td><td>Collected by third parties during requests and when ads are shown (section 4)</td><td>With those third parties</td></tr>
 </tbody></table></div>
-<p>The app does not request location, contacts, camera, microphone or files. The permissions it declares are: internet access, network state, notifications, vibration (only for touch feedback), and keeping the device awake (used to run the periodic price check).</p>
+<p>The app does not request location, contacts, camera, microphone or files. The permissions it declares are: internet access, network state, notifications, vibration (only for touch feedback), keeping the device awake and starting after a restart (both used for the periodic checks of prices, alerts and news). Libraries inside the app add others: the advertising ID and Android's ad services (Google AdMob), background tasks (Android WorkManager) and biometric unlock (Android's sign-in library, currently unused).</p>
 
 <h2>3. Purposes and legal bases</h2>
 <ul>

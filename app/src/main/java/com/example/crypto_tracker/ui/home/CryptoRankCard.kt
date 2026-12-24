@@ -56,7 +56,9 @@ import coil3.compose.AsyncImage
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatPrice
+import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.Haptic
@@ -257,11 +259,10 @@ private fun PriceText(price: String) {
 /** 24h change. Direction is conveyed by arrow + sign, never by color alone. */
 @Composable
 private fun ChangePill(percent: Double, locale: Locale) {
-    val isPositive = percent >= 0
-    val sign = if (isPositive) "+" else ""
+    val isPositive = roundedChange(percent) >= 0
     val arrow = if (isPositive) "▲" else "▼"
     // Formatting allocates; redo it only when the value or language changes, not on every recomposition.
-    val label = remember(percent, locale) { "$arrow $sign${String.format(locale, "%.2f", percent)}%" }
+    val label = remember(percent, locale) { "$arrow ${formatChange(percent, locale)}" }
 
     Surface(
         shape = CircleShape,

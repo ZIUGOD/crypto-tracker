@@ -33,15 +33,19 @@ interface NotificationPromptStore {
 
 /** Presentation contract for live-price notifications. */
 interface PriceNotifier {
-    /** Gets what the notification needs from the network, for callers whose process may end right after posting. */
-    suspend fun prepare(coins: List<CryptoCoin>, selectedCoinIds: Set<String>) = Unit
+    /** False while Android would not show the notification, so background work can skip fetching for it. */
+    fun canNotify(): Boolean = true
 
     /**
-     * Shows one notification with the selected coins, or removes it when there are none.
+     * Shows one notification with the selected coins, or removes it when there are none. Returns at once.
      *
      * @param fetchedAtMillis When the prices were fetched, shown as the time of the notification.
      */
     fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long)
+
+    /** The same, but returns only when it is on screen, for background work whose process may end right after. */
+    suspend fun showAndWait(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) =
+        showPortfolioNotification(coins, selectedCoinIds, fetchedAtMillis)
 
     /** Removes the price notification from the bar, e.g. when the user changes how it behaves. */
     fun cancel() = Unit

@@ -120,7 +120,7 @@
     <string name="notification_mode_fixed">Fixa</string>
     <string name="notification_mode_periodic">Periódica</string>
     <string name="notification_mode_fixed_description">Fica na barra de notificações e mantém os preços fixados sempre atualizados</string>
-    <string name="notification_mode_periodic_description">Chega de tempos em tempos e pode ser dispensada; nada fica na barra</string>
+    <string name="notification_mode_periodic_description">Atualiza e avisa de tempos em tempos, no intervalo que você escolher</string>
     <string name="notification_interval_title">Tempo entre as notificações</string>
     <string name="notification_interval_description">O Android pode atrasar uma notificação alguns minutos para economizar bateria</string>
     <string name="notification_interval_minutes">%1$d min</string>

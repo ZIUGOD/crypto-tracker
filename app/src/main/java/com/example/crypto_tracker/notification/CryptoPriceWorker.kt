@@ -8,7 +8,7 @@ import com.example.crypto_tracker.data.repository.appCryptoRepository
 
 /**
  * Background worker: refreshes the price notification for the pinned coins.
- * A failed fetch is reported as [Result.retry] so WorkManager backs off and tries again.
+ * A failed fetch is tried again a few times, see [retryOrWaitForNextRun].
  */
 class CryptoPriceWorker(
     appContext: Context,
@@ -20,11 +20,11 @@ class CryptoPriceWorker(
     private val pinnedStore: PinnedCoinsStore = NotificationPreferences(appContext)
 
     override suspend fun doWork(): Result =
-        if (syncPinnedPrices(repository, notifier, pinnedStore)) Result.success() else Result.retry()
+        if (syncPinnedPrices(repository, notifier, pinnedStore)) Result.success() else retryOrWaitForNextRun()
 }
 
 /**
- * One sync pass. With nothing pinned it does no network call at all.
+ * One sync pass. With nothing pinned, or while notifications are blocked, it does no network call at all.
  * @return false when the fetch failed and should be retried.
  */
 internal suspend fun syncPinnedPrices(
@@ -32,15 +32,13 @@ internal suspend fun syncPinnedPrices(
     notifier: PriceNotifier,
     pinnedStore: PinnedCoinsStore
 ): Boolean {
-    val pinned = pinnedStore.getSelectedCoinIds()
-    if (pinned.isEmpty()) return true
+    if (pinnedStore.getSelectedCoinIds().isEmpty() || !notifier.canNotify()) return true
 
     return repository.fetchTopCryptos().fold(
         onSuccess = { coins ->
             if (coins.isNotEmpty()) {
-                val fetchedAt = System.currentTimeMillis()
-                notifier.prepare(coins, pinned)
-                notifier.showPortfolioNotification(coins, pinned, fetchedAt)
+                // Read again: the user may have unpinned a coin while the prices were on their way.
+                notifier.showAndWait(coins, pinnedStore.getSelectedCoinIds(), System.currentTimeMillis())
             }
             true
         },

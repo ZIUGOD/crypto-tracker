@@ -7,6 +7,7 @@ import android.os.Build
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.RemoteViews
@@ -21,7 +22,12 @@ import java.util.Locale
  * Layouts of the price notification. Closed: the first coin large (logo, price, change, trend) and a small line with
  * the time and the other coins. Open: a row per coin, or a wide chart with the day's range when there is only one.
  */
-internal class PriceNotificationViews(private val context: Context, private val locale: Locale) {
+internal class PriceNotificationViews(
+    private val context: Context,
+    /** Follows the system, while [context] is a copy that keeps the theme and text size it was made with. */
+    private val systemContext: Context,
+    private val locale: Locale
+) {
 
     /** A color for each system theme, since the theme can change while the notification is on screen. */
     private class ThemedColor(val day: Int, val night: Int)
@@ -31,9 +37,8 @@ internal class PriceNotificationViews(private val context: Context, private val 
     private val rising = themedColor(R.color.notification_rising)
     private val falling = themedColor(R.color.notification_falling)
 
-    // Asked on every post: [context] is a copy that keeps the theme it was created with.
     private val isNight: Boolean
-        get() = context.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        get() = systemContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
     fun collapsed(coins: List<CryptoCoin>, rows: List<NotificationRow>, fetchedAtMillis: Long): RemoteViews {
@@ -98,7 +103,7 @@ internal class PriceNotificationViews(private val context: Context, private val 
             hasDot = !sharesLine // A small chart may be squeezed, which would turn the dot into an oval.
         )
         val fits = !sharesLine ||
-            context.applicationContext.resources.configuration.fontScale <= AppConfig.Notifications.CHART_MAX_FONT_SCALE
+            systemContext.resources.configuration.fontScale <= AppConfig.Notifications.CHART_MAX_FONT_SCALE
         val hasTrend = AppConfig.Notifications.SHOW_CHART && fits && coin.priceHistory24h.isNotEmpty()
         // On a shared line it keeps its place when hidden, so prices and changes stay in columns.
         val hidden = if (sharesLine) View.INVISIBLE else View.GONE
@@ -119,7 +124,10 @@ internal class PriceNotificationViews(private val context: Context, private val 
 
     /** "Bitcoin · 12:50 PM", or "12:50 PM · ETH +4.15% · SOL -3.20%": the time first, so a long line never cuts it. */
     private fun details(rows: List<NotificationRow>, fetchedAtMillis: Long): CharSequence {
-        val time = DateFormat.getTimeFormat(context).format(Date(fetchedAtMillis))
+        // Prices from another day (offline) also say which one.
+        val clock = DateFormat.getTimeFormat(context).format(Date(fetchedAtMillis))
+        val time = if (DateUtils.isToday(fetchedAtMillis)) clock
+        else "${DateFormat.getDateFormat(context).format(Date(fetchedAtMillis))} $clock"
         if (rows.size == 1) return "${rows.first().name} · $time"
         return SpannableStringBuilder(time).apply {
             rows.drop(1).forEach { row ->

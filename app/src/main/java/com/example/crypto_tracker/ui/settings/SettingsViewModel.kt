@@ -144,10 +144,12 @@ class SettingsViewModel(
 
     /** @param language The language to use, or null to follow the device. */
     fun setLanguage(language: AppLanguage?) {
+        val before = languageStore.getLanguage()
         if (language == null) languageStore.setAutomatic() else languageStore.setLanguage(language)
         _uiState.update {
             it.copy(language = languageStore.getLanguage(), isLanguageAutomatic = languageStore.isAutomatic())
         }
+        if (languageStore.getLanguage() != before) renewFixedNotification()
     }
 
     /**
@@ -160,8 +162,12 @@ class SettingsViewModel(
         if (currency == null) currencyStore.setAutomatic() else currencyStore.setCurrency(currency)
         val after = currencyStore.getCurrency()
         _uiState.update { it.copy(currency = after, isCurrencyAutomatic = currencyStore.isAutomatic()) }
-        val fixed = _uiState.value.notificationMode == NotificationMode.FIXED
-        if (after != before && fixed && hasPinnedCoins()) priceSync.refreshNow()
+        if (after != before) renewFixedNotification()
+    }
+
+    /** The one on screen was written in the old language or currency. */
+    private fun renewFixedNotification() {
+        if (_uiState.value.notificationMode == NotificationMode.FIXED && hasPinnedCoins()) priceSync.refreshNow()
     }
 
     /**

@@ -130,9 +130,6 @@ class HomeViewModel(
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
-    private val timeFormat = SimpleDateFormat(AppConfig.Timing.LAST_UPDATED_TIME_PATTERN, Locale.getDefault())
-    private val dateTimeFormat = SimpleDateFormat(AppConfig.Timing.CACHED_DATE_TIME_PATTERN, Locale.getDefault())
-
     private val _uiState = MutableStateFlow<HomeUiState>(cache.load()?.toStaleState() ?: HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -286,9 +283,11 @@ class HomeViewModel(
 
     /**
      * Fixed mode: the app refreshes the ongoing notification whenever it has new prices. Periodic mode: only the
-     * background job posts, on its own interval, so browsing the app never produces notifications.
+     * background job posts, on its own interval, so browsing the app never produces notifications. Unpinning the
+     * last coin removes the notification in both.
      */
     private fun updateNotification(prices: HomeUiState.Success, pinned: Set<String>) {
+        if (pinned.isEmpty()) return notifier.cancel()
         if (notificationSettings.getMode() != NotificationMode.FIXED) return
         notifier.showPortfolioNotification(prices.coins, pinned, prices.fetchedAtMillis)
     }
@@ -341,7 +340,9 @@ class HomeViewModel(
     private fun timeLabel(millis: Long): String {
         val day = SimpleDateFormat("yyyyMMdd", Locale.US)
         val sameDay = day.format(Date(millis)) == day.format(Date(now()))
-        return (if (sameDay) timeFormat else dateTimeFormat).format(Date(millis))
+        val pattern = if (sameDay) AppConfig.Timing.LAST_UPDATED_TIME_PATTERN else AppConfig.Timing.CACHED_DATE_TIME_PATTERN
+        // Made each time: the language or the time zone may have changed since the last one.
+        return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(millis))
     }
 
     private fun CachedCoins.toStaleState() =

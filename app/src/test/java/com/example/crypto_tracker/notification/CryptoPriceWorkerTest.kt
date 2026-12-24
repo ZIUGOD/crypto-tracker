@@ -66,4 +66,38 @@ class CryptoPriceWorkerTest {
         assertFalse(ok)
         assertTrue(notifier.shown.isEmpty())
     }
+
+    @Test
+    fun blockedNotifications_makeNoNetworkCall() = runTest {
+        val repo = FakeRepository(Result.success(coins))
+        val blocked = object : PriceNotifier {
+            override fun canNotify() = false
+            override fun showPortfolioNotification(coins: List<CryptoCoin>, selectedCoinIds: Set<String>, fetchedAtMillis: Long) =
+                error("must not post")
+        }
+
+        assertTrue(syncPinnedPrices(repo, blocked, FakeStore(setOf("bitcoin"))))
+        assertEquals(0, repo.calls)
+    }
+
+    @Test
+    fun aCoinUnpinnedDuringTheFetch_isNotPosted() = runTest {
+        var pinned = setOf("bitcoin", "ethereum")
+        val store = object : PinnedCoinsStore {
+            override fun hasSelection() = true
+            override fun getSelectedCoinIds() = pinned
+            override fun setSelectedCoinIds(coinIds: Set<String>) = Unit
+        }
+        val repo = object : ICryptoRepository {
+            override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+                pinned = setOf("ethereum") // The user acts while the request is on its way.
+                return Result.success(coins)
+            }
+        }
+        val notifier = FakeNotifier()
+
+        syncPinnedPrices(repo, notifier, store)
+
+        assertEquals(listOf(setOf("ethereum")), notifier.shown)
+    }
 }

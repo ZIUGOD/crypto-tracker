@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.config.AppConfig
 import com.google.android.gms.ads.AdListener
@@ -80,10 +81,10 @@ fun BannerAdView(
         }
     }
 
-    // Only the visible screen's banner runs; the others are paused.
-    DisposableEffect(screen) {
+    // Only the visible screen's banner runs, and only with the app in the foreground.
+    LifecycleResumeEffect(screen) {
         adView.resume()
-        onDispose { adView.pause() }
+        onPauseOrDispose { adView.pause() }
     }
 
     Box(

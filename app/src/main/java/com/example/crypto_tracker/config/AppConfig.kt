@@ -195,6 +195,9 @@ object AppConfig {
         const val BACKGROUND_SYNC_INTERVAL_MINUTES = 15L
 
         /** Unique work names: the periodic sync (only scheduled while a coin is pinned) and the manual refresh. */
+        /** Quick retries of a failed background fetch, before waiting for its next regular run. */
+        const val MAX_SYNC_RETRIES = 3
+
         const val PERIODIC_SYNC_WORK_NAME = "CryptoPriceSyncWork"
         const val REFRESH_WORK_NAME = "CryptoPriceRefreshWork"
 
@@ -290,6 +293,9 @@ object AppConfig {
 
         /** The background job waits at most this long for coin logos; a missing one shows the coin's letter. */
         const val LOGO_TIMEOUT_MS = 5_000L
+
+        /** How long the price notification stays away after the user swipes it. Android gives this less than 10 s. */
+        const val RETURN_DELAY_MS = 3_000L
 
         /** The single notification that summarizes every pinned coin. */
         const val SUMMARY_NOTIFICATION_ID = 2000

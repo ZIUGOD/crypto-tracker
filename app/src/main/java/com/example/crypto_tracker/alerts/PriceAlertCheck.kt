@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.repository.CoinPriceRepository
 import com.example.crypto_tracker.data.repository.CoinPriceSource
+import com.example.crypto_tracker.notification.retryOrWaitForNextRun
 import java.util.concurrent.TimeUnit
 
 /** Tells the user that an alert was reached. */
@@ -63,7 +64,7 @@ class PriceAlertWorker(appContext: Context, params: WorkerParameters) : Coroutin
         val done = checkPriceAlerts(store, CoinPriceRepository(), AndroidPriceAlertNotifier(applicationContext))
         // The last alert may just have fired: nothing left to check for.
         if (!store.hasActive) WorkManagerPriceAlertSync(applicationContext).update()
-        return if (done) Result.success() else Result.retry()
+        return if (done) Result.success() else retryOrWaitForNextRun()
     }
 }
 

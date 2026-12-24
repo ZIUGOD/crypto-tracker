@@ -392,4 +392,18 @@ class SettingsViewModelTest {
         vm.setCurrency(PriceCurrency.USD)
         assertEquals(0, sync.refreshes)
     }
+
+    @Test
+    fun changingTheLanguage_renewsTheFixedNotificationOnly() {
+        val vm = notificationViewModel()
+        vm.setLanguage(AppLanguage.PORTUGUESE_BRAZIL)
+        assertEquals(1, sync.refreshes)
+
+        vm.setLanguage(AppLanguage.PORTUGUESE_BRAZIL) // The same one again
+        assertEquals(1, sync.refreshes)
+
+        vm.setNotificationMode(NotificationMode.PERIODIC)
+        vm.setLanguage(AppLanguage.Default)
+        assertEquals(1, sync.refreshes)
+    }
 }

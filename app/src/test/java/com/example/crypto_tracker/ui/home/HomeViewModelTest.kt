@@ -32,6 +32,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.TimeZone
 
 class HomeViewModelTest {
 
@@ -69,6 +70,9 @@ class HomeViewModelTest {
             shown += selectedCoinIds
             times += fetchedAtMillis
         }
+
+        var cancels = 0
+        override fun cancel() { cancels++ }
     }
 
     private fun coin(id: String, rank: Int) = CryptoCoin(id, rank, id.uppercase(), id, 100.0, 1.0)
@@ -622,5 +626,41 @@ class HomeViewModelTest {
         assertEquals(false, online.isStale)
         assertTrue(online.coins.all { it.currency == PriceCurrency.BRL })
         vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun unpinningTheLastCoin_removesTheNotificationInBothModes() = runTest(dispatcher) {
+        for (mode in NotificationMode.entries) {
+            val before = notifier.cancels
+            val vm = HomeViewModel(
+                repository, FakeStore(setOf("coin1")), notifier, appActive,
+                notificationSettings = InMemoryNotificationSettings(mode)
+            )
+            vm.settle()
+
+            vm.togglePinned("coin1")
+
+            assertEquals(mode.name, before + 1, notifier.cancels)
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun theTimeOfThePricesFollowsTheCurrentTimeZone() = runTest(dispatcher) {
+        val original = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+            val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, now = { 1_766_563_200_000L }) // 08:00 UTC
+            vm.settle()
+            assertTrue((vm.uiState.value as HomeUiState.Success).lastUpdated.startsWith("08:00"))
+
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT-3"))
+            vm.refresh()
+            vm.settle()
+            assertTrue((vm.uiState.value as HomeUiState.Success).lastUpdated.startsWith("05:00"))
+            vm.viewModelScope.cancel()
+        } finally {
+            TimeZone.setDefault(original)
+        }
     }
 }

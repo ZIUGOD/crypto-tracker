@@ -4,8 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
@@ -57,12 +59,19 @@ class WorkManagerPriceSync(
         }
     }
 
-    /** Runs the sync once, as soon as there is a network. A tap while one is already queued is ignored. */
+    /** Runs the sync once, as soon as there is a network. Takes the place of one that failed and is waiting to retry. */
     override fun refreshNow() {
         val request = OneTimeWorkRequestBuilder<CryptoPriceWorker>().setConstraints(needsNetwork).build()
-        workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.KEEP, request)
+        workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 }
+
+/**
+ * The answer of a background job whose fetch failed: a few quick retries, then the next regular run. Without the
+ * limit the wait doubles for as long as a failure lasts, and prices would stay old long after it ended.
+ */
+internal fun CoroutineWorker.retryOrWaitForNextRun(): ListenableWorker.Result =
+    if (runAttemptCount < AppConfig.Timing.MAX_SYNC_RETRIES) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
 
 /** Receives the notification's Refresh action. */
 class PriceRefreshReceiver : BroadcastReceiver() {
