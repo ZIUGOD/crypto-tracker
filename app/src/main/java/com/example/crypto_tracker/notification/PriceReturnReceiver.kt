@@ -12,12 +12,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Brings the price notification back shortly after the user swiped it away, in both modes. The way to be rid of it
- * is to unpin the coins. Works with the app closed, since Android starts the process for the broadcast.
+ * Brings the price notification back, in both modes, shortly after the user swiped it away, the phone restarted or
+ * the app was updated (Android removes it in all three). The way to be rid of it is to unpin the coins. Works with
+ * the app closed, since Android starts the process for the broadcast.
  */
-class PriceDismissReceiver : BroadcastReceiver() {
+class PriceReturnReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
+        // Only the swipe comes without an action. After the others the saved prices may be hours old: ask for new ones.
+        if (intent.action != null && NotificationPreferences(app).getSelectedCoinIds().isNotEmpty()) {
+            WorkManagerPriceSync(app).refreshNow()
+        }
         val result = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {

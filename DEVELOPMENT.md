@@ -43,7 +43,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | News feed, topics, refresh interval | `AppConfig.News`; parsing in `data/repository/NewsParser.kt` (pure, unit-tested); the screen only renders `NewsViewModel` state |
 | Fixed vs periodic notification | `NotificationMode` + `NotificationSettingsStore`; section in `ui/settings/NotificationSection.kt`; intervals in `AppConfig.Notifications` |
 | Look of the price notification | `notification/PriceNotificationViews.kt` (what goes where), `NotificationArt.kt` (logos and chart as bitmaps), `NotificationText.kt` (texts); layouts `res/layout/notification_*.xml`, colors and sizes in `res/values/colors.xml` and `dimens.xml`; switches in `AppConfig.Notifications` |
-| The notification coming back after a swipe | `notification/PriceDismissReceiver.kt`; delay in `AppConfig.Notifications.RETURN_DELAY_MS` |
+| The notification coming back after a swipe | `notification/PriceReturnReceiver.kt`; delay in `AppConfig.Notifications.RETURN_DELAY_MS` |
 | Pin/notification rules | `HomeViewModel` (`togglePinned`); the top coin starts pinned until the user changes it (`AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS`) |
 | Price alerts | Rules in `alerts/PriceAlertCheck.kt`; limits in `AppConfig.Alerts`. Prices are fetched by coin id (`CoinPriceRepository`), never from the list on screen, so any coin CoinGecko knows can have an alert |
 | "Notifications are off" card and reminder | State: `HomeViewModel.onNotificationAccessChecked`; UI: `ui/home/NotificationReminder.kt`; system checks: `notification/NotificationAccess.kt` |

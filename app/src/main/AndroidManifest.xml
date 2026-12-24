@@ -50,10 +50,16 @@
             android:name=".notification.PriceRefreshReceiver"
             android:exported="false" />
 
-        <!-- Told by Android when the user swipes the price notification away; only this app can send to it. -->
+        <!-- Told when the user swipes the price notification away, the phone restarts or the app is updated.
+             Only Android and this app can send to it. -->
         <receiver
-            android:name=".notification.PriceDismissReceiver"
-            android:exported="false" />
+            android:name=".notification.PriceReturnReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

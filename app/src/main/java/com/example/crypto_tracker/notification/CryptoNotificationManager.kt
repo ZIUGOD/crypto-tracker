@@ -23,7 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it is
  * ongoing and quietly kept up to date; in periodic mode each one is a new message. Swiped away, it comes back in
- * both, see [PriceDismissReceiver].
+ * both, see [PriceReturnReceiver].
  * Pinned coins missing from the latest list are left out instead of keeping a stale price on screen.
  * The notification is re-posted on every update so its time always says when the prices were fetched.
  */
@@ -101,7 +101,7 @@ class CryptoNotificationManager(
             .setOnlyAlertOnce(fixed || isRepeat) // A periodic one is a new message each time and must show again.
             .setOngoing(fixed)
             .setContentIntent(openAppIntent(context))
-            .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PriceDismissReceiver::class.java))
+            .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PriceReturnReceiver::class.java))
             .addAction(
                 0,
                 context.getString(R.string.notification_action_refresh),
