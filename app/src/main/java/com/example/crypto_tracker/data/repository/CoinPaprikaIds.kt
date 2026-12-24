@@ -34,6 +34,7 @@ internal val coinGeckoIdByPaprikaId: Map<String, String> = mapOf(
     "atom-cosmos" to "cosmos",
     "ausd-agora-dollar" to "agora-dollar",
     "avax-avalanche" to "avalanche-2",
+    "avusd-avant-usd" to "avant-usd",
     "awe-awe-network" to "stp-network",
     "axs-axie-infinity" to "axie-infinity",
     "aztec-aztec" to "aztec",
