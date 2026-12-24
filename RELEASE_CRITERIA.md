@@ -7,7 +7,7 @@ down in the release issue.
 The items marked 🤖 are checked by the release workflow, which uploads nothing when one fails. The others are
 checked by whoever prepares the version, who writes the result in the release issue.
 
-## To `dev`: closed and open tests
+## To `dev`: internal, closed and open tests
 
 **Works**
 - 🤖 Every unit test passes and lint has no errors.

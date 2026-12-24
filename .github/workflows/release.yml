@@ -1,7 +1,7 @@
 name: Release to Google Play
 
 # The branch decides who gets the app:
-#   dev  -> closed and open tests
+#   dev  -> internal, closed and open tests
 #   main -> production, for everyone
 # What a version must meet for each branch is in RELEASE_CRITERIA.md; the parts a script can check block the upload.
 # A push that changes the app tests the code, builds the signed bundle and uploads it. Pushes that only touch texts,
@@ -30,9 +30,9 @@ on:
 
 env:
   PLAY_PACKAGE: com.cryptotrackerapp
-  # Tracks of each branch, separated by commas: "alpha" is the closed test and "beta" the open one.
+  # Tracks of each branch, separated by commas: "internal" reaches its few testers first, "alpha" is the closed test and "beta" the open one.
   # Any other branch has none, so it never uploads.
-  PLAY_TRACKS: ${{ github.ref == 'refs/heads/main' && 'production' || github.ref == 'refs/heads/dev' && 'alpha,beta' || '' }}
+  PLAY_TRACKS: ${{ github.ref == 'refs/heads/main' && 'production' || github.ref == 'refs/heads/dev' && 'internal,alpha,beta' || '' }}
   UPLOAD_KEY_ALIAS: key-cryptotracker
   # Play needs a number that always grows. 100 keeps it above every code uploaded by hand.
   VERSION_CODE_OFFSET: 100

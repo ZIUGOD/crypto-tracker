@@ -24,7 +24,7 @@ body:
     attributes:
       label: Tests, then production
       options:
-        - label: "`dev` pushed and its release workflow passed (closed and open tests)"
+        - label: "`dev` pushed and its release workflow passed (internal, closed and open tests)"
         - label: The test version was installed from the Play Store and tried on a real phone
         - label: "Every item for `main` in RELEASE_CRITERIA.md is met"
         - label: "`dev` merged into `main` and its release workflow passed (production)"
