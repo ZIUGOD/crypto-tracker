@@ -41,8 +41,11 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
+import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.components.switchHaptic
 
 /**
  * Home screen: top coins ranked by market cap, with expandable cards and per-coin notification pins.
@@ -76,14 +79,19 @@ fun HomeScreen(
         onPauseOrDispose {}
     }
 
-    LaunchedEffect(viewModel) {
+    val haptics = rememberHaptics()
+    LaunchedEffect(viewModel, haptics) {
         viewModel.events.collect { event ->
             when (event) {
-                is HomeEvent.PinLimitReached -> Toast.makeText(
-                    context,
-                    resources.getString(R.string.home_pin_limit_reached, event.max),
-                    Toast.LENGTH_SHORT
-                ).show()
+                is HomeEvent.PinChanged -> haptics.perform(switchHaptic(event.pinned))
+                is HomeEvent.PinLimitReached -> {
+                    haptics.perform(Haptic.REJECT)
+                    Toast.makeText(
+                        context,
+                        resources.getString(R.string.home_pin_limit_reached, event.max),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

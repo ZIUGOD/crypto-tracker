@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.ui.components.rememberHaptics
 
 /** One radio row of a choice list (theme fallback list, language dialog). */
 @Composable
@@ -22,10 +24,18 @@ internal fun OptionRow(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val haptics = rememberHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .selectable(
+                selected = selected,
+                onClick = {
+                    if (!selected) haptics.perform(Haptic.SELECT)
+                    onClick()
+                },
+                role = Role.RadioButton
+            )
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

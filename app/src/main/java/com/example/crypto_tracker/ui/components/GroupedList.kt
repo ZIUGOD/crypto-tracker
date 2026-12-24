@@ -166,30 +166,52 @@ fun SwitchCard(
     onCheckedChange: (Boolean) -> Unit,
     shape: Shape = groupedShape(0, 1)
 ) {
+    val haptics = rememberHaptics()
     GroupCard(shape = shape) {
         PreferenceRow(
             icon = icon,
             title = title,
             description = description,
             // Toggle semantics sit on the row, so the switch itself takes no click of its own.
-            modifier = Modifier.toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch),
+            modifier = Modifier.toggleable(
+                value = checked,
+                onValueChange = {
+                    haptics.perform(switchHaptic(it))
+                    onCheckedChange(it)
+                },
+                role = Role.Switch
+            ),
             trailing = { AppSwitch(checked = checked, onCheckedChange = null) }
         )
     }
 }
 
-/** Material 3 switch with an icon in the thumb: [checkedIcon] while on, [uncheckedIcon] (if any) while off. */
+/** What turning a switch to [on] feels like. */
+fun switchHaptic(on: Boolean): Haptic = if (on) Haptic.SWITCH_ON else Haptic.SWITCH_OFF
+
+/**
+ * Material 3 switch with an icon in the thumb: [checkedIcon] while on, [uncheckedIcon] (if any) while off.
+ *
+ * @param hapticOnTap False when the change may be refused: the caller then plays the feedback once it knows.
+ */
 @Composable
 fun AppSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     checkedIcon: ImageVector = Icons.Default.Check,
-    uncheckedIcon: ImageVector? = null
+    uncheckedIcon: ImageVector? = null,
+    hapticOnTap: Boolean = true
 ) {
+    val haptics = rememberHaptics()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = onCheckedChange?.let { change ->
+            {
+                if (hapticOnTap) haptics.perform(switchHaptic(it))
+                change(it)
+            }
+        },
         modifier = modifier,
         thumbContent = (if (checked) checkedIcon else uncheckedIcon)?.let { icon ->
             {

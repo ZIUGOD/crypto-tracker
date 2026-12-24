@@ -37,8 +37,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.home.HomeError
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -82,6 +84,7 @@ fun NewsScreen(
 /** Bitcoin first and always there; picking another coin is what loads its news. */
 @Composable
 private fun TopicChips(topics: List<NewsTopic>, selectedId: String, onSelected: (String) -> Unit) {
+    val haptics = rememberHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -92,7 +95,10 @@ private fun TopicChips(topics: List<NewsTopic>, selectedId: String, onSelected: 
         topics.forEach { topic ->
             FilterChip(
                 selected = topic.id == selectedId,
-                onClick = { onSelected(topic.id) },
+                onClick = {
+                    if (topic.id != selectedId) haptics.perform(Haptic.SELECT)
+                    onSelected(topic.id)
+                },
                 label = { Text(topic.name) }
             )
         }

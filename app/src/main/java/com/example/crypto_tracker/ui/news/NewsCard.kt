@@ -54,11 +54,13 @@ import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.isAppDark
 import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.openInBrowser
+import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.home.CollapseBar
 import com.example.crypto_tracker.ui.home.CollapseFadeSpec
 import com.example.crypto_tracker.ui.home.CollapseSizeSpec
 import com.example.crypto_tracker.ui.home.ExpandFadeSpec
 import com.example.crypto_tracker.ui.home.ExpandSizeSpec
+import com.example.crypto_tracker.ui.home.expandHaptic
 
 /** Longest headline shown in the closed card; longer ones end in an ellipsis (the open card shows it all). */
 private const val CLOSED_TITLE_MAX_LINES = 3
@@ -78,19 +80,24 @@ internal fun NewsCard(
     onToggleExpand: () -> Unit,
     shape: Shape
 ) {
+    val haptics = rememberHaptics()
+    val toggleExpand = {
+        haptics.perform(expandHaptic(expanding = !isExpanded))
+        onToggleExpand()
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            NewsCardSummary(article, topic, logoUrl, isExpanded, nowMillis, onToggleExpand)
+            NewsCardSummary(article, topic, logoUrl, isExpanded, nowMillis, toggleExpand)
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                NewsCardDetails(article, onCollapse = onToggleExpand)
+                NewsCardDetails(article, onCollapse = toggleExpand)
             }
         }
     }

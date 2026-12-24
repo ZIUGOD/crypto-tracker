@@ -35,6 +35,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Appearance modes (Auto, Light, Dark, OLED) | `ThemeMode` in `data/preferences/ThemePreferences.kt`; picker: `ui/settings/ThemeSection.kt` |
 | Type scale / figures | `ui/theme/Type.kt` (Material 3 defaults; `FinancialText` uses tabular digits) |
 | Cards, section headers, switches | `ui/components/GroupedList.kt` |
+| Touch feedback (haptics) | `ui/components/Haptics.kt`: pick a `Haptic` by what the user did and play it with `rememberHaptics()`. `AppSwitch`, `SwitchCard` and `OptionRow` already do it. Strength of the composed effects: `AppConfig.Haptics` |
 | Corner radii, spacing, content width | `AppConfig.Design` |
 | Provider JSON mapping | `data/repository/CoinParser.kt` (pure, unit-tested) |
 | Coin blurbs | `data/repository/CoinDescriptions.kt` |

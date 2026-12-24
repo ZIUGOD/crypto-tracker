@@ -343,6 +343,24 @@ class HomeViewModelTest {
         vm.viewModelScope.cancel()
     }
 
+    @Test
+    fun pinningAndUnpinning_tellTheScreenWhatHappened() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(setOf("coin1")))
+        vm.settle()
+        val events = mutableListOf<HomeEvent>()
+        val job = launch(dispatcher) { vm.events.collect { events += it } }
+        dispatcher.scheduler.runCurrent()
+
+        vm.togglePinned("coin5")
+        dispatcher.scheduler.runCurrent()
+        vm.togglePinned("coin5")
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(listOf(HomeEvent.PinChanged(pinned = true), HomeEvent.PinChanged(pinned = false)), events)
+        job.cancel()
+        vm.viewModelScope.cancel()
+    }
+
     private class FakePriceSync : PriceSync {
         val states = mutableListOf<Boolean>()
         override fun setEnabled(enabled: Boolean) {

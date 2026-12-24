@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.ui.components.rememberHaptics
 
 private val SegmentPadding = 4.dp
 
@@ -39,6 +41,7 @@ internal fun <T> ChoicePicker(
     val labelStyle = MaterialTheme.typography.labelLarge
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val haptics = rememberHaptics()
     val widestLabel: Dp = with(density) {
         labels.maxOf { textMeasurer.measure(it, labelStyle, maxLines = 1).size.width }.toDp()
     }
@@ -66,7 +69,10 @@ internal fun <T> ChoicePicker(
                     val isSelected = option == selected
                     SegmentedButton(
                         selected = isSelected,
-                        onClick = { onSelected(option) },
+                        onClick = {
+                            if (!isSelected) haptics.perform(Haptic.SELECT)
+                            onSelected(option)
+                        },
                         shape = SegmentedButtonDefaults.itemShape(index, labels.size),
                         contentPadding = PaddingValues(horizontal = SegmentPadding),
                         icon = { if (showIcon) SegmentedButtonDefaults.Icon(isSelected) }

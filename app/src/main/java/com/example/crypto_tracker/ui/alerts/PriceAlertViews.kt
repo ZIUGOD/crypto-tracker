@@ -36,9 +36,11 @@ import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.GroupCard
+import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.PreferenceRow
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.components.rememberHaptics
 
 /** "Rises to $100,000.00". */
 @Composable
@@ -139,6 +141,7 @@ private fun AlertRow(
 ) {
     val condition = alertCondition(alert.direction, alert.target, alert.currency)
     val switchLabel = stringResource(R.string.alert_switch, alert.name, condition)
+    val haptics = rememberHaptics()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -160,7 +163,12 @@ private fun AlertRow(
             onCheckedChange = { onActiveChange(alert, it) },
             modifier = Modifier.semantics { contentDescription = switchLabel }
         )
-        IconButton(onClick = { onDelete(alert) }) {
+        IconButton(
+            onClick = {
+                haptics.perform(Haptic.REMOVE)
+                onDelete(alert)
+            }
+        ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
                 contentDescription = stringResource(R.string.alert_delete, alert.name, condition),

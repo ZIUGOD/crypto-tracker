@@ -79,6 +79,7 @@ internal fun Throwable.toHomeError(): HomeError = when (this) {
 /** One-off messages for the UI (shown once, never re-delivered on recomposition). */
 sealed interface HomeEvent {
     data class PinLimitReached(val max: Int) : HomeEvent
+    data class PinChanged(val pinned: Boolean) : HomeEvent
 }
 
 /** What the Home screen has to ask the user about notifications right now. */
@@ -192,10 +193,14 @@ class HomeViewModel(
         val current = pinnedCoinsStillListed()
         val max = AppConfig.Notifications.MAX_NOTIFIED_COINS
         when {
-            coinId in current -> savePinned(current - coinId)
+            coinId in current -> {
+                savePinned(current - coinId)
+                _events.tryEmit(HomeEvent.PinChanged(pinned = false))
+            }
             current.size >= max -> _events.tryEmit(HomeEvent.PinLimitReached(max))
             else -> {
                 savePinned(current + coinId)
+                _events.tryEmit(HomeEvent.PinChanged(pinned = true))
                 remindIfNotificationsBlocked()
             }
         }

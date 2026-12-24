@@ -16,6 +16,12 @@ import com.example.crypto_tracker.data.model.PriceCurrency
  */
 object AppConfig {
 
+    // Strength (0 to 1) of the touch effects the app composes itself; the others are tuned by the phone (Haptics.kt)
+    object Haptics {
+        const val MOVEMENT_SCALE = 0.35f
+        const val TICK_SCALE = 0.4f
+    }
+
     // Layout and motion of the Material You design (colors live in ui/theme)
     object Design {
         /** Ask for the display's fastest refresh rate (90/120 Hz) instead of letting the system pick 60 Hz. */

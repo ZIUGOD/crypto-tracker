@@ -32,7 +32,9 @@ import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatSmartPrice
+import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.rememberHaptics
 
 /**
  * Asks for the price of a new alert. The line under the field repeats how the number was understood
@@ -50,7 +52,13 @@ internal fun PriceAlertDialog(
     val target = parsePriceInput(text, locale)
     val isSamePrice = isPriceRecent && target == coin.currentPrice
     val isValid = target != null && !isSamePrice
-    val create = { if (target != null && isValid) onCreate(target) }
+    val haptics = rememberHaptics()
+    val create = {
+        if (target != null && isValid) {
+            haptics.perform(Haptic.CONFIRM)
+            onCreate(target)
+        }
+    }
 
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }

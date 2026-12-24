@@ -57,7 +57,9 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatPrice
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CoinBadge
+import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.theme.FinancialText
 import java.util.Locale
 
@@ -71,6 +73,9 @@ internal val ExpandFadeSpec = tween<Float>(
 )
 internal val CollapseSizeSpec = tween<IntSize>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS, easing = FastOutSlowInEasing)
 internal val CollapseFadeSpec = tween<Float>(AppConfig.Design.CARD_COLLAPSE_DURATION_MS * 2 / 3, easing = FastOutLinearInEasing)
+
+/** What opening or closing a card feels like. */
+internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EXPAND else Haptic.COLLAPSE
 
 /**
  * One row of the market ranking. Collapsed: rank, logo, name, price, 24h change and the pin switch.
@@ -93,20 +98,25 @@ fun CryptoRankCard(
     shape: Shape,
     alerts: @Composable () -> Unit = {}
 ) {
+    val haptics = rememberHaptics()
+    val toggleExpand = {
+        haptics.perform(expandHaptic(expanding = !isExpanded))
+        onToggleExpand()
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            CardSummary(coin, isNotified, isExpanded, onToggleExpand, onToggleNotification)
+            CardSummary(coin, isNotified, isExpanded, toggleExpand, onToggleNotification)
             // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, onCollapse = onToggleExpand, alerts = alerts)
+                CardDetails(coin, onCollapse = toggleExpand, alerts = alerts)
             }
         }
     }
@@ -258,6 +268,7 @@ private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Uni
         onCheckedChange = { onToggle() },
         modifier = Modifier.semantics { contentDescription = description },
         checkedIcon = Icons.Default.Notifications,
-        uncheckedIcon = Icons.Outlined.NotificationsOff
+        uncheckedIcon = Icons.Outlined.NotificationsOff,
+        hapticOnTap = false // Over the limit the pin is refused; HomeScreen plays the outcome.
     )
 }
