@@ -125,6 +125,18 @@ object AppConfig {
         /** A card has to stay open this long before its chart is asked for, so flicking through coins asks for nothing. */
         const val PRICE_HISTORY_DELAY_MS = 250L
 
+        /** Charts asked for in one request: those of the coins on screen and the next ones. About 1.6 KB each. */
+        const val PRICE_HISTORY_PAGE_SIZE = 25
+
+        /** The list has to rest this long before the charts of the coins on screen are asked for. */
+        const val PRICE_HISTORY_REST_MS = 600L
+
+        /** Shortest time between two of those requests: CoinGecko refuses more than a few per minute. */
+        const val PRICE_HISTORY_PAGE_INTERVAL_MS = 12_000L
+
+        /** Waits before an open card asks again for a chart that did not come. */
+        val PRICE_HISTORY_RETRY_DELAYS_MS = listOf(4_000L, 15_000L, 35_000L)
+
         /** With fewer valid prices than this there is no chart, rather than a misleading one. */
         const val PRICE_HISTORY_MIN_POINTS = 12
     }
@@ -133,6 +145,9 @@ object AppConfig {
     object Network {
         const val CONNECT_TIMEOUT_MS = 8_000
         const val READ_TIMEOUT_MS = 8_000
+
+        /** How often a request is sent again at once when the connection drops before the answer, common on mobile networks. */
+        const val DROPPED_CONNECTION_RETRIES = 2
 
         /**
          * CoinGecko's keyless access is rate-limited and not meant for production (see docs/TECHNICAL_AUDIT.md, F-01).

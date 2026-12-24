@@ -16,12 +16,15 @@ class CachingCryptoRepository(
 ) : ICryptoRepository {
 
     override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> =
-        delegate.fetchTopCryptos(focus).also { cache.store(it) }
+        // Of the charts only those in focus are worth the room; the others are asked for again when they are seen.
+        delegate.fetchTopCryptos(focus).also { result ->
+            cache.store(result.map { coins -> coins.map { if (it.id in focus) it else it.copy(priceHistory24h = emptyList()) } })
+        }
 
     override suspend fun fetchCoins(coinIds: Set<String>): Result<List<CryptoCoin>> =
         delegate.fetchCoins(coinIds).also { fewCoinsCache.store(it) }
 
-    override suspend fun fetchHistory(coin: CryptoCoin): List<Double> = delegate.fetchHistory(coin)
+    override suspend fun fetchHistories(coins: List<CryptoCoin>) = delegate.fetchHistories(coins)
 
     /** Off the caller's thread, which is the one that draws the screen: a long list takes a while to encode. */
     private suspend fun CoinCache.store(result: Result<List<CryptoCoin>>) {

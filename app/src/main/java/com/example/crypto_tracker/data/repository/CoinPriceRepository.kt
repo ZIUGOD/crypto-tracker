@@ -24,7 +24,7 @@ fun interface CoinPriceSource {
  * The fallback provider cannot be asked by CoinGecko id, so it only knows the coins of its own ranking.
  */
 class CoinPriceRepository(
-    private val http: HttpGet = UrlConnectionGet,
+    private val http: HttpGet = RetryingGet(UrlConnectionGet),
     private val state: FetchState = FetchState.shared,
     private val log: (String, Throwable) -> Unit = { message, error -> Log.w("CoinPriceRepository", message, error) }
 ) : CoinPriceSource {

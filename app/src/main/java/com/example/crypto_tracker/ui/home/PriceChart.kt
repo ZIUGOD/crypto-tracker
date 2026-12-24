@@ -2,14 +2,18 @@ package com.example.crypto_tracker.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -52,12 +56,16 @@ internal fun PriceChart(coin: CryptoCoin, isLoading: Boolean = false) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp)
-                .semantics { contentDescription = description }
-        ) { if (hasHistory) drawTrend(heights, color) }
+        val area = Modifier
+            .fillMaxWidth()
+            .height(AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp)
+        if (hasHistory) {
+            Canvas(modifier = area.semantics { contentDescription = description }) { drawTrend(heights, color) }
+        } else {
+            Box(modifier = area, contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            }
+        }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             AxisLabel(stringResource(R.string.coin_chart_start))
             AxisLabel(stringResource(R.string.coin_chart_end))

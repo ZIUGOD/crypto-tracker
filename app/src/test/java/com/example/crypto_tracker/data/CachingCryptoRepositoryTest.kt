@@ -38,6 +38,17 @@ class CachingCryptoRepositoryTest {
     }
 
     @Test
+    fun savesOnlyTheChartsInFocus() = runTest {
+        val cache = RecordingCache()
+        val withCharts = listOf("bitcoin", "pepe").map { CryptoCoin(it, 1, it, it, 1.0, 0.0, priceHistory24h = listOf(1.0, 2.0)) }
+
+        val result = CachingCryptoRepository(FakeRepository(Result.success(withCharts)), cache).fetchTopCryptos(setOf("bitcoin"))
+
+        assertEquals(withCharts, result.getOrNull())
+        assertEquals(listOf(2, 0), cache.saved!!.map { it.priceHistory24h.size })
+    }
+
+    @Test
     fun savesNothingAndPropagatesTheErrorOnFailure() = runTest {
         val cache = RecordingCache()
 

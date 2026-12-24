@@ -31,7 +31,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -58,7 +60,8 @@ class CoinListActions(
     val onTogglePinned: (String) -> Unit = {},
     val onSearch: (String) -> Unit = {},
     val onToggleOnlyPinned: () -> Unit = {},
-    val onClearFilter: () -> Unit = {}
+    val onClearFilter: () -> Unit = {},
+    val onCoinsShown: (List<String>) -> Unit = {}
 )
 
 /** The ranking under its search bar, which leaves while the user scrolls down and returns on the way up. */
@@ -89,6 +92,15 @@ internal fun CoinList(
         shownFilter = filter
         bar.show()
         listState.scrollToItem(0)
+    }
+
+    // Only at rest: nothing is worked out while the list moves.
+    val shownCoins by rememberUpdatedState(coins)
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            if (listState.isScrollInProgress) null
+            else listState.layoutInfo.visibleItemsInfo.mapNotNull { shownCoins.getOrNull(it.index)?.id }
+        }.collect { if (it != null) actions.onCoinsShown(it) }
     }
 
     Box(modifier = Modifier.fillMaxSize().clipToBounds().nestedScroll(bar)) {

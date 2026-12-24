@@ -99,7 +99,8 @@ fun HomeScreen(
             onTogglePinned = viewModel::togglePinned,
             onSearch = viewModel::search,
             onToggleOnlyPinned = viewModel::toggleOnlyPinned,
-            onClearFilter = viewModel::clearFilter
+            onClearFilter = viewModel::clearFilter,
+            onCoinsShown = viewModel::onCoinsShown
         )
     }
 

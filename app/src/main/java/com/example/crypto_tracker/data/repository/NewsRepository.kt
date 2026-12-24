@@ -24,7 +24,7 @@ interface INewsRepository {
 /** RSS feed of the publisher in [AppConfig.News], with the answer kept in a [NewsCache]. */
 class NewsRepository(
     private val cache: NewsCache,
-    private val http: HttpGet = UrlConnectionGet,
+    private val http: HttpGet = RetryingGet(UrlConnectionGet),
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : INewsRepository {

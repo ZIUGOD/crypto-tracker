@@ -164,6 +164,9 @@ class HomeViewModel(
 
     private var chartJob: Job? = null
 
+    /** Coins on screen and the next ones, once the list rests. */
+    private val shownCoinIds = MutableStateFlow<List<String>>(emptyList())
+
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
 
@@ -175,6 +178,7 @@ class HomeViewModel(
                 if (!active) return@collectLatest
                 coroutineScope {
                     launch { refreshWhenConnectionReturns() }
+                    launch { loadShownCharts() }
                     pollWhileActive()
                 }
             }
@@ -219,36 +223,79 @@ class HomeViewModel(
         if (opened != null) chartJob = viewModelScope.launch { loadChart(opened) }
     }
 
-    /** The list comes without charts, so the one of a coin that was just opened is asked for. */
+    /** The list comes without charts. The one of a coin that was just opened is asked for, together with its neighbours'. */
     private suspend fun loadChart(coinId: String) {
-        val coin = listedCoin(coinId)?.takeIf { AppConfig.Market.SHOW_PRICE_CHART && it.priceHistory24h.isEmpty() } ?: return
+        if (!isMissingChart(coinId)) return
         _loadingChartId.value = coinId
         delay(AppConfig.Market.PRICE_HISTORY_DELAY_MS)
-        addHistory(coin, repository.fetchHistory(coin))
+        for (wait in AppConfig.Market.PRICE_HISTORY_RETRY_DELAYS_MS + null) {
+            // It may have come meanwhile, with the page on screen or a refresh of the list.
+            if (!isMissingChart(coinId) || loadCharts(pageFrom(coinId), needed = coinId) || wait == null) break
+            delay(wait)
+        }
         _loadingChartId.value = null
+    }
+
+    /** What the user has in view, first to last. Its charts come in one request, before any card is opened. */
+    fun onCoinsShown(coinIds: List<String>) {
+        shownCoinIds.value = coinIds
+    }
+
+    private suspend fun loadShownCharts() = shownCoinIds.collectLatest { shown ->
+        delay(AppConfig.Market.PRICE_HISTORY_REST_MS)
+        val first = shown.firstOrNull(::isMissingChart) ?: return@collectLatest
+        delay((nextPageAt - now()).coerceIn(0, AppConfig.Market.PRICE_HISTORY_PAGE_INTERVAL_MS))
+        nextPageAt = now() + AppConfig.Market.PRICE_HISTORY_PAGE_INTERVAL_MS
+        // On its own: scrolling on must not throw away an answer that is already on its way.
+        viewModelScope.launch { loadCharts(pageFrom(first)) }
+    }
+
+    private var nextPageAt = 0L
+
+    /** Coins the provider has no history of; asking again would bring nothing. */
+    private val withoutChart = HashSet<String>()
+
+    private fun isMissingChart(coinId: String) = AppConfig.Market.SHOW_PRICE_CHART && coinId !in withoutChart &&
+        listedCoin(coinId)?.priceHistory24h?.isEmpty() == true
+
+    /** [coinId] and the coins after it in the list, those without a chart only. */
+    private fun pageFrom(coinId: String): List<CryptoCoin> {
+        val state = _uiState.value as? HomeUiState.Success ?: return emptyList()
+        return _filter.value.applyTo(state.coins).dropWhile { it.id != coinId }.ifEmpty { listOfNotNull(listedCoin(coinId)) }
+            .filter { isMissingChart(it.id) }
+            .take(AppConfig.Market.PRICE_HISTORY_PAGE_SIZE)
+    }
+
+    /** Whether there is an answer about [needed], even if it is that the coin has no history. */
+    private suspend fun loadCharts(coins: List<CryptoCoin>, needed: String? = null): Boolean {
+        if (coins.isEmpty()) return false
+        val histories = repository.fetchHistories(coins)
+        withoutChart += histories.filterValues { it.isEmpty() }.keys
+        addHistories(coins.first().currency, histories.filterValues { it.isNotEmpty() })
+        return needed in histories
     }
 
     /** The same for a coin that was just pinned, whose notification shows a chart. */
     private fun loadPinnedChart(coinId: String) {
-        val coin = listedCoin(coinId)?.takeIf { AppConfig.Notifications.SHOW_CHART && it.priceHistory24h.isEmpty() } ?: return
+        if (!AppConfig.Notifications.SHOW_CHART || !isMissingChart(coinId)) return
         viewModelScope.launch {
-            if (!addHistory(coin, repository.fetchHistory(coin))) return@launch
+            loadCharts(pageFrom(coinId))
             val state = _uiState.value as? HomeUiState.Success ?: return@launch
-            if (coinId in _pinnedCoinIds.value) updateNotification(state, _pinnedCoinIds.value)
+            val hasChart = listedCoin(coinId)?.priceHistory24h?.isNotEmpty() == true
+            if (hasChart && coinId in _pinnedCoinIds.value) updateNotification(state, _pinnedCoinIds.value)
         }
     }
 
     private fun listedCoin(coinId: String): CryptoCoin? =
         (_uiState.value as? HomeUiState.Success)?.coins?.find { it.id == coinId }
 
-    /** The list may have changed since [asked]: a history in another currency no longer fits it. */
-    private fun addHistory(asked: CryptoCoin, history: List<Double>): Boolean {
-        val state = _uiState.value as? HomeUiState.Success ?: return false
-        if (history.isEmpty()) return false
-        _uiState.value = state.copy(coins = state.coins.map {
-            if (it.id == asked.id && it.currency == asked.currency) it.copy(priceHistory24h = history) else it
+    /** The list may have changed since they were asked for: histories in another currency no longer fit it. */
+    private fun addHistories(currency: PriceCurrency, histories: Map<String, List<Double>>) {
+        val state = _uiState.value as? HomeUiState.Success ?: return
+        if (histories.isEmpty()) return
+        _uiState.value = state.copy(coins = state.coins.map { coin ->
+            histories[coin.id]?.takeIf { coin.currency == currency }?.let { coin.copy(priceHistory24h = it) } ?: coin
         })
-        return true
     }
 
     /** Shows only the coins whose name or symbol matches [query]. */

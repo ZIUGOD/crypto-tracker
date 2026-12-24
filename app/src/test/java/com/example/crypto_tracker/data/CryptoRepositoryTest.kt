@@ -232,15 +232,24 @@ class CryptoRepositoryTest {
     }
 
     @Test
-    fun fetchHistory_asksOnceAndIsEmptyWhenRefused() = runTest {
+    fun fetchHistories_bringsSeveralInOneRequestAndReusesThem() = runTest {
+        val repo = repository()
+        val bitcoin = repo.fetchTopCryptos().getOrThrow().single()
+        val pepe = bitcoin.copy(id = "pepe", currentPrice = 5.0)
+        assertTrue(bitcoin.priceHistory24h.isEmpty())
+
+        repeat(2) { assertEquals(listOf(24, 24), repo.fetchHistories(listOf(bitcoin, pepe)).values.map { it.size }) }
+        assertEquals(1, requestsForChosen().size)
+    }
+
+    @Test
+    fun fetchHistories_tellsNoHistoryFromNoAnswer() = runTest {
         val repo = repository()
         val coin = repo.fetchTopCryptos().getOrThrow().single()
-        assertTrue(coin.priceHistory24h.isEmpty())
 
-        repeat(2) { assertEquals(24, repo.fetchHistory(coin).size) }
-        assertEquals(1, requestsForChosen().size)
+        assertEquals(mapOf("other" to emptyList<Double>()), repo.fetchHistories(listOf(coin.copy(id = "other"))))
 
         chosen = { throw HttpStatusException(429, null) }
-        assertTrue(repo.fetchHistory(coin.copy(id = "other")).isEmpty())
+        assertTrue(repo.fetchHistories(listOf(coin)).isEmpty())
     }
 }

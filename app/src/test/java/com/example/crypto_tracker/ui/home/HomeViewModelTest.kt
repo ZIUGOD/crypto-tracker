@@ -41,18 +41,20 @@ class HomeViewModelTest {
     private class FakeRepository(var result: Result<List<CryptoCoin>>) : ICryptoRepository {
         var calls = 0
         val focuses = mutableListOf<Set<String>>()
-        val historiesAsked = mutableListOf<String>()
+        val historiesAsked = mutableListOf<List<String>>()
         override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
             calls++
             focuses += focus
             return result
         }
 
-        override suspend fun fetchHistory(coin: CryptoCoin): List<Double> {
-            historiesAsked += coin.id
-            return history
+        /** One entry per request. */
+        override suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> {
+            historiesAsked += coins.map { it.id }
+            return if (refusals-- > 0) emptyMap() else coins.associate { it.id to history }
         }
 
+        var refusals = 0
         var history: List<Double> = emptyList()
     }
 
@@ -741,8 +743,59 @@ class HomeViewModelTest {
         listOf("coin2", "coin3", "coin4").forEach { vm.toggleExpanded(it); vm.settle() }
         advanceTimeBy(AppConfig.Market.PRICE_HISTORY_DELAY_MS + 1)
 
-        assertEquals(listOf("coin4"), repository.historiesAsked)
+        assertEquals(listOf(listOf("coin4", "coin5", "coin6", "coin7", "coin8")), repository.historiesAsked)
         assertNull("without a chart its place closes", vm.loadingChartId.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun openingTheNextCoin_asksForNothingMore() = runTest(dispatcher) {
+        repository.history = listOf(1.0, 2.0)
+        val vm = viewModel()
+        vm.settle()
+        vm.toggleExpanded("coin1")
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_DELAY_MS + 1)
+
+        vm.toggleExpanded("coin2")
+        vm.settle()
+
+        assertNull(vm.loadingChartId.value)
+        assertEquals(1, repository.historiesAsked.size)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aChartThatDidNotCome_isAskedAgainWhileTheCardIsOpen() = runTest(dispatcher) {
+        repository.history = listOf(1.0, 2.0)
+        repository.refusals = 1
+        val vm = viewModel()
+        vm.settle()
+
+        vm.toggleExpanded("coin3")
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_DELAY_MS + 1)
+        assertEquals("coin3", vm.loadingChartId.value)
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_RETRY_DELAYS_MS.first())
+
+        assertEquals(listOf(1.0, 2.0), vm.historyOf("coin3"))
+        assertNull(vm.loadingChartId.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun coinsOnScreen_getTheirChartsInOneRequestOnceTheListRests() = runTest(dispatcher) {
+        repository.history = listOf(1.0, 2.0)
+        val vm = viewModel()
+        vm.settle()
+
+        vm.onCoinsShown(listOf("coin1", "coin2"))
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_REST_MS / 2)
+        vm.onCoinsShown(listOf("coin3", "coin4"))
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_REST_MS + 1)
+
+        assertEquals(listOf((3..8).map { "coin$it" }), repository.historiesAsked)
+        vm.onCoinsShown(listOf("coin5", "coin6"))
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_PAGE_INTERVAL_MS * 2)
+        assertEquals("they are already there", 1, repository.historiesAsked.size)
         vm.viewModelScope.cancel()
     }
 

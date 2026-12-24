@@ -32,8 +32,11 @@ interface ICryptoRepository {
     suspend fun fetchCoins(coinIds: Set<String>): Result<List<CryptoCoin>> =
         fetchTopCryptos(coinIds).map { coins -> coins.filter { it.id in coinIds } }
 
-    /** Price history of [coin] in its own currency; empty when there is none to show. */
-    suspend fun fetchHistory(coin: CryptoCoin): List<Double> = emptyList()
+    /**
+     * Price histories of [coins] by id, each in its coin's currency, all from one request at most. Empty for a coin the
+     * provider has no history of; a coin that is missing could not be asked for now.
+     */
+    suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> = emptyMap()
 }
 
 internal class FetchedCoins(val coins: List<CryptoCoin>, val at: Long)
@@ -79,7 +82,7 @@ class FetchState(val clock: () -> Long) {
  * @param currency Read on every fetch, so a new choice applies to the next one.
  */
 class CryptoRepository(
-    private val http: HttpGet = UrlConnectionGet,
+    private val http: HttpGet = RetryingGet(UrlConnectionGet),
     private val state: FetchState = FetchState.shared,
     private val currency: () -> PriceCurrency = { PriceCurrency.Default },
     private val rateStore: UsdRateStore = InMemoryUsdRateStore(),
@@ -126,12 +129,20 @@ class CryptoRepository(
         }
     }
 
-    override suspend fun fetchHistory(coin: CryptoCoin): List<Double> = withContext(Dispatchers.IO) {
+    override suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> = withContext(Dispatchers.IO) {
         state.mutex.withLock {
-            if (!hasRecentHistory(coin.id) && state.histories.canRequest()) {
-                guarded(state.histories, "Price history") { requestCoins(setOf(coin.id), coin.currency) }
+            val wanted = coins.filterNot { hasRecentHistory(it.id) }
+            if (wanted.isNotEmpty() && state.histories.canRequest()) {
+                guarded(state.histories, "Price histories") {
+                    requestCoins(wanted.mapTo(LinkedHashSet()) { it.id }, wanted.first().currency)
+                }
             }
-            withHistory(coin.currency, listOf(coin)).single().priceHistory24h
+            coins.filter { isHistoryYoungerThan(AppConfig.Market.PRICE_HISTORY_MAX_AGE_MS, it.id) }
+                .groupBy { it.currency }
+                .flatMap { (currency, known) -> withHistory(currency, known) }
+                // Known in dollars but not convertible now: missing, not without a history.
+                .filter { it.priceHistory24h.isNotEmpty() || state.historyOf.getValue(it.id).usdPrices.isEmpty() }
+                .associate { it.id to it.priceHistory24h }
         }
     }
 
