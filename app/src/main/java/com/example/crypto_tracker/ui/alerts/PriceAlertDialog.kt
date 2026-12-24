@@ -2,14 +2,22 @@ package com.example.crypto_tracker.ui.alerts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,13 +27,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.alerts.AlertDirection
 import com.example.crypto_tracker.alerts.parsePriceInput
@@ -63,44 +76,57 @@ internal fun PriceAlertDialog(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
+    val title = stringResource(R.string.alert_dialog_title, coin.name)
+    val priceNow = stringResource(
+        if (isPriceRecent) R.string.alert_price_now else R.string.alert_price_saved,
+        formatSmartPrice(coin.currentPrice, coin.currency, locale)
+    )
+    val field: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(stringResource(R.string.alert_price_label, coin.currency.code)) },
+            singleLine = true,
+            isError = text.isNotEmpty() && !isValid,
+            supportingText = {
+                when {
+                    text.isEmpty() -> Unit
+                    target == null -> Text(stringResource(R.string.alert_price_invalid))
+                    isSamePrice -> Text(stringResource(R.string.alert_price_same))
+                    else -> {
+                        val direction = if (isPriceRecent) AlertDirection.towards(target, coin.currentPrice) else null
+                        val condition = alertCondition(direction, target, coin.currency)
+                        Text(stringResource(R.string.alert_preview, condition))
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { create() }),
+            modifier = modifier.focusRequester(focus)
+        )
+    }
+    val createButton = @Composable {
+        TextButton(onClick = create, enabled = isValid) { Text(stringResource(R.string.alert_save)) }
+    }
+    val cancelButton = @Composable {
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
+    }
+
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    if (windowHeight < AppConfig.Design.SHORT_WINDOW_BELOW_HEIGHT_DP.dp) {
+        ShortWindowDialog(title, priceNow, field, cancelButton, createButton, onDismiss)
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.alert_dialog_title, coin.name)) },
+        title = { Text(title) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    stringResource(
-                        if (isPriceRecent) R.string.alert_price_now else R.string.alert_price_saved,
-                        formatSmartPrice(coin.currentPrice, coin.currency, locale)
-                    )
-                )
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = { Text(stringResource(R.string.alert_price_label, coin.currency.code)) },
-                    singleLine = true,
-                    isError = text.isNotEmpty() && !isValid,
-                    supportingText = {
-                        when {
-                            text.isEmpty() -> Unit
-                            target == null -> Text(stringResource(R.string.alert_price_invalid))
-                            isSamePrice -> Text(stringResource(R.string.alert_price_same))
-                            else -> {
-                                val direction = if (isPriceRecent) AlertDirection.towards(target, coin.currentPrice) else null
-                                val condition = alertCondition(direction, target, coin.currency)
-                                Text(stringResource(R.string.alert_preview, condition))
-                            }
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { create() }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focus)
-                )
+                Text(priceNow)
+                field(Modifier.fillMaxWidth())
                 Text(
                     text = stringResource(R.string.alert_check_note, AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt()),
                     style = MaterialTheme.typography.bodySmall,
@@ -108,11 +134,71 @@ internal fun PriceAlertDialog(
                 )
             }
         },
-        confirmButton = {
-            TextButton(onClick = create, enabled = isValid) { Text(stringResource(R.string.alert_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
-        }
+        confirmButton = createButton,
+        dismissButton = cancelButton
     )
+}
+
+/**
+ * The same dialog for a phone in landscape, where the keyboard takes half the height: wide and low, with the
+ * buttons beside the field. It scrolls if even that does not fit (large text).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShortWindowDialog(
+    title: String,
+    priceNow: String,
+    field: @Composable (Modifier) -> Unit,
+    cancelButton: @Composable () -> Unit,
+    createButton: @Composable () -> Unit,
+    onDismiss: () -> Unit
+) {
+    BasicAlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier
+            .imePadding()
+            .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+            .widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
+    ) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = AlertDialogDefaults.titleContentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = priceNow,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AlertDialogDefaults.textContentColor
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    field(Modifier.weight(1f))
+                    cancelButton()
+                    createButton()
+                }
+            }
+        }
+    }
 }
