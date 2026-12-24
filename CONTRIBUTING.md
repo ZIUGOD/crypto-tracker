@@ -37,7 +37,7 @@ Every change takes the same path, whatever its size:
 4. **Checks**: unit tests, lint and `node scripts/release-check.mjs`. CI repeats them on every push of the branch.
 5. **Use it** on the release build, as RELEASE_CRITERIA.md describes. What is found is fixed here, not later.
 6. **`dev`**: merge and push. The closed and open tests get it.
-7. **`main`**: after its days in the tests, merge and push. Production gets it at 20%, then 100%.
+7. **`main`**: after its days in the tests, merge and push. Production gets it at once, for everyone.
 8. **Learn**: a problem that reached users becomes a test, a script check or a new line in RELEASE_CRITERIA.md.
 
 An urgent fix takes the same path; only the days in the tests may be shortened, by the owner.
@@ -75,19 +75,19 @@ Releases are automatic (`.github/workflows/release.yml`) and the branch decides 
 | Push to | Google Play track |
 |---|---|
 | `dev` | Closed and open tests |
-| `main` | Production, to 20% of the users at first |
+| `main` | Production, for every user |
 
 Only pushes that change the app release something; texts, pages, tests and workflows do not. Open a
 **Release** issue (template), then:
 
-1. Raise the default `versionName` in `app/build.gradle.kts` and write the release notes in
+1. Run `node scripts/coin-ids.mjs`, which teaches the backup price provider the coins that are new in the ranking.
+   Raise the default `versionName` in `app/build.gradle.kts` and write the release notes in
    `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500 characters each).
 2. Push to `dev`. The workflow runs tests and lint, builds the signed bundle with a `versionCode`
    that always grows, and uploads it to the tests.
 3. Try that version on a phone, installed from the Play Store.
 4. Merge `dev` into `main` and push. The same code is built again, with a higher `versionCode`, and
-   goes to production for 20% of the users (`ROLLOUT_SHARE`). After a day or two without new crashes in
-   Android vitals, raise it to 100% in the Play Console (Production > Releases). Tag it (`v1.6`) to mark the version; tags do not release anything.
+   goes to production for everyone. Watch Android vitals for a day or two. Tag it (`v1.6`) to mark the version; tags do not release anything.
 
 The bundle and `mapping.txt` are also kept as a download on the workflow run: copy them to the backup
 folder. To release a branch again without a new commit, use "Run workflow" and tick "publish".

@@ -32,9 +32,10 @@ internal suspend fun syncPinnedPrices(
     notifier: PriceNotifier,
     pinnedStore: PinnedCoinsStore
 ): Boolean {
-    if (pinnedStore.getSelectedCoinIds().isEmpty() || !notifier.canNotify()) return true
+    val pinned = pinnedStore.getSelectedCoinIds()
+    if (pinned.isEmpty() || !notifier.canNotify()) return true
 
-    return repository.fetchTopCryptos().fold(
+    return repository.fetchCoins(pinned).fold(
         onSuccess = { coins ->
             if (coins.isNotEmpty()) {
                 // Read again: the user may have unpinned a coin while the prices were on their way.

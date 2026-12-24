@@ -4,7 +4,7 @@ package com.example.crypto_tracker.data.model
  * Data model representing a cryptocurrency item in the global market rankings.
  *
  * @property id Unique identifier string for the coin (e.g., "bitcoin", "ethereum").
- * @property rank Global market capitalization rank (e.g., 1 for #1 coin).
+ * @property rank Global market capitalization rank (e.g., 1 for #1 coin), or 0 when the provider gives none.
  * @property symbol Uppercase trading symbol (e.g., "BTC", "ETH").
  * @property name Display name of the cryptocurrency (e.g., "Bitcoin", "Ethereum").
  * @property currentPrice Current spot price, in [currency] like every other amount here.
@@ -14,8 +14,8 @@ package com.example.crypto_tracker.data.model
  * @property low24h Lowest price reached in the last 24 hours.
  * @property marketCap Total market capitalization.
  * @property totalVolume Total 24h trading volume.
- * @property priceHistory24h Hourly prices of the last 24 hours, oldest first; empty when the
- * provider sends none.
+ * @property priceHistory24h Hourly prices of the last 24 hours, oldest first; empty until it was asked for
+ * (see AppConfig.Market.SHOW_PRICE_CHART) or when the provider has none.
  * @property currency Currency of every amount in this coin. It travels with them so a value can never be shown
  * with the wrong symbol.
  */
@@ -38,3 +38,6 @@ data class CryptoCoin(
     val shownHigh24h: Double? get() = high24h?.let { maxOf(it, currentPrice) }
     val shownLow24h: Double? get() = low24h?.let { minOf(it, currentPrice) }
 }
+
+/** By rank, with the coins that have none at the end. */
+fun List<CryptoCoin>.sortedByRank(): List<CryptoCoin> = sortedBy { if (it.rank > 0) it.rank else Int.MAX_VALUE }

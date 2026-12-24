@@ -24,9 +24,15 @@ interface CoinCache {
     }
 }
 
-/** SharedPreferences-backed [CoinCache]: the list is small (see [AppConfig.Market.TOP_COINS_COUNT]), so JSON is enough. */
-class CoinCachePreferences(context: Context) : CoinCache {
-    private val prefs = context.getSharedPreferences(AppConfig.Storage.PREF_NAME_COIN_CACHE, Context.MODE_PRIVATE)
+/**
+ * SharedPreferences-backed [CoinCache], as JSON: the longest list (see [AppConfig.Market.TOP_COINS_COUNT]) takes some
+ * 70 KB. Each [file] holds one list.
+ */
+class CoinCachePreferences(
+    context: Context,
+    file: String = AppConfig.Storage.PREF_NAME_COIN_CACHE
+) : CoinCache {
+    private val prefs = context.getSharedPreferences(file, Context.MODE_PRIVATE)
 
     override fun load(): CachedCoins? {
         val json = prefs.getString(KEY_COINS, null) ?: return null

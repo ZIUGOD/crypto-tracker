@@ -87,6 +87,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * One row of the market ranking. Collapsed: rank, logo, name, price, 24h change and the pin switch.
  * Expanded: summary, market stats and a link to the coin's web page.
  *
+ * @param isChartLoading Whether the price chart is on its way, so its place is kept.
  * @param isNotified Whether the coin is pinned to the notification bar.
  * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
@@ -102,6 +103,7 @@ fun CryptoRankCard(
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit,
     shape: Shape,
+    isChartLoading: Boolean = false,
     alerts: @Composable () -> Unit = {}
 ) {
     val haptics = rememberHaptics()
@@ -122,7 +124,7 @@ fun CryptoRankCard(
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, onCollapse = toggleExpand, alerts = alerts)
+                CardDetails(coin, isChartLoading, onCollapse = toggleExpand, alerts = alerts)
             }
         }
     }
@@ -179,14 +181,14 @@ private fun RankBadge(rank: Int) {
         contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant
     ) {
         Text(
-            text = "$rank",
+            text = if (rank > 0) "$rank" else "–",
             style = FinancialText.Rank,
             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
             maxLines = 1,
             modifier = Modifier
-                .padding(horizontal = 5.dp, vertical = 2.dp)
-                .widthIn(min = 22.dp) // Room for two digits, so every row starts at the same place.
+                .padding(horizontal = 3.dp, vertical = 2.dp)
+                .widthIn(min = AppConfig.Design.RANK_BADGE_MIN_WIDTH_DP.dp) // Room for three digits, so every row starts at the same place.
         )
     }
 }

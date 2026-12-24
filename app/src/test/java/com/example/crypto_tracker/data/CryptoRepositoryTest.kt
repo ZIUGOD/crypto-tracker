@@ -31,9 +31,22 @@ class CryptoRepositoryTest {
     private var gecko: () -> String = { geckoJson }
     private var paprika: () -> String = { paprikaJson }
 
+    /** CoinGecko's answer about chosen coins: Bitcoin, and Pepe, which is not in the ranking above. */
+    private var chosen: () -> String = { "[${chosenJson("bitcoin", 1, 1.0)},${chosenJson("pepe", 300, 5.0)}]" }
+
+    private fun chosenJson(id: String, rank: Int, price: Double) =
+        """{"id":"$id","name":"$id","symbol":"$id","market_cap_rank":$rank,"current_price":$price,
+            "sparkline_in_7d":{"price":[${List(24) { price }.joinToString()}]}}"""
+
+    private fun requestsForChosen() = calls.filter { "&ids=" in it }
+
     private val http = HttpGet { url ->
         calls += url
-        if (url == geckoUrl) gecko() else paprika()
+        when {
+            url == geckoUrl -> gecko()
+            "&ids=" in url -> chosen()
+            else -> paprika()
+        }
     }
 
     private fun repository() = CryptoRepository(http, state) { _, _ -> }
@@ -148,5 +161,86 @@ class CryptoRepositoryTest {
 
         guard.recordSuccess()
         assertTrue(guard.canRequest())
+    }
+
+    @Test
+    fun aFocusedCoinOutsideTheRankingIsAddedAndBothGetTheirHistory() = runTest {
+        val coins = repository().fetchTopCryptos(setOf("bitcoin", "pepe")).getOrThrow()
+
+        assertEquals(listOf("bitcoin", "pepe"), coins.map { it.id })
+        assertTrue(coins.all { it.priceHistory24h.size == 24 })
+        assertEquals(1, requestsForChosen().size)
+    }
+
+    @Test
+    fun historiesAreAskedAgainOnlyAfterTheirInterval() = runTest {
+        val repo = repository()
+        repo.fetchTopCryptos(setOf("bitcoin"))
+        now = AppConfig.Market.PRICE_HISTORY_INTERVAL_MS - 1
+        repo.fetchTopCryptos(setOf("bitcoin"))
+        assertEquals(1, requestsForChosen().size)
+
+        now = AppConfig.Market.PRICE_HISTORY_INTERVAL_MS
+        repo.fetchTopCryptos(setOf("bitcoin"))
+        assertEquals(2, requestsForChosen().size)
+    }
+
+    @Test
+    fun aRefusedHistoryKeepsTheListItsProviderAndTheOldChart() = runTest {
+        val repo = repository()
+        repo.fetchTopCryptos(setOf("bitcoin"))
+        chosen = { throw HttpStatusException(429, null) }
+        now = AppConfig.Market.PRICE_HISTORY_INTERVAL_MS
+
+        val coins = repo.fetchTopCryptos(setOf("bitcoin", "pepe")).getOrThrow()
+
+        assertEquals(listOf("bitcoin"), coins.map { it.id }) // Pepe has no current price to show.
+        assertEquals(24, coins.single().priceHistory24h.size)
+        assertFalse(paprikaUrl in calls)
+
+        now = AppConfig.Market.PRICE_HISTORY_MAX_AGE_MS
+        assertTrue(repo.fetchTopCryptos(setOf("bitcoin")).getOrThrow().single().priceHistory24h.isEmpty())
+    }
+
+    @Test
+    fun aCoinWithoutHistoryIsNotAskedAboutOnEveryRefresh() = runTest {
+        chosen = { """[{"id":"bitcoin","name":"Bitcoin","symbol":"btc","market_cap_rank":1,"current_price":1.0}]""" }
+        val repo = repository()
+        repo.fetchTopCryptos(setOf("bitcoin"))
+        now = AppConfig.Timing.UI_POLLING_INTERVAL_MS
+        repo.fetchTopCryptos(setOf("bitcoin"))
+
+        assertEquals(1, requestsForChosen().size)
+    }
+
+    @Test
+    fun fetchCoins_asksOnlyForThoseCoins() = runTest {
+        val coins = repository().fetchCoins(setOf("bitcoin", "pepe")).getOrThrow()
+
+        assertEquals(listOf(1.0, 5.0), coins.map { it.currentPrice })
+        assertTrue(coins.all { it.priceHistory24h.isNotEmpty() })
+        assertEquals(1, calls.size)
+    }
+
+    @Test
+    fun fetchCoins_usesTheFallbackOnlyForCoinsItKnows() = runTest {
+        chosen = { throw HttpStatusException(429, null) }
+
+        assertEquals(2.0, repository().fetchCoins(setOf("bitcoin")).getOrThrow().single().currentPrice, 0.0)
+        now = 2 * AppConfig.RateLimit.BACKOFF_INITIAL_MS
+        assertTrue(repository().fetchCoins(setOf("pepe")).isFailure) // Tried again later, instead of an empty answer.
+    }
+
+    @Test
+    fun fetchHistory_asksOnceAndIsEmptyWhenRefused() = runTest {
+        val repo = repository()
+        val coin = repo.fetchTopCryptos().getOrThrow().single()
+        assertTrue(coin.priceHistory24h.isEmpty())
+
+        repeat(2) { assertEquals(24, repo.fetchHistory(coin).size) }
+        assertEquals(1, requestsForChosen().size)
+
+        chosen = { throw HttpStatusException(429, null) }
+        assertTrue(repo.fetchHistory(coin.copy(id = "other")).isEmpty())
     }
 }

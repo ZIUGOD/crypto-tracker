@@ -12,7 +12,7 @@ class CryptoPriceWorkerTest {
 
     private class FakeRepository(private val result: Result<List<CryptoCoin>>) : ICryptoRepository {
         var calls = 0
-        override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+        override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
             calls++
             return result
         }
@@ -89,7 +89,7 @@ class CryptoPriceWorkerTest {
             override fun setSelectedCoinIds(coinIds: Set<String>) = Unit
         }
         val repo = object : ICryptoRepository {
-            override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+            override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
                 pinned = setOf("ethereum") // The user acts while the request is on its way.
                 return Result.success(coins)
             }

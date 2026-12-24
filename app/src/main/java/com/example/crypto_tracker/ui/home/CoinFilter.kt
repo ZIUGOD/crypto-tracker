@@ -1,0 +1,42 @@
+package com.example.crypto_tracker.ui.home
+
+import com.example.crypto_tracker.data.model.CryptoCoin
+import java.text.Normalizer
+import java.util.Locale
+
+/**
+ * What the user narrowed the list down to.
+ *
+ * @property onlyIds The coins that were pinned when the user asked to see only those, or null for all.
+ */
+data class CoinFilter(val query: String = "", val onlyIds: Set<String>? = null) {
+    val isActive: Boolean get() = query.isNotBlank() || onlyIds != null
+
+    /** The best matches first: the symbol itself, then what starts with the text, then what contains it; each by rank. */
+    fun applyTo(coins: List<CryptoCoin>): List<CryptoCoin> {
+        val candidates = if (onlyIds == null) coins else coins.filter { it.id in onlyIds }
+        val text = query.searchable()
+        if (text.isEmpty()) return candidates
+        return candidates.mapNotNull { coin -> matchOf(coin, text)?.let { it to coin } }
+            .sortedBy { (match, _) -> match } // Stable: equal matches keep the order of the ranking.
+            .map { (_, coin) -> coin }
+    }
+
+    private fun matchOf(coin: CryptoCoin, text: String): Int? {
+        val symbol = coin.symbol.searchable()
+        val name = coin.name.searchable()
+        return when {
+            symbol == text || name == text -> 0
+            symbol.startsWith(text) || name.startsWith(text) -> 1
+            " $text" in name -> 2
+            text in symbol || text in name -> 3
+            else -> null
+        }
+    }
+}
+
+/** Without case, accents or spaces around it, so "  Decentraländ" finds "Decentraland". */
+private fun String.searchable(): String =
+    Normalizer.normalize(trim(), Normalizer.Form.NFD).replace(MARKS, "").lowercase(Locale.ROOT)
+
+private val MARKS = Regex("\\p{Mn}+")

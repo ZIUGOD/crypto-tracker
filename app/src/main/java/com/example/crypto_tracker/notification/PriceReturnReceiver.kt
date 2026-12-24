@@ -6,6 +6,8 @@ import android.content.Intent
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
+import com.example.crypto_tracker.data.cache.CachedCoins
+import com.example.crypto_tracker.data.repository.pinnedCoinCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -27,7 +29,8 @@ class PriceReturnReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val notifier = CryptoNotificationManager(app)
-                bringBack(CoinCachePreferences(app), NotificationPreferences(app), notifier, notifier::isShowing)
+                val caches = listOf(CoinCachePreferences(app), pinnedCoinCache(app))
+                bringBack(caches, NotificationPreferences(app), notifier, notifier::isShowing)
             } finally {
                 result.finish()
             }
@@ -37,7 +40,7 @@ class PriceReturnReceiver : BroadcastReceiver() {
 
 /** Shows the last known prices again, with the time they are from; no network is used. */
 internal suspend fun bringBack(
-    cache: CoinCache,
+    caches: List<CoinCache>,
     pinnedStore: PinnedCoinsStore,
     notifier: PriceNotifier,
     isShowing: () -> Boolean
@@ -46,6 +49,12 @@ internal suspend fun bringBack(
     // Everything is read after the wait: coins may have been unpinned, or newer prices already shown.
     val pinned = pinnedStore.getSelectedCoinIds()
     if (pinned.isEmpty() || !notifier.canNotify() || isShowing()) return
-    val saved = cache.load() ?: return
+    val saved = newestWith(pinned, caches.mapNotNull { it.load() }) ?: return
     notifier.showAndWait(saved.coins, pinned, saved.savedAtMillis)
+}
+
+/** Of the saved lists, the one that knows the most pinned coins; among equals the newest. Null when none knows any. */
+internal fun newestWith(pinned: Set<String>, saved: List<CachedCoins>): CachedCoins? {
+    fun known(list: CachedCoins) = list.coins.count { it.id in pinned }
+    return saved.filter { known(it) > 0 }.maxWithOrNull(compareBy(::known, CachedCoins::savedAtMillis))
 }

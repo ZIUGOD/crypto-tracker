@@ -1,0 +1,200 @@
+package com.example.crypto_tracker.ui.home
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.ui.components.groupedShape
+import kotlin.math.roundToInt
+
+/** What can be done with the coin list. */
+class CoinListActions(
+    val onToggleExpanded: (String) -> Unit = {},
+    val onTogglePinned: (String) -> Unit = {},
+    val onSearch: (String) -> Unit = {},
+    val onToggleOnlyPinned: () -> Unit = {},
+    val onClearFilter: () -> Unit = {}
+)
+
+/** The ranking under its search bar, which leaves while the user scrolls down and returns on the way up. */
+@Composable
+internal fun CoinList(
+    state: HomeUiState.Success,
+    filter: CoinFilter,
+    pinnedCoinIds: Set<String>,
+    expandedCoinId: String?,
+    loadingChartId: String?,
+    actions: CoinListActions,
+    coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
+) {
+    val coins = remember(state.coins, filter) { filter.applyTo(state.coins) }
+    val focus = LocalFocusManager.current
+    val listState = rememberLazyListState()
+    val bar = remember(focus) { HidingBar(onUserScroll = { focus.clearFocus() }) }
+
+    BackHandler(enabled = filter.isActive) {
+        focus.clearFocus()
+        actions.onClearFilter()
+    }
+
+    // Other results start from the top. Not on the first composition, which may be a rotation.
+    var shownFilter by remember { mutableStateOf(filter) }
+    LaunchedEffect(filter) {
+        if (filter == shownFilter) return@LaunchedEffect
+        shownFilter = filter
+        bar.show()
+        listState.scrollToItem(0)
+    }
+
+    Box(modifier = Modifier.fillMaxSize().clipToBounds().nestedScroll(bar)) {
+        val barHeight = with(LocalDensity.current) { bar.height.toDp() }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
+            // Room at the end for the pill, so it never hides the last coin.
+            contentPadding = PaddingValues(
+                top = barHeight,
+                bottom = if (state.isStale) 56.dp else AppConfig.Design.SCREEN_MARGIN_DP.dp
+            )
+        ) {
+            itemsIndexed(items = coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
+                CryptoRankCard(
+                    coin = coin,
+                    isNotified = coin.id in pinnedCoinIds,
+                    isExpanded = coin.id == expandedCoinId,
+                    isChartLoading = coin.id == loadingChartId,
+                    onToggleExpand = {
+                        focus.clearFocus() // The keyboard would cover the details.
+                        actions.onToggleExpanded(coin.id)
+                    },
+                    onToggleNotification = { actions.onTogglePinned(coin.id) },
+                    shape = groupedShape(index, coins.size),
+                    alerts = { coinAlerts(coin, !state.isStale) }
+                )
+            }
+        }
+        if (coins.isEmpty()) NothingFound(Modifier.padding(top = barHeight))
+        CoinSearchBar(
+            filter = filter,
+            canShowPinned = pinnedCoinIds.isNotEmpty(),
+            onSearch = actions.onSearch,
+            onToggleOnlyPinned = actions.onToggleOnlyPinned,
+            modifier = Modifier
+                .offset { IntOffset(0, bar.offset.roundToInt()) }
+                .onSizeChanged { bar.height = it.height }
+                .background(MaterialTheme.colorScheme.background)
+                .padding(vertical = 8.dp)
+        )
+        AnimatedVisibility(
+            visible = state.isStale,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp),
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) { SavedDataPill(state.lastUpdated) }
+    }
+}
+
+/** Moves a bar of [height] pixels out of the way together with the list under it, and back on the first scroll up. */
+private class HidingBar(private val onUserScroll: () -> Unit) : NestedScrollConnection {
+    var height by mutableIntStateOf(0)
+
+    /** From 0 (in place) to minus [height] (gone). */
+    var offset by mutableFloatStateOf(0f)
+        private set
+
+    fun show() {
+        offset = 0f
+    }
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (source == NestedScrollSource.UserInput) onUserScroll()
+        return Offset.Zero
+    }
+
+    /** Follows what the list really moved, so the bar stays while a short list has nowhere to go. */
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        offset = (offset + consumed.y).coerceIn(-height.toFloat(), 0f)
+        return Offset.Zero
+    }
+}
+
+@Composable
+private fun NothingFound(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.home_search_empty, AppConfig.Market.TOP_COINS_COUNT),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(24.dp)
+    )
+}
+
+/** Tells that the prices are old ones, and from when. It floats over the list, so the list never moves for it. */
+@Composable
+private fun SavedDataPill(savedAt: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.inverseSurface,
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(text = stringResource(R.string.home_status_saved, savedAt), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}

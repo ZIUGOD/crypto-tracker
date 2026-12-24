@@ -13,6 +13,7 @@ import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.model.sortedByRank
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
@@ -27,6 +28,7 @@ import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -155,6 +157,16 @@ class HomeViewModel(
     /** The unprompted question is asked once per session; this ViewModel outlives tab switches and rotations. */
     private var launchPromptHandled = false
 
+    private val _loadingChartId = MutableStateFlow<String?>(null)
+
+    /** The open coin whose chart is on its way, so its place can be kept. */
+    val loadingChartId: StateFlow<String?> = _loadingChartId.asStateFlow()
+
+    private var chartJob: Job? = null
+
+    private val _filter = MutableStateFlow(CoinFilter())
+    val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
+
     private val fetchMutex = Mutex()
 
     init {
@@ -200,12 +212,62 @@ class HomeViewModel(
 
     /** Accordion behaviour: expanding a card collapses the previous one. */
     fun toggleExpanded(coinId: String) {
-        _expandedCoinId.update { current -> if (current == coinId) null else coinId }
+        val opened = coinId.takeIf { it != _expandedCoinId.value }
+        _expandedCoinId.value = opened
+        chartJob?.cancel()
+        _loadingChartId.value = null
+        if (opened != null) chartJob = viewModelScope.launch { loadChart(opened) }
+    }
+
+    /** The list comes without charts, so the one of a coin that was just opened is asked for. */
+    private suspend fun loadChart(coinId: String) {
+        val coin = listedCoin(coinId)?.takeIf { AppConfig.Market.SHOW_PRICE_CHART && it.priceHistory24h.isEmpty() } ?: return
+        _loadingChartId.value = coinId
+        delay(AppConfig.Market.PRICE_HISTORY_DELAY_MS)
+        addHistory(coin, repository.fetchHistory(coin))
+        _loadingChartId.value = null
+    }
+
+    /** The same for a coin that was just pinned, whose notification shows a chart. */
+    private fun loadPinnedChart(coinId: String) {
+        val coin = listedCoin(coinId)?.takeIf { AppConfig.Notifications.SHOW_CHART && it.priceHistory24h.isEmpty() } ?: return
+        viewModelScope.launch {
+            if (!addHistory(coin, repository.fetchHistory(coin))) return@launch
+            val state = _uiState.value as? HomeUiState.Success ?: return@launch
+            if (coinId in _pinnedCoinIds.value) updateNotification(state, _pinnedCoinIds.value)
+        }
+    }
+
+    private fun listedCoin(coinId: String): CryptoCoin? =
+        (_uiState.value as? HomeUiState.Success)?.coins?.find { it.id == coinId }
+
+    /** The list may have changed since [asked]: a history in another currency no longer fits it. */
+    private fun addHistory(asked: CryptoCoin, history: List<Double>): Boolean {
+        val state = _uiState.value as? HomeUiState.Success ?: return false
+        if (history.isEmpty()) return false
+        _uiState.value = state.copy(coins = state.coins.map {
+            if (it.id == asked.id && it.currency == asked.currency) it.copy(priceHistory24h = history) else it
+        })
+        return true
+    }
+
+    /** Shows only the coins whose name or symbol matches [query]. */
+    fun search(query: String) = _filter.update { it.copy(query = query) }
+
+    /**
+     * Shows only the pinned coins, or all again. A coin unpinned meanwhile stays in view until then, so a tap by
+     * mistake can be undone.
+     */
+    fun toggleOnlyPinned() = _filter.update { it.copy(onlyIds = if (it.onlyIds == null) _pinnedCoinIds.value else null) }
+
+    fun clearFilter() {
+        _filter.value = CoinFilter()
     }
 
     /** Pins or unpins [coinId], enforcing [AppConfig.Notifications.MAX_NOTIFIED_COINS]. */
     fun togglePinned(coinId: String) {
-        val current = pinnedCoinsStillListed()
+        val pinned = _pinnedCoinIds.value
+        val current = if (pinned.size < AppConfig.Notifications.MAX_NOTIFIED_COINS) pinned else pinnedCoinsStillListed()
         val max = AppConfig.Notifications.MAX_NOTIFIED_COINS
         when {
             coinId in current -> {
@@ -215,6 +277,7 @@ class HomeViewModel(
             current.size >= max -> _events.tryEmit(HomeEvent.PinLimitReached(max))
             else -> {
                 savePinned(current + coinId)
+                loadPinnedChart(coinId)
                 _events.tryEmit(HomeEvent.PinChanged(pinned = true))
                 remindIfNotificationsBlocked()
             }
@@ -280,8 +343,8 @@ class HomeViewModel(
     }
 
     /**
-     * Pinned coins that are in the list on screen. A pinned coin that dropped out of the ranking has no card to
-     * unpin and would otherwise use up the limit forever; it is forgotten on the user's next pin change.
+     * Pinned coins that are in the list on screen. A pinned coin outside the ranking is listed too, but one that no
+     * longer exists has no card to unpin and would use up the limit forever; it is forgotten once the limit is hit.
      */
     private fun pinnedCoinsStillListed(): Set<String> {
         val pinned = _pinnedCoinIds.value
@@ -304,6 +367,8 @@ class HomeViewModel(
     private fun updateNotification(prices: HomeUiState.Success, pinned: Set<String>) {
         if (pinned.isEmpty()) return notifier.cancel()
         if (notificationSettings.getMode() != NotificationMode.FIXED) return
+        // The fallback provider does not know every coin: keep the last prices, which show their own time.
+        if (prices.coins.none { it.id in pinned }) return
         notifier.showPortfolioNotification(prices.coins, pinned, prices.fetchedAtMillis)
     }
 
@@ -314,7 +379,7 @@ class HomeViewModel(
             _uiState.update { HomeUiState.Loading }
         }
 
-        repository.fetchTopCryptos()
+        repository.fetchTopCryptos(focus = _pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value))
             .onSuccess(::onMarketDataLoaded)
             .onFailure(::onMarketDataFailed)
     }
@@ -332,8 +397,9 @@ class HomeViewModel(
 
     /** First launch: starts with the top-ranked coin(s) pinned; the user is free to unpin them. */
     private fun pinDefaultCoins(coins: List<CryptoCoin>) {
-        val top = coins.sortedBy { it.rank }.take(AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS)
+        val top = coins.sortedByRank().take(AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS)
         savePinned(top.mapTo(LinkedHashSet()) { it.id })
+        top.forEach { loadPinnedChart(it.id) }
     }
 
     private fun onMarketDataFailed(error: Throwable) {

@@ -34,6 +34,7 @@ class CryptoRepositoryCurrencyTest {
             url.contains("coinpaprika") -> """[{"id":"btc-bitcoin","name":"Bitcoin","symbol":"BTC","rank":1,
                 "quotes":{"BRL":{"price":510.0,"percent_change_24h":0.0}}}]"""
             geckoDown -> throw HttpStatusException(429, null)
+            !url.contains("&ids=") && url.contains("sparkline=true") -> error("the list must come without histories")
             url.contains("vs_currency=brl") -> gecko(505.0)
             else -> gecko(101.0)
         }
@@ -42,7 +43,7 @@ class CryptoRepositoryCurrencyTest {
     private fun repository(state: FetchState = FetchState { now }) =
         CryptoRepository(http, state, { chosen }, rates, { now }) { _, _ -> }
 
-    private suspend fun CryptoRepository.coin() = fetchTopCryptos().getOrThrow().single()
+    private suspend fun CryptoRepository.coin() = fetchTopCryptos(setOf("bitcoin")).getOrThrow().single()
 
     @Test
     fun reais_convertTheHistoryAndLabelTheCoin() = runTest {

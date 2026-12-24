@@ -31,14 +31,16 @@ import com.example.crypto_tracker.format.roundedChange
 
 /**
  * Trend of the last 24 hours. It shows shape only: exact values are in the stats below it, since
- * hourly samples miss the real high and low. Draws nothing for a coin without history.
+ * hourly samples miss the real high and low. Without a history it takes no room, or its full room while [isLoading],
+ * so the card does not jump when the history arrives.
  */
 @Composable
-internal fun PriceChart(coin: CryptoCoin) {
-    if (!AppConfig.Market.SHOW_PRICE_CHART || coin.priceHistory24h.isEmpty()) return
+internal fun PriceChart(coin: CryptoCoin, isLoading: Boolean = false) {
+    val hasHistory = coin.priceHistory24h.isNotEmpty()
+    if (!AppConfig.Market.SHOW_PRICE_CHART || (!hasHistory && !isLoading)) return
     // The history lags the spot price by up to an hour, so the line ends at the current price.
     val heights = remember(coin.priceHistory24h, coin.currentPrice) {
-        chartHeights(coin.priceHistory24h + coin.currentPrice)
+        if (hasHistory) chartHeights(coin.priceHistory24h + coin.currentPrice) else emptyList()
     }
     // Same sign rule as the 24h change pill, so the two never disagree.
     val color = if (roundedChange(coin.priceChangePercentage24h) >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
@@ -55,7 +57,7 @@ internal fun PriceChart(coin: CryptoCoin) {
                 .fillMaxWidth()
                 .height(AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp)
                 .semantics { contentDescription = description }
-        ) { drawTrend(heights, color) }
+        ) { if (hasHistory) drawTrend(heights, color) }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             AxisLabel(stringResource(R.string.coin_chart_start))
             AxisLabel(stringResource(R.string.coin_chart_end))

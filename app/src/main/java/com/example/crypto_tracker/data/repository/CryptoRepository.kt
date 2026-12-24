@@ -8,6 +8,7 @@ import com.example.crypto_tracker.data.cache.UsdRate
 import com.example.crypto_tracker.data.cache.UsdRateStore
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.model.sortedByRank
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -21,10 +22,24 @@ import java.net.UnknownHostException
  * data layer can be faked in tests or swapped for another provider.
  */
 interface ICryptoRepository {
-    suspend fun fetchTopCryptos(): Result<List<CryptoCoin>>
+    /**
+     * The market ranking. The coins of [focus] (pinned, or open on screen) also bring their price history, and are in
+     * the answer even when they are not in the ranking, as long as their provider answers.
+     */
+    suspend fun fetchTopCryptos(focus: Set<String> = emptySet()): Result<List<CryptoCoin>>
+
+    /** Only these coins, with their price history: a far smaller request, for the background. */
+    suspend fun fetchCoins(coinIds: Set<String>): Result<List<CryptoCoin>> =
+        fetchTopCryptos(coinIds).map { coins -> coins.filter { it.id in coinIds } }
+
+    /** Price history of [coin] in its own currency; empty when there is none to show. */
+    suspend fun fetchHistory(coin: CryptoCoin): List<Double> = emptyList()
 }
 
 internal class FetchedCoins(val coins: List<CryptoCoin>, val at: Long)
+
+/** A price history as the provider sends it, in dollars. */
+internal class FetchedHistory(val usdPrices: List<Double>, val at: Long)
 
 /** Process-wide request state, shared by every [CryptoRepository] (screen and background worker). */
 class FetchState(val clock: () -> Long) {
@@ -33,8 +48,17 @@ class FetchState(val clock: () -> Long) {
     internal val fallback = ProviderGuard(clock)
     internal val usdRates = ProviderGuard(clock)
 
+    /** Apart from [primary]: a refused chart must not send the whole list to the fallback provider. */
+    internal val histories = ProviderGuard(clock)
+
     /** Last good list of each currency, so switching back and forth does not repeat requests. */
     internal val last = HashMap<PriceCurrency, FetchedCoins>()
+
+    /** Last answer about coins outside that list. */
+    internal val lastOutside = HashMap<PriceCurrency, FetchedCoins>()
+
+    /** Histories by coin id, in dollars whatever the currency of the prices. */
+    internal val historyOf = HashMap<String, FetchedHistory>()
 
     companion object {
         /** This clock also counts while the phone sleeps; one that stops would take hours-old prices for new ones. */
@@ -49,7 +73,8 @@ class FetchState(val clock: () -> Long) {
  * Excessive-request protection (limits in [AppConfig.RateLimit]):
  * - one request at a time; callers that arrive while another is running wait and share its result;
  * - a fetch made less than `MIN_FETCH_INTERVAL_MS` after the last good one returns that result;
- * - a provider that fails (HTTP 429/5xx, timeout, bad payload) is skipped for a growing time.
+ * - a provider that fails (HTTP 429/5xx, timeout, bad payload) is skipped for a growing time;
+ * - a price history is reused for `PRICE_HISTORY_INTERVAL_MS`.
  *
  * @param currency Read on every fetch, so a new choice applies to the next one.
  */
@@ -73,58 +98,118 @@ class CryptoRepository(
         val parse: (String, PriceCurrency) -> List<CryptoCoin>
     )
 
-    private val providers = listOf(
-        Provider("CoinGecko", state.primary, { AppConfig.Network.coinGeckoTopCoinsUrl(it) }, CoinParser::fromCoinGecko),
+    private val primaryProvider =
+        Provider("CoinGecko", state.primary, { AppConfig.Network.coinGeckoTopCoinsUrl(it) }, CoinParser::fromCoinGecko)
+    private val fallbackProvider =
         Provider("CoinPaprika", state.fallback, { AppConfig.Network.coinPaprikaTopCoinsUrl(it) }, CoinParser::fromCoinPaprika)
-    )
 
-    override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> = withContext(Dispatchers.IO) {
+    override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> = withContext(Dispatchers.IO) {
         state.mutex.withLock {
             val currency = currency()
-            recentCoins(currency)?.let { return@withLock Result.success(it) }
-            fetchFromProviders(currency)
-                .map { withHistoryIn(currency, it) }
-                .onSuccess { state.last[currency] = FetchedCoins(it, state.clock()) }
+            val ranking = recent(state.last[currency])?.let { Result.success(it) }
+                ?: fetchFromProviders(currency).onSuccess { state.last[currency] = FetchedCoins(it, state.clock()) }
+            ranking.map { withHistory(currency, it + outsideCoins(currency, focus, it)) }
         }
     }
 
-    private fun recentCoins(currency: PriceCurrency): List<CryptoCoin>? {
-        val last = state.last[currency] ?: return null
-        val age = state.clock() - last.at
-        return last.coins.takeIf { age >= 0 && age < AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS }
+    override suspend fun fetchCoins(coinIds: Set<String>): Result<List<CryptoCoin>> = withContext(Dispatchers.IO) {
+        state.mutex.withLock {
+            val currency = currency()
+            var coins = Result.failure<List<CryptoCoin>>(IOException("CoinGecko is cooling down after errors"))
+            if (state.primary.canRequest()) coins = guarded(state.primary, "CoinGecko") { requestCoins(coinIds, currency) }
+            // The fallback cannot be asked for single coins.
+            if (coins.isFailure) {
+                val listed = fetchFrom(fallbackProvider, currency)?.getOrNull()?.filter { it.id in coinIds }
+                if (!listed.isNullOrEmpty()) coins = Result.success(listed)
+            }
+            coins.map { withHistory(currency, it) }
+        }
     }
+
+    override suspend fun fetchHistory(coin: CryptoCoin): List<Double> = withContext(Dispatchers.IO) {
+        state.mutex.withLock {
+            if (!hasRecentHistory(coin.id) && state.histories.canRequest()) {
+                guarded(state.histories, "Price history") { requestCoins(setOf(coin.id), coin.currency) }
+            }
+            withHistory(coin.currency, listOf(coin)).single().priceHistory24h
+        }
+    }
+
+    /**
+     * Coins of [focus] that are not in [ranking]. The same request also renews the histories of the others, so a
+     * refresh is at most two requests. Without an answer there is no price: an old one would pass for the current.
+     */
+    private fun outsideCoins(currency: PriceCurrency, focus: Set<String>, ranking: List<CryptoCoin>): List<CryptoCoin> {
+        val outside = focus - ranking.mapTo(HashSet()) { it.id }
+        val known = recent(state.lastOutside[currency]).orEmpty().filter { it.id in outside }
+        val unknown = outside - known.mapTo(HashSet()) { it.id }
+        val wanted = unknown + focus.filterNot(::hasRecentHistory)
+        if (wanted.isEmpty() || !state.histories.canRequest()) return known
+        val answer = guarded(state.histories, "Coins in focus") { requestCoins(wanted, currency) }.getOrNull() ?: return known
+        val found = known + answer.filter { it.id in unknown }
+        if (unknown.isNotEmpty()) state.lastOutside[currency] = FetchedCoins(found, state.clock())
+        return found
+    }
+
+    /** Asks CoinGecko for these coins and keeps their histories, also the empty ones, so they are not asked again. */
+    private fun requestCoins(coinIds: Set<String>, currency: PriceCurrency): List<CryptoCoin> {
+        val coins = CoinParser.fromCoinGecko(http.get(AppConfig.Network.coinGeckoCoinsUrl(coinIds, currency)), currency)
+        val histories = coins.associate { it.id to it.priceHistory24h }
+        coinIds.forEach { state.historyOf[it] = FetchedHistory(histories[it].orEmpty(), state.clock()) }
+        return coins.map { it.copy(priceHistory24h = emptyList()) } // In dollars; withHistory gives them back converted.
+    }
+
+    private fun hasRecentHistory(coinId: String): Boolean =
+        !AppConfig.Market.SHOW_PRICE_CHART || isHistoryYoungerThan(AppConfig.Market.PRICE_HISTORY_INTERVAL_MS, coinId)
+
+    private fun isHistoryYoungerThan(ageMs: Long, coinId: String): Boolean {
+        val at = state.historyOf[coinId]?.at ?: return false
+        return state.clock() - at in 0 until ageMs
+    }
+
+    private fun recent(fetched: FetchedCoins?): List<CryptoCoin>? =
+        fetched?.coins?.takeIf { state.clock() - fetched.at in 0 until AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS }
 
     private fun fetchFromProviders(currency: PriceCurrency): Result<List<CryptoCoin>> {
-        var failure: Throwable = IOException("All providers are cooling down after errors")
-        for (provider in providers) {
-            if (!provider.guard.canRequest()) continue
-            try {
-                val coins = provider.parse(http.get(provider.url(currency)), currency)
-                if (coins.isEmpty()) throw IOException("${provider.name} returned no coins")
-                provider.guard.recordSuccess()
-                return Result.success(coins)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // No network at all says nothing about the provider, so it is not penalised.
-                if (e !is UnknownHostException) {
-                    provider.guard.recordFailure((e as? HttpStatusException)?.retryAfterMs)
-                }
-                log("${provider.name} failed", e)
-                failure = e
-            }
-        }
-        return Result.failure(failure)
+        val first = fetchFrom(primaryProvider, currency)
+        if (first?.isSuccess == true) return first
+        return fetchFrom(fallbackProvider, currency) ?: first
+            ?: Result.failure(IOException("All providers are cooling down after errors"))
     }
 
-    /** Converts the dollar price history. Without a rate there is no chart, rather than one in the wrong currency. */
-    private fun withHistoryIn(currency: PriceCurrency, coins: List<CryptoCoin>): List<CryptoCoin> {
-        if (currency == PriceCurrency.USD || coins.all { it.priceHistory24h.isEmpty() }) return coins
-        val rate = usdRate(currency)
-        return coins.map { coin ->
-            val history = if (rate == null) emptyList() else convertedHistory(coin.priceHistory24h, rate, coin.currentPrice)
-            coin.copy(priceHistory24h = history)
+    /** Null while the provider is left alone after a failure. */
+    private fun fetchFrom(provider: Provider, currency: PriceCurrency): Result<List<CryptoCoin>>? {
+        if (!provider.guard.canRequest()) return null
+        return guarded(provider.guard, provider.name) {
+            provider.parse(http.get(provider.url(currency)), currency)
+                .ifEmpty { throw IOException("${provider.name} returned no coins") }
         }
+    }
+
+    /** Runs [request] and tells [guard] how it went. */
+    private fun <T> guarded(guard: ProviderGuard, name: String, request: () -> T): Result<T> =
+        try {
+            Result.success(request()).also { guard.recordSuccess() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // No network at all says nothing about the provider, so it is not penalised.
+            if (e !is UnknownHostException) guard.recordFailure((e as? HttpStatusException)?.retryAfterMs)
+            log("$name failed", e)
+            Result.failure(e)
+        }
+
+    /** Adds the histories known so far, converted. Without a rate there is no chart, rather than one in the wrong currency. */
+    private fun withHistory(currency: PriceCurrency, coins: List<CryptoCoin>): List<CryptoCoin> {
+        val histories = coins.map { it.id }
+            .filter { isHistoryYoungerThan(AppConfig.Market.PRICE_HISTORY_MAX_AGE_MS, it) }
+            .associateWith { state.historyOf.getValue(it).usdPrices }
+            .filterValues { it.isNotEmpty() }
+        val rate = if (currency == PriceCurrency.USD || histories.isEmpty()) 1.0 else usdRate(currency)
+        return coins.map { coin ->
+            val usdPrices = histories[coin.id].orEmpty()
+            coin.copy(priceHistory24h = if (rate == null) emptyList() else convertedHistory(usdPrices, rate, coin.currentPrice))
+        }.sortedByRank()
     }
 
     /** The saved rate while it is recent, otherwise a new one; the old one still serves if that fails. */
@@ -132,21 +217,9 @@ class CryptoRepository(
         val saved = rateStore.load(currency)
         val now = wallClock()
         if (saved != null && now - saved.fetchedAtMillis in 0 until AppConfig.RateLimit.USD_RATE_INTERVAL_MS) return saved.value
-        if (state.usdRates.canRequest()) {
-            try {
-                val rate = CoinParser.usdRate(http.get(AppConfig.Network.coinGeckoUsdRateUrl(currency)), currency)
-                rateStore.save(currency, UsdRate(rate, now))
-                state.usdRates.recordSuccess()
-                return rate
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (e !is UnknownHostException) {
-                    state.usdRates.recordFailure((e as? HttpStatusException)?.retryAfterMs)
-                }
-                log("Dollar rate failed", e)
-            }
-        }
-        return saved?.value
+        if (!state.usdRates.canRequest()) return saved?.value
+        return guarded(state.usdRates, "Dollar rate") {
+            CoinParser.usdRate(http.get(AppConfig.Network.coinGeckoUsdRateUrl(currency)), currency)
+        }.onSuccess { rateStore.save(currency, UsdRate(it, now)) }.getOrNull() ?: saved?.value
     }
 }

@@ -23,6 +23,10 @@
     <string name="home_error_unavailable_title">Market data is unavailable</string>
     <string name="home_try_again">Try Again</string>
     <string name="home_pin_limit_reached">You can pin up to %1$d coins. Turn one off to pin another.</string>
+    <string name="home_search">Search coins</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_only_pinned">Show only pinned coins</string>
+    <string name="home_search_empty">No coin found among the top %1$d</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expand details</string>
@@ -43,7 +47,6 @@
     <string name="compact_suffix_million">M</string>
 
     <!-- Coin summaries (keyed by provider coin id, see CoinDescriptions) -->
-    <string name="coin_desc_generic">%1$s (%2$s) is one of the top cryptocurrencies globally by market capitalization.</string>
     <string name="coin_desc_bitcoin">Bitcoin (BTC) is the world\'s first decentralized peer-to-peer digital currency, designed to act as a store of value and digital gold.</string>
     <string name="coin_desc_ethereum">Ethereum (ETH) is a decentralized smart contract platform that powers decentralized applications (dApps), DeFi, and Web3 ecosystems.</string>
     <string name="coin_desc_tether">Tether (USDt) is a pioneer fiat-collateralized stablecoin pegged 1:1 to the US Dollar to provide stability in crypto markets.</string>

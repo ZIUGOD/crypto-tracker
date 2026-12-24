@@ -1,23 +1,14 @@
 package com.example.crypto_tracker.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
@@ -26,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,7 +40,6 @@ import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.UserAccountHeader
-import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import kotlinx.coroutines.launch
@@ -70,6 +59,8 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
+    val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
 
@@ -102,13 +93,24 @@ fun HomeScreen(
         }
     }
 
+    val listActions = remember(viewModel) {
+        CoinListActions(
+            onToggleExpanded = viewModel::toggleExpanded,
+            onTogglePinned = viewModel::togglePinned,
+            onSearch = viewModel::search,
+            onToggleOnlyPinned = viewModel::toggleOnlyPinned,
+            onClearFilter = viewModel::clearFilter
+        )
+    }
+
     Box(modifier = modifier) {
         HomeContent(
             uiState = uiState,
+            filter = filter,
             pinnedCoinIds = pinnedCoinIds,
             expandedCoinId = expandedCoinId,
-            onToggleExpanded = viewModel::toggleExpanded,
-            onTogglePinned = viewModel::togglePinned,
+            loadingChartId = loadingChartId,
+            listActions = listActions,
             onRetry = viewModel::refresh,
             showNotificationWarning = notifications.showCard,
             onEnableNotifications = enableNotifications
@@ -129,14 +131,15 @@ fun HomeScreen(
     }
 }
 
-/** Stateless Home layout: the list and nothing else, unless something needs the user (blocked notifications, old prices). */
+/** Stateless Home layout: the list with its search and nothing else, unless something needs the user (blocked notifications, old prices). */
 @Composable
 fun HomeContent(
     uiState: HomeUiState,
+    filter: CoinFilter,
     pinnedCoinIds: Set<String>,
     expandedCoinId: String?,
-    onToggleExpanded: (String) -> Unit,
-    onTogglePinned: (String) -> Unit,
+    loadingChartId: String?,
+    listActions: CoinListActions,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     showNotificationWarning: Boolean = false,
@@ -159,32 +162,13 @@ fun HomeContent(
             is HomeUiState.Error -> ErrorState(reason = uiState.reason, onRetry = onRetry)
             is HomeUiState.Success -> CoinList(
                 state = uiState,
+                filter = filter,
                 pinnedCoinIds = pinnedCoinIds,
                 expandedCoinId = expandedCoinId,
-                onToggleExpanded = onToggleExpanded,
-                onTogglePinned = onTogglePinned,
+                loadingChartId = loadingChartId,
+                actions = listActions,
                 coinAlerts = coinAlerts
             )
-        }
-    }
-}
-
-/** Tells that the prices are old ones, and from when. It floats over the list, so the list never moves for it. */
-@Composable
-private fun SavedDataPill(savedAt: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.inverseSurface,
-        shadowElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(imageVector = Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(text = stringResource(R.string.home_status_saved, savedAt), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -234,44 +218,5 @@ private fun ColumnScope.CenteredColumn(content: @Composable ColumnScope.() -> Un
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)
-    }
-}
-
-@Composable
-private fun CoinList(
-    state: HomeUiState.Success,
-    pinnedCoinIds: Set<String>,
-    expandedCoinId: String?,
-    onToggleExpanded: (String) -> Unit,
-    onTogglePinned: (String) -> Unit,
-    coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
-) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
-            // Room at the end for the pill, so it never hides the last coin.
-            contentPadding = PaddingValues(top = 8.dp, bottom = if (state.isStale) 56.dp else AppConfig.Design.SCREEN_MARGIN_DP.dp)
-        ) {
-            itemsIndexed(items = state.coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
-                CryptoRankCard(
-                    coin = coin,
-                    isNotified = coin.id in pinnedCoinIds,
-                    isExpanded = coin.id == expandedCoinId,
-                    onToggleExpand = { onToggleExpanded(coin.id) },
-                    onToggleNotification = { onTogglePinned(coin.id) },
-                    shape = groupedShape(index, state.coins.size),
-                    alerts = { coinAlerts(coin, !state.isStale) }
-                )
-            }
-        }
-        AnimatedVisibility(
-            visible = state.isStale,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp),
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) { SavedDataPill(state.lastUpdated) }
     }
 }

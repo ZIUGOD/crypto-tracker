@@ -22,7 +22,7 @@ class CachingCryptoRepositoryTest {
     }
 
     private class FakeRepository(val result: Result<List<CryptoCoin>>) : ICryptoRepository {
-        override suspend fun fetchTopCryptos() = result
+        override suspend fun fetchTopCryptos(focus: Set<String>) = result
     }
 
     private val coins = listOf(CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 100.0, 1.0))
@@ -45,5 +45,16 @@ class CachingCryptoRepositoryTest {
 
         assertTrue(result.isFailure)
         assertNull(cache.saved)
+    }
+
+    @Test
+    fun anAnswerWithSomeCoinsNeverReplacesTheWholeList() = runTest {
+        val list = RecordingCache()
+        val few = RecordingCache()
+
+        CachingCryptoRepository(FakeRepository(Result.success(coins)), list, few).fetchCoins(setOf("bitcoin"))
+
+        assertNull(list.saved)
+        assertEquals(coins, few.saved)
     }
 }

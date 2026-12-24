@@ -32,7 +32,12 @@ import com.example.crypto_tracker.ui.theme.FinancialText
 
 /** Expanded content: 24h chart, summary, four market stats, the coin's price alerts and the web-details link. */
 @Composable
-internal fun CardDetails(coin: CryptoCoin, onCollapse: () -> Unit, alerts: @Composable () -> Unit = {}) {
+internal fun CardDetails(
+    coin: CryptoCoin,
+    isChartLoading: Boolean,
+    onCollapse: () -> Unit,
+    alerts: @Composable () -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -41,24 +46,12 @@ internal fun CardDetails(coin: CryptoCoin, onCollapse: () -> Unit, alerts: @Comp
     ) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        PriceChart(coin)
+        PriceChart(coin, isChartLoading)
 
         // Long-press to select and copy the description and the stats; the buttons stay out of it.
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = coinDescription(coin),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-
+                CoinDescriptions.resFor(coin.id)?.let { CoinDescription(stringResource(it)) }
                 MarketStats(coin)
             }
         }
@@ -83,11 +76,20 @@ internal fun CollapseBar(onCollapse: () -> Unit) {
     }
 }
 
-/** Hand-written summary for well-known coins, a generic sentence for the rest; always in the selected language. */
 @Composable
-private fun coinDescription(coin: CryptoCoin): String {
-    val res = CoinDescriptions.resFor(coin.id)
-    return if (res != null) stringResource(res) else stringResource(R.string.coin_desc_generic, coin.name, coin.symbol)
+private fun CoinDescription(text: String) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(12.dp)
+        )
+    }
 }
 
 @Composable

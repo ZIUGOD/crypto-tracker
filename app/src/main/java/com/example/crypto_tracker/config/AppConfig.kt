@@ -58,6 +58,12 @@ object AppConfig {
         /** How long a coin card takes to close its details; a bit shorter than opening feels natural. */
         const val CARD_COLLAPSE_DURATION_MS = 350
 
+        /** Height of the search bar above the coins. */
+        const val SEARCH_BAR_HEIGHT_DP = 48
+
+        /** Narrowest the position of a coin is drawn; three digits fit, so all rows line up. */
+        const val RANK_BADGE_MIN_WIDTH_DP = 26
+
         /** Height of the 24h price chart inside an open coin card, and the thickness of its line. */
         const val PRICE_CHART_HEIGHT_DP = 72
         const val PRICE_CHART_LINE_DP = 2
@@ -95,20 +101,29 @@ object AppConfig {
 
     // Market data
     object Market {
-        /** How many top-ranked coins are requested and displayed. */
-        const val TOP_COINS_COUNT = 10
+        /** How many top-ranked coins are requested and displayed. 250 is the most CoinGecko sends in one request. */
+        const val TOP_COINS_COUNT = 250
 
         /** Coins ranked up to here get the highlighted position badge, however long the list is. */
         const val HIGHLIGHTED_TOP_COUNT = 10
 
         /**
-         * Show a 24h price chart in the open coin card. The history comes with CoinGecko's list (no extra
-         * request, but a larger answer); false stops asking for it. The CoinPaprika fallback has none.
+         * Show a 24h price chart in the open coin card and the notification. The history is asked from CoinGecko
+         * only for the open and the pinned coins: for the whole list it would be nine times the size of the prices.
          */
         const val SHOW_PRICE_CHART = true
 
         /** Hourly prices kept per coin for the chart. */
         const val PRICE_HISTORY_HOURS = 24
+
+        /** How long a history is reused before it is asked again; the provider adds one price per hour. */
+        const val PRICE_HISTORY_INTERVAL_MS = 1_800_000L
+
+        /** While a new history cannot be had, the last one still serves until this old. */
+        const val PRICE_HISTORY_MAX_AGE_MS = 7_200_000L
+
+        /** A card has to stay open this long before its chart is asked for, so flicking through coins asks for nothing. */
+        const val PRICE_HISTORY_DELAY_MS = 250L
 
         /** With fewer valid prices than this there is no chart, rather than a misleading one. */
         const val PRICE_HISTORY_MIN_POINTS = 12
@@ -129,9 +144,23 @@ object AppConfig {
             apiKey: String = BuildConfig.COINGECKO_API_KEY
         ): String = withCoinGeckoKey(
             "https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.code.lowercase()}&order=market_cap_desc" +
-                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=${Market.SHOW_PRICE_CHART}",
+                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=false",
             apiKey
         )
+
+        /** Only these coins, wherever they are in the ranking, with the price history when the chart is on. */
+        fun coinGeckoCoinsUrl(
+            coinIds: Collection<String>,
+            currency: PriceCurrency = PriceCurrency.Default,
+            apiKey: String = BuildConfig.COINGECKO_API_KEY
+        ): String = withCoinGeckoKey(
+            "https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.code.lowercase()}" +
+                "&ids=${idList(coinIds)}&sparkline=${Market.SHOW_PRICE_CHART}",
+            apiKey
+        )
+
+        private fun idList(coinIds: Collection<String>) =
+            coinIds.joinToString(",") { java.net.URLEncoder.encode(it, "UTF-8") }
 
         /**
          * Bitcoin in US dollars and in [currency]; dividing the two gives the dollar rate. Needed because
@@ -149,10 +178,9 @@ object AppConfig {
             currencies: Collection<PriceCurrency>,
             apiKey: String = BuildConfig.COINGECKO_API_KEY
         ): String {
-            val ids = coinIds.joinToString(",") { java.net.URLEncoder.encode(it, "UTF-8") }
             val codes = currencies.joinToString(",") { it.code.lowercase() }
             return withCoinGeckoKey(
-                "https://api.coingecko.com/api/v3/simple/price?ids=$ids&vs_currencies=$codes&precision=full",
+                "https://api.coingecko.com/api/v3/simple/price?ids=${idList(coinIds)}&vs_currencies=$codes&precision=full",
                 apiKey
             )
         }
@@ -405,6 +433,9 @@ object AppConfig {
         const val PREF_NAME_NEWS_NOTIFICATIONS = "news_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"
+
+        /** The pinned coins alone, as the background job last saw them. */
+        const val PREF_NAME_PINNED_CACHE = "pinned_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
 
         /** Left out of Android's backup (res/xml), so a new installation shows the welcome again. */

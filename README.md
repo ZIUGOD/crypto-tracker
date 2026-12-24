@@ -1,7 +1,7 @@
 <h1 align="center">Crypto Tracker</h1>
 
 <p align="center">
-  Live prices for the top 10 cryptocurrencies, pinned to your notification bar.<br>
+  Live prices for the top 250 cryptocurrencies, pinned to your notification bar.<br>
   Fast, private and made by hand. No account, no sign-up, no clutter.
 </p>
 
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/images/home.png" width="250" alt="Top 10 ranking with the pinned coin">
+  <img src=".github/images/home.png" width="250" alt="Ranking with the pinned coin">
   &nbsp;
   <img src=".github/images/settings.png" width="250" alt="Settings: theme, wallpaper colors and language">
   &nbsp;
@@ -23,7 +23,7 @@
 
 ## What it does
 
-- **Top 10 ranking** with price and 24 h change, refreshed every minute while the app is open.
+- **Top 250 ranking** with price and 24 h change, refreshed every minute while the app is open, with search by name or symbol.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
   top coin comes pinned by default; unpin it any time.
 - **A notification your way.** Keep it fixed in the status bar (default, refreshed about every 15 minutes

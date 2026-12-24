@@ -22,7 +22,7 @@ android {
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
         versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(9).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.8").get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.9").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

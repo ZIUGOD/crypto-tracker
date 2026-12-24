@@ -14,8 +14,11 @@ class CoinGeckoUrlTest {
     }
 
     @Test
-    fun theSparklineIsRequestedOnlyWhenTheChartIsOn() {
-        assertTrue(AppConfig.Network.coinGeckoTopCoinsUrl(apiKey = "").contains("&sparkline=${AppConfig.Market.SHOW_PRICE_CHART}"))
+    fun theHistoryIsAskedOnlyForChosenCoins() {
+        assertTrue(AppConfig.Network.coinGeckoTopCoinsUrl(apiKey = "").contains("&sparkline=false"))
+
+        val chosen = AppConfig.Network.coinGeckoCoinsUrl(listOf("bitcoin", "a b"), apiKey = "")
+        assertTrue(chosen.contains("&ids=bitcoin,a+b&sparkline=${AppConfig.Market.SHOW_PRICE_CHART}"))
     }
 
     @Test

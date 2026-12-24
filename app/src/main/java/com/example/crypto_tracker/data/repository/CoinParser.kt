@@ -3,6 +3,7 @@ package com.example.crypto_tracker.data.repository
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.model.sortedByRank
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -17,8 +18,8 @@ object CoinParser {
     fun fromCoinGecko(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .mapNotNull { index -> coinGeckoCoin(array.getJSONObject(index), index + 1, currency) }
-            .sortedBy { it.rank }
+            .mapNotNull { index -> coinGeckoCoin(array.getJSONObject(index), currency) }
+            .sortedByRank()
     }
 
     /** Dollar rate of [currency] from CoinGecko's price of Bitcoin in both; throws when either is missing or absurd. */
@@ -40,32 +41,22 @@ object CoinParser {
         }
     }
 
+    /** Coins the app cannot tell by their CoinGecko id are left out: under a wrong id they would pass for another coin. */
     fun fromCoinPaprika(json: String, currency: PriceCurrency = PriceCurrency.Default): List<CryptoCoin> {
         val array = JSONArray(json)
         return (0 until array.length())
-            .mapNotNull { index -> coinPaprikaCoin(array.getJSONObject(index), index + 1, currency) }
-            .sortedBy { it.rank }
+            .mapNotNull { index -> coinPaprikaCoin(array.getJSONObject(index), currency) }
+            .sortedByRank()
     }
 
-    /** CoinPaprika ids are `<symbol>-<slug>`; the app keys coins by the CoinGecko id (pins, descriptions, links). */
-    private val paprikaSlugToCoinGeckoId = mapOf(
-        "binance-coin" to "binancecoin",
-        "xrp" to "ripple"
-    )
-
-    private fun coinGeckoIdOf(paprikaId: String, symbol: String): String {
-        val slug = paprikaId.removePrefix("${symbol.lowercase()}-")
-        return paprikaSlugToCoinGeckoId[slug] ?: slug
-    }
-
-    private fun coinGeckoCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin? {
+    private fun coinGeckoCoin(obj: JSONObject, currency: PriceCurrency): CryptoCoin? {
         val price = obj.priceOrNull("current_price") ?: return null
         val id = obj.getString("id")
         val name = obj.getString("name")
         val symbol = obj.getString("symbol").uppercase()
         return CryptoCoin(
             id = id,
-            rank = obj.optInt("market_cap_rank", fallbackRank),
+            rank = obj.optInt("market_cap_rank", 0),
             symbol = symbol,
             name = name,
             currentPrice = price,
@@ -81,14 +72,15 @@ object CoinParser {
         )
     }
 
-    private fun coinPaprikaCoin(obj: JSONObject, fallbackRank: Int, currency: PriceCurrency): CryptoCoin? {
+    private fun coinPaprikaCoin(obj: JSONObject, currency: PriceCurrency): CryptoCoin? {
         val quote = obj.optJSONObject("quotes")?.optJSONObject(currency.code) ?: return null
         val price = quote.priceOrNull("price") ?: return null
         val paprikaId = obj.getString("id")
+        val id = coinGeckoIdByPaprikaId[paprikaId] ?: return null
         val symbol = obj.getString("symbol").uppercase()
         return CryptoCoin(
-            id = coinGeckoIdOf(paprikaId, symbol),
-            rank = obj.optInt("rank", fallbackRank),
+            id = id,
+            rank = obj.optInt("rank", 0),
             symbol = symbol,
             name = obj.getString("name"),
             currentPrice = price,

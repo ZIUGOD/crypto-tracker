@@ -16,6 +16,10 @@
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
+    <string name="home_search">Buscar moeda</string>
+    <string name="home_search_clear">Limpar busca</string>
+    <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
+    <string name="home_search_empty">Nenhuma moeda encontrada entre as %1$d maiores</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expandir detalhes</string>
@@ -36,7 +40,6 @@
     <string name="compact_suffix_million">&#160;mi</string>
 
     <!-- Coin summaries -->
-    <string name="coin_desc_generic">%1$s (%2$s) é uma das principais criptomoedas do mundo em capitalização de mercado.</string>
     <string name="coin_desc_bitcoin">O Bitcoin (BTC) é a primeira moeda digital descentralizada ponto a ponto do mundo, criada para funcionar como reserva de valor e ouro digital.</string>
     <string name="coin_desc_ethereum">O Ethereum (ETH) é uma plataforma descentralizada de contratos inteligentes que sustenta aplicativos descentralizados (dApps), DeFi e ecossistemas Web3.</string>
     <string name="coin_desc_tether">O Tether (USDt) é uma stablecoin pioneira, lastreada em moeda fiduciária e atrelada 1:1 ao dólar americano, para trazer estabilidade aos mercados de criptomoedas.</string>

@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.data.repository
 
 import android.content.Context
+import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.cache.UsdRatePreferences
@@ -13,5 +14,10 @@ fun appCryptoRepository(context: Context, cache: CoinCache = CoinCachePreference
             currency = CurrencyPreferences(context)::getCurrency,
             rateStore = UsdRatePreferences(context)
         ),
-        cache
+        cache,
+        pinnedCoinCache(context)
     )
+
+/** What the background job last saw of the pinned coins. */
+fun pinnedCoinCache(context: Context): CoinCache =
+    CoinCachePreferences(context, AppConfig.Storage.PREF_NAME_PINNED_CACHE)

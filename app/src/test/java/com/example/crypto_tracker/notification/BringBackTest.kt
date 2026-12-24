@@ -42,7 +42,7 @@ class BringBackTest {
     fun itReturnsAfterTheDelayWithTheTimeOfItsPrices() = runTest {
         val notifier = Notifier()
 
-        bringBack(cache, Store(setOf("bitcoin")), notifier) { false }
+        bringBack(listOf(cache), Store(setOf("bitcoin")), notifier) { false }
 
         assertEquals(AppConfig.Notifications.RETURN_DELAY_MS, currentTime)
         assertEquals(listOf(setOf("bitcoin") to 42L), notifier.shown)
@@ -53,7 +53,7 @@ class BringBackTest {
         val notifier = Notifier()
         val store = Store(setOf("bitcoin"))
 
-        val job = launch { bringBack(cache, store, notifier) { false } }
+        val job = launch { bringBack(listOf(cache), store, notifier) { false } }
         advanceTimeBy(AppConfig.Notifications.RETURN_DELAY_MS / 2)
         store.ids = emptySet()
         job.join()
@@ -64,16 +64,16 @@ class BringBackTest {
     @Test
     fun newerPricesAlreadyOnScreenAreNotReplaced() = runTest {
         val notifier = Notifier()
-        bringBack(cache, Store(setOf("bitcoin")), notifier) { true }
+        bringBack(listOf(cache), Store(setOf("bitcoin")), notifier) { true }
         assertTrue(notifier.shown.isEmpty())
     }
 
     @Test
     fun nothingIsPostedWhileBlockedOrWithoutSavedPrices() = runTest {
         val blocked = Notifier(allowed = false)
-        bringBack(cache, Store(setOf("bitcoin")), blocked) { false }
+        bringBack(listOf(cache), Store(setOf("bitcoin")), blocked) { false }
         val empty = Notifier()
-        bringBack(Cache(null), Store(setOf("bitcoin")), empty) { false }
+        bringBack(listOf(Cache(null)), Store(setOf("bitcoin")), empty) { false }
 
         assertTrue(blocked.shown.isEmpty() && empty.shown.isEmpty())
     }
@@ -81,5 +81,18 @@ class BringBackTest {
     @Test
     fun theDelayFitsWhatAndroidAllowsAReceiver() {
         assertTrue(AppConfig.Notifications.RETURN_DELAY_MS + AppConfig.Notifications.LOGO_TIMEOUT_MS < 10_000)
+    }
+
+    private fun saved(at: Long, vararg ids: String) =
+        CachedCoins(ids.map { CryptoCoin(it, 1, it, it, 100.0, 1.0) }, savedAtMillis = at)
+
+    @Test
+    fun theNewestListThatKnowsThePinnedCoinsIsUsed() {
+        val list = saved(10, "bitcoin", "ethereum")
+        val background = saved(20, "bitcoin")
+
+        assertEquals(background, newestWith(setOf("bitcoin"), listOf(list, background)))
+        assertEquals(list, newestWith(setOf("bitcoin", "ethereum"), listOf(list, background)))
+        assertEquals(null, newestWith(setOf("solana"), listOf(list, background)))
     }
 }

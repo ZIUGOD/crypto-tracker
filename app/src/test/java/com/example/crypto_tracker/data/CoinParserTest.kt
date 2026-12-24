@@ -53,10 +53,10 @@ class CoinParserTest {
              {"id":"d","name":"D","symbol":"d","current_price":2.0}]
         """
         val paprika = "[" + """{"id":"a-a","name":"A","symbol":"A","quotes":{}},""" +
-            """{"id":"b-b","name":"B","symbol":"B","quotes":{"USD":{"price":null}}},""" + paprikaJson("d-d", "D", 1) + "]"
+            """{"id":"b-b","name":"B","symbol":"B","quotes":{"USD":{"price":null}}},""" + paprikaJson("doge-dogecoin", "DOGE", 1) + "]"
 
         assertEquals(listOf("d"), CoinParser.fromCoinGecko(gecko).map { it.id })
-        assertEquals(listOf("d"), CoinParser.fromCoinPaprika(paprika).map { it.id })
+        assertEquals(listOf("dogecoin"), CoinParser.fromCoinPaprika(paprika).map { it.id })
     }
 
     private fun paprikaJson(id: String, symbol: String, rank: Int) = """
@@ -85,5 +85,21 @@ class CoinParserTest {
         ).joinToString(",") + "]"
 
         assertEquals(listOf("binancecoin", "ripple", "usd-coin"), CoinParser.fromCoinPaprika(json).map { it.id })
+    }
+
+    /** "ff-falcon-finance" is not CoinGecko's "falcon-finance", which is another coin. */
+    @Test
+    fun coinPaprika_neverTakesTheIdOfAnotherCoin() {
+        val json = "[" + paprikaJson("ff-falcon-finance", "FF", 1) + "," + paprikaJson("zz-not-in-the-map", "ZZ", 2) + "]"
+
+        assertEquals(listOf("falcon-finance-ff"), CoinParser.fromCoinPaprika(json).map { it.id })
+    }
+
+    @Test
+    fun aCoinWithoutARankGoesToTheEnd() {
+        val json = """[{"id":"x","name":"X","symbol":"x","market_cap_rank":null,"current_price":1.0},
+            {"id":"y","name":"Y","symbol":"y","market_cap_rank":900,"current_price":1.0}]"""
+
+        assertEquals(listOf("y" to 900, "x" to 0), CoinParser.fromCoinGecko(json).map { it.id to it.rank })
     }
 }

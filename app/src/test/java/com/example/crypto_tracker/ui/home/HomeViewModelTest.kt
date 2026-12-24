@@ -40,10 +40,20 @@ class HomeViewModelTest {
 
     private class FakeRepository(var result: Result<List<CryptoCoin>>) : ICryptoRepository {
         var calls = 0
-        override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+        val focuses = mutableListOf<Set<String>>()
+        val historiesAsked = mutableListOf<String>()
+        override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
             calls++
+            focuses += focus
             return result
         }
+
+        override suspend fun fetchHistory(coin: CryptoCoin): List<Double> {
+            historiesAsked += coin.id
+            return history
+        }
+
+        var history: List<Double> = emptyList()
     }
 
     /** [initial] null means the user never chose (first launch); the default is "chose nothing". */
@@ -570,7 +580,7 @@ class HomeViewModelTest {
         val answer = CompletableDeferred<Unit>()
         var calls = 0
         val repo = object : ICryptoRepository {
-            override suspend fun fetchTopCryptos(): Result<List<CryptoCoin>> {
+            override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
                 if (++calls > 1) answer.await()
                 return Result.success(coins)
             }
@@ -702,5 +712,100 @@ class HomeViewModelTest {
 
         assertEquals(false, isStaleAt(1_000_000L + 10_000))
         assertEquals(true, isStaleAt(1_000_000L + AppConfig.Timing.PRICES_RECENT_FOR_MS))
+    }
+
+    private fun HomeViewModel.historyOf(id: String) =
+        (uiState.value as HomeUiState.Success).coins.single { it.id == id }.priceHistory24h
+
+    @Test
+    fun openingACoin_loadsItsChartAndKeepsItsPlaceMeanwhile() = runTest(dispatcher) {
+        repository.history = listOf(1.0, 2.0)
+        val vm = viewModel()
+        vm.settle()
+
+        vm.toggleExpanded("coin3")
+        vm.settle()
+        assertEquals("coin3", vm.loadingChartId.value)
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_DELAY_MS + 1)
+
+        assertEquals(listOf(1.0, 2.0), vm.historyOf("coin3"))
+        assertNull(vm.loadingChartId.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun flickingThroughCoins_asksOnlyForTheLastChart() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.settle()
+
+        listOf("coin2", "coin3", "coin4").forEach { vm.toggleExpanded(it); vm.settle() }
+        advanceTimeBy(AppConfig.Market.PRICE_HISTORY_DELAY_MS + 1)
+
+        assertEquals(listOf("coin4"), repository.historiesAsked)
+        assertNull("without a chart its place closes", vm.loadingChartId.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aRefresh_asksForThePinnedAndTheOpenCoins() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(setOf("coin1", "outside")))
+        vm.settle()
+        vm.toggleExpanded("coin5")
+        vm.refresh()
+        vm.settle()
+
+        assertEquals(setOf("coin1", "outside"), repository.focuses.first())
+        assertEquals(setOf("coin1", "outside", "coin5"), repository.focuses.last())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun pinningACoin_postsAgainOnceItsChartArrives() = runTest(dispatcher) {
+        repository.history = listOf(1.0, 2.0)
+        val vm = viewModel()
+        vm.settle()
+
+        vm.togglePinned("coin3")
+        assertEquals(1, notifier.shown.size)
+        vm.settle()
+
+        assertEquals(2, notifier.shown.size)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aPinnedCoinOutsideTheRanking_isKeptWhileThereIsRoom() = runTest(dispatcher) {
+        val store = FakeStore(setOf("outside"))
+        val vm = viewModel(store = store)
+        vm.settle()
+
+        vm.togglePinned("coin2")
+
+        assertEquals(setOf("outside", "coin2"), store.getSelectedCoinIds())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun pricesWithoutAnyPinnedCoin_leaveTheNotificationAlone() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(setOf("outside")))
+        vm.settle()
+
+        assertTrue(notifier.shown.isEmpty())
+        assertEquals(0, notifier.cancels)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun onlyPinned_keepsACoinInViewAfterItIsUnpinned() = runTest(dispatcher) {
+        val vm = viewModel(store = FakeStore(setOf("coin1", "coin2")))
+        vm.settle()
+
+        vm.toggleOnlyPinned()
+        vm.togglePinned("coin2")
+        assertEquals(setOf("coin1", "coin2"), vm.filter.value.onlyIds)
+
+        vm.toggleOnlyPinned()
+        assertNull(vm.filter.value.onlyIds)
+        vm.viewModelScope.cancel()
     }
 }

@@ -8,6 +8,7 @@
         <include domain="sharedpref" path="."/>
         <exclude domain="sharedpref" path="session_prefs.xml"/>
         <exclude domain="sharedpref" path="coin_cache_prefs.xml"/>
+        <exclude domain="sharedpref" path="pinned_cache_prefs.xml"/>
         <exclude domain="sharedpref" path="news_cache_prefs.xml"/>
         <exclude domain="sharedpref" path="onboarding_prefs.xml"/>
         <!-- Ad consent, saved by Google's library in these two files -->
@@ -18,6 +19,7 @@
         <include domain="sharedpref" path="."/>
         <exclude domain="sharedpref" path="session_prefs.xml"/>
         <exclude domain="sharedpref" path="coin_cache_prefs.xml"/>
+        <exclude domain="sharedpref" path="pinned_cache_prefs.xml"/>
         <exclude domain="sharedpref" path="news_cache_prefs.xml"/>
         <exclude domain="sharedpref" path="onboarding_prefs.xml"/>
         <!-- Ad consent, saved by Google's library in these two files -->
