@@ -36,8 +36,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -64,7 +66,8 @@ internal fun PriceAlertDialog(
     onDismiss: () -> Unit
 ) {
     val locale = appLocale()
-    var text by rememberSaveable { mutableStateOf("") }
+    var input by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val text = input.text
     val target = parsePriceInput(text, locale)
     val isSamePrice = isPriceRecent && target == coin.currentPrice
     val isValid = target != null && !isSamePrice
@@ -86,8 +89,8 @@ internal fun PriceAlertDialog(
     )
     val field: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
+            value = input,
+            onValueChange = { input = it },
             label = { Text(stringResource(R.string.alert_price_label, coin.currency.code)) },
             singleLine = true,
             isError = text.isNotEmpty() && !isValid,
@@ -110,7 +113,10 @@ internal fun PriceAlertDialog(
     }
     val shortcuts: @Composable () -> Unit = {
         // From a saved price they would mean a change from some time ago.
-        if (isPriceRecent) PercentShortcuts { percent -> text = priceInputFor(coin.currentPrice, percent, locale) }
+        if (isPriceRecent) PercentShortcuts { percent ->
+            val price = priceInputFor(coin.currentPrice, percent, locale)
+            input = TextFieldValue(price, TextRange(price.length)) // The cursor at the end, to adjust the price.
+        }
     }
     val createButton = @Composable {
         TextButton(onClick = create, enabled = isValid) { Text(stringResource(R.string.alert_save)) }
