@@ -2,6 +2,7 @@ package com.example.crypto_tracker.ui.alerts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -17,6 +18,7 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +44,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.alerts.AlertDirection
 import com.example.crypto_tracker.alerts.parsePriceInput
+import com.example.crypto_tracker.alerts.priceInputFor
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatSmartPrice
@@ -105,6 +108,10 @@ internal fun PriceAlertDialog(
             modifier = modifier.focusRequester(focus)
         )
     }
+    val shortcuts: @Composable () -> Unit = {
+        // From a saved price they would mean a change from some time ago.
+        if (isPriceRecent) PercentShortcuts { percent -> text = priceInputFor(coin.currentPrice, percent, locale) }
+    }
     val createButton = @Composable {
         TextButton(onClick = create, enabled = isValid) { Text(stringResource(R.string.alert_save)) }
     }
@@ -114,7 +121,7 @@ internal fun PriceAlertDialog(
 
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     if (windowHeight < AppConfig.Design.SHORT_WINDOW_BELOW_HEIGHT_DP.dp) {
-        ShortWindowDialog(title, priceNow, field, cancelButton, createButton, onDismiss)
+        ShortWindowDialog(title, priceNow, field, shortcuts, cancelButton, createButton, onDismiss)
         return
     }
     AlertDialog(
@@ -127,8 +134,13 @@ internal fun PriceAlertDialog(
             ) {
                 Text(priceNow)
                 field(Modifier.fillMaxWidth())
+                shortcuts()
                 Text(
-                    text = stringResource(R.string.alert_check_note, AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt()),
+                    text = stringResource(
+                        R.string.alert_check_note,
+                        AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt(),
+                        (AppConfig.LivePrices.UPDATE_INTERVAL_MS / 60_000).toInt()
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -137,6 +149,23 @@ internal fun PriceAlertDialog(
         confirmButton = createButton,
         dismissButton = cancelButton
     )
+}
+
+/** Fill in the price this far from the current one. They wrap to a second line with large text. */
+@Composable
+private fun PercentShortcuts(onPick: (Int) -> Unit) {
+    val haptics = rememberHaptics()
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppConfig.Alerts.PERCENT_SHORTCUTS.forEach { percent ->
+            SuggestionChip(
+                onClick = {
+                    haptics.perform(Haptic.SELECT)
+                    onPick(percent)
+                },
+                label = { Text(stringResource(R.string.alert_percent, percent)) }
+            )
+        }
+    }
 }
 
 /**
@@ -149,6 +178,7 @@ private fun ShortWindowDialog(
     title: String,
     priceNow: String,
     field: @Composable (Modifier) -> Unit,
+    shortcuts: @Composable () -> Unit,
     cancelButton: @Composable () -> Unit,
     createButton: @Composable () -> Unit,
     onDismiss: () -> Unit
@@ -198,6 +228,7 @@ private fun ShortWindowDialog(
                     cancelButton()
                     createButton()
                 }
+                shortcuts()
             }
         }
     }

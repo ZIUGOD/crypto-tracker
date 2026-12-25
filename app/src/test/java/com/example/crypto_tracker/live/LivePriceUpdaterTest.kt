@@ -57,6 +57,8 @@ class LivePriceUpdaterTest {
         /** Each post: the prices, their time and when it was made, both since the start. */
         val posts = mutableListOf<Triple<List<Double>, Long, Long>>()
         val cache = MemoryCache()
+        /** What the alerts are checked with. */
+        val livePrices = mutableListOf<Map<String, Double>>()
         var fetches = 0
         var chartRequests = 0
         val orders = MutableStateFlow(1)
@@ -93,6 +95,7 @@ class LivePriceUpdaterTest {
             },
             widget = PriceWidget.None,
             currency = { PriceCurrency.USD },
+            onLivePrices = { coins -> livePrices += coins.associate { it.id to it.currentPrice } },
             elapsed = { scope.currentTime },
             now = now
         )
@@ -220,6 +223,7 @@ class LivePriceUpdaterTest {
 
         assertEquals(2, rig.fetches)
         assertEquals(listOf(50.0, 77.0, 77.0), rig.posts.map { it.first.single() })
+        assertTrue(rig.livePrices.isEmpty())
     }
 
     @Test
@@ -232,6 +236,7 @@ class LivePriceUpdaterTest {
         assertTrue(rig.sockets.single().url.endsWith("?streams=btcusdt@miniTicker"))
         assertEquals(1, rig.fetches)
         assertEquals(listOf(140.0, 77.0), rig.posts.last().first)
+        assertEquals("alerts only get live prices", listOf(mapOf("bitcoin" to 140.0)), rig.livePrices)
     }
 
     @Test

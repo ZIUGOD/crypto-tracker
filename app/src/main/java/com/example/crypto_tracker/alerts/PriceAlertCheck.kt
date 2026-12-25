@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.repository.CoinPriceRepository
 import com.example.crypto_tracker.data.repository.CoinPriceSource
 import com.example.crypto_tracker.notification.retryOrWaitForNextRun
@@ -55,6 +56,12 @@ internal suspend fun checkPriceAlerts(
         }
     }
     return true
+}
+
+/** The same check with prices already at hand. Alerts of other coins, or in another currency, wait for the worker. */
+internal suspend fun checkPriceAlerts(store: PriceAlertStore, coins: List<CryptoCoin>, notifier: PriceAlertNotifier) {
+    val prices = coins.associate { it.id to mapOf(it.currency to it.currentPrice) }
+    checkPriceAlerts(store, { _, _ -> Result.success(prices) }, notifier)
 }
 
 /** Runs [checkPriceAlerts] in the background, also with the app closed. */

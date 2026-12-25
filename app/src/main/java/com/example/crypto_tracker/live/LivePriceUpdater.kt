@@ -26,6 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * @param caches Every saved list, to start from: they know the names, logos and charts of the coins.
  * @param pinnedCache The one of [caches] this writes to.
+ * @param onLivePrices Told once per update the pinned coins that have a live price, never a saved one.
  * @param elapsed A clock that also counts while the phone sleeps.
  */
 internal class LivePriceUpdater(
@@ -37,6 +38,7 @@ internal class LivePriceUpdater(
     private val notifier: PriceNotifier,
     private val widget: PriceWidget,
     private val currency: () -> PriceCurrency,
+    private val onLivePrices: suspend (List<CryptoCoin>) -> Unit = {},
     private val elapsed: () -> Long,
     private val now: () -> Long = System::currentTimeMillis
 ) {
@@ -88,8 +90,10 @@ internal class LivePriceUpdater(
             feed.market.first { it.covers(known) }
         }
         if (needsProviders(prices())) repository.fetchCoins(pinnedStore.getSelectedCoinIds()) // Saves its answer.
-        post(missingCharts())
+        val shown = post(missingCharts())
         lastPost = elapsed()
+        val live = shown?.coins.orEmpty().mapNotNull { feed.market.value.priceOf(it, now())?.first }
+        if (live.isNotEmpty()) onLivePrices(live)
     }
 
     private fun prices(): CachedCoins? = pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() }) {

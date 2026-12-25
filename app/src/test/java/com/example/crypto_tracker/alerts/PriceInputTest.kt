@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.alerts
 
+import com.example.crypto_tracker.config.AppConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -28,6 +29,19 @@ class PriceInputTest {
         assertEquals(100.0, parsePriceInput("100.000", en)!!, 0.0)
         assertEquals(100000.0, parsePriceInput("100,000", en)!!, 0.0)
         assertEquals(1.5, parsePriceInput("1.5", pt)!!, 0.0)
+    }
+
+    @Test
+    fun aShortcut_fillsInAPriceThatIsReadBackTheSame() {
+        assertEquals("94999", priceInputFor(99_999.0, -5, en))
+        assertEquals("1.1", priceInputFor(1.0, 10, en))
+        assertEquals("0,0000037335", priceInputFor(0.00000393, -5, pt))
+        for (locale in listOf(en, pt)) for (percent in AppConfig.Alerts.PERCENT_SHORTCUTS) {
+            for (price in listOf(0.00000393, 0.9998, 1.17, 123.45, 1_234.5, 97_123.45, 1_000_000.0)) {
+                val target = parsePriceInput(priceInputFor(price, percent, locale), locale)!!
+                assertEquals("$price $percent% $locale", price * (100 + percent) / 100, target, price * 0.0001)
+            }
+        }
     }
 
     @Test

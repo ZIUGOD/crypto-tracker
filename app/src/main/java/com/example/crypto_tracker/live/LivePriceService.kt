@@ -13,8 +13,12 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.example.crypto_tracker.alerts.AndroidPriceAlertNotifier
+import com.example.crypto_tracker.alerts.PriceAlertStore
+import com.example.crypto_tracker.alerts.checkPriceAlerts
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
+import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.currentNetwork
@@ -99,9 +103,17 @@ class LivePriceService : Service() {
             notifier = notifier,
             widget = AndroidPriceWidget(this),
             currency = CurrencyPreferences(this)::getCurrency,
+            onLivePrices = ::checkAlerts,
             elapsed = SystemClock::elapsedRealtime
         )
         scope.launch { updater.run(orders, awake, currentNetwork(this@LivePriceService)) }
+    }
+
+    /** Alerts of the pinned coins do not have to wait for their own check, which runs every 15 minutes at best. */
+    private suspend fun checkAlerts(coins: List<CryptoCoin>) {
+        val store = PriceAlertStore.shared(this)
+        // A new notifier each time: the language may have changed.
+        if (store.hasActive) checkPriceAlerts(store, coins, AndroidPriceAlertNotifier(this))
     }
 
     /** Unless another start is on its way, which then decides for itself. */

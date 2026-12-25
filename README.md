@@ -30,7 +30,8 @@
   in the background), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
   only while a coin is pinned.
 - **Price alerts.** Choose a price for a coin and get one notification, with sound, when it is reached. Checked
-  about every 15 minutes, also with the app closed.
+  about every 15 minutes, also with the app closed; pinned coins, usually every minute while the fixed
+  notification is on and the screen is lit.
 - **24 h price chart** and market stats in each coin's details, with text you can select and copy.
 - **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
   English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.

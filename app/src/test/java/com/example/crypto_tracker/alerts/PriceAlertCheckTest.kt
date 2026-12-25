@@ -112,6 +112,20 @@ class PriceAlertCheckTest {
     }
 
     @Test
+    fun pricesAtHand_fireOnlyTheAlertsOfTheirCoinAndCurrency() = runTest {
+        val store = PriceAlertStore(listOf(
+            alert(110.0), alert(120.0, currency = PriceCurrency.BRL), alert(110.0, id = "ethereum")
+        ))
+        val live = CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 130.0, 0.0, currency = PriceCurrency.USD)
+
+        checkPriceAlerts(store, listOf(live), notifier)
+        checkPriceAlerts(store, listOf(live), notifier)
+
+        assertEquals(listOf("bitcoin" to 130.0), notifier.reached)
+        assertEquals(2, store.alerts.value.count { it.active })
+    }
+
+    @Test
     fun aCoinWithoutAPriceKeepsWaitingAndDoesNotStopTheOthers() = runTest {
         val store = PriceAlertStore(listOf(alert(110.0, id = "unlisted"), alert(110.0)))
         assertTrue(checkPriceAlerts(store, usd("bitcoin" to 111.0), notifier))

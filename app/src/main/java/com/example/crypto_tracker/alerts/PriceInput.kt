@@ -1,6 +1,8 @@
 package com.example.crypto_tracker.alerts
 
 import com.example.crypto_tracker.config.AppConfig
+import java.math.BigDecimal
+import java.math.MathContext
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
@@ -19,6 +21,15 @@ fun parsePriceInput(text: String, locale: Locale): Double? {
         .filter { it in '0'..'9' || it == decimalMark }
         .replace(',', '.')
     return normalized.toDoubleOrNull()?.takeIf { it > 0.0 && it <= AppConfig.Alerts.MAX_TARGET_PRICE }
+}
+
+/** The price [percent] away from [price], as [parsePriceInput] reads it in [locale]: "94250", "0,0000037335". */
+internal fun priceInputFor(price: Double, percent: Int, locale: Locale): String {
+    val target = BigDecimal.valueOf(price) * BigDecimal(100 + percent).movePointLeft(2)
+    return target.round(MathContext(AppConfig.Alerts.SHORTCUT_PRICE_DIGITS))
+        .stripTrailingZeros()
+        .toPlainString()
+        .replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
 }
 
 private val oneThousandsGroup = Regex("""[1-9]\d{0,2}[.,]\d{3}""")

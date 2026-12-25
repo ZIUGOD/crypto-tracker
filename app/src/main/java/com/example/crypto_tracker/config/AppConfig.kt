@@ -427,6 +427,12 @@ object AppConfig {
         /** How often prices are checked while an alert is on, in minutes (WorkManager's minimum is 15). */
         const val CHECK_INTERVAL_MINUTES = 15L
 
+        /** Changes from the current price offered as shortcuts for the price of a new alert, in percent. */
+        val PERCENT_SHORTCUTS = listOf(-10, -5, 5, 10)
+
+        /** Digits kept of the price a shortcut fills in. */
+        const val SHORTCUT_PRICE_DIGITS = 5
+
         /** Highest price accepted, only to refuse typing mistakes. */
         const val MAX_TARGET_PRICE = 1_000_000_000_000.0
 

@@ -79,10 +79,11 @@
     <string name="alert_price_label">Preço em %1$s</string>
     <string name="alert_price_now">Preço agora: %1$s</string>
     <string name="alert_price_saved">Último preço salvo: %1$s</string>
+    <string name="alert_percent">%1$+d%%</string>
     <string name="alert_price_invalid">Digite um preço válido</string>
     <string name="alert_price_same">Escolha um preço diferente do atual</string>
     <string name="alert_preview">Você será avisado uma vez: %1$s</string>
-    <string name="alert_check_note">Verificado a cada %1$d min, aproximadamente, mesmo com o app fechado. Um pico rápido entre duas verificações pode passar sem aviso.</string>
+    <string name="alert_check_note">Verificado a cada %1$d min, aproximadamente, mesmo com o app fechado. Moedas fixadas: em geral a cada %2$d min com a notificação fixa e a tela ligadas. Um pico rápido entre duas verificações pode passar sem aviso.</string>
     <string name="alert_save">Criar</string>
     <string name="alert_rises_to">Subir até %1$s</string>
     <string name="alert_falls_to">Cair até %1$s</string>
@@ -182,8 +183,8 @@
     <string name="ad_choices">Privacidade dos anúncios</string>
     <string name="ad_choices_failed">Não foi possível abrir as opções de anúncios. Verifique sua conexão e tente de novo.</string>
     <string name="project_source_code">Código-fonte</string>
-    <string name="project_contact">Falar com o desenvolvedor</string>
     <string name="project_rate">Avaliar no Google Play</string>
+    <string name="project_contact">Falar com o desenvolvedor</string>
     <string name="project_signature">Feito com ☕ por ZIUGOD</string>
     <string name="project_tribute">Para as minhas pessoas de luz ✨</string>
     <string name="privacy_accept">Aceito a Política de Privacidade e os Termos de Uso.</string>
