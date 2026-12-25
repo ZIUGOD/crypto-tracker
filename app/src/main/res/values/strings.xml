@@ -191,6 +191,7 @@
     <string name="ad_choices_failed">The ad choices could not be opened. Check your connection and try again.</string>
     <string name="project_source_code">Source code</string>
     <string name="project_contact">Contact the developer</string>
+    <string name="project_rate">Rate on Google Play</string>
     <string name="project_signature">Made with ☕ by ZIUGOD</string>
     <string name="project_tribute">For my people of light ✨</string>
     <string name="privacy_accept">I accept the Privacy Policy and Terms of Use.</string>

@@ -48,13 +48,15 @@ internal fun versionStatus(@UpdateAvailability availability: Int): VersionStatus
     else -> VersionStatus.UNKNOWN
 }
 
-/** Opens the app's page in the Play Store, the only place that can install the update. */
+/** Opens the app's page in the Play Store, to update or rate it; on a phone without the Store, its web page. */
 internal fun openStorePage(context: Context) {
     val page = Intent(Intent.ACTION_VIEW, Uri.parse(AppConfig.Project.STORE_PAGE_URL + context.packageName))
-        .setPackage(AppConfig.Project.STORE_PACKAGE)
-    try {
-        context.startActivity(page)
-    } catch (_: ActivityNotFoundException) {
-        // No Play Store on the device: nothing to open.
+    for (intent in listOf(Intent(page).setPackage(AppConfig.Project.STORE_PACKAGE), page)) {
+        try {
+            context.startActivity(intent)
+            return
+        } catch (_: ActivityNotFoundException) {
+            // Not on this device: try the next one.
+        }
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.StarRate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,7 +72,7 @@ private fun copyVersion(context: Context, version: String) {
 }
 
 /**
- * Last block of Settings: how the app works, legal pages, source code, licenses, contact and version, then a signature line.
+ * Last block of Settings: how the app works, legal pages, source code, licenses, rating, contact and version, then a signature line.
  * Where the law gives the user a choice about ads, [onChangeAdChoice] adds a card to change it.
  * Every page opens in a window over the app; only email and the Play Store need another app.
  */
@@ -91,7 +92,7 @@ internal fun ProjectSection(
         ProjectPage(Icons.Outlined.Code, R.string.project_source_code, AppConfig.Project.SOURCE_CODE_URL),
         ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language))
     )
-    val count = pages.size + if (onChangeAdChoice != null) 4 else 3
+    val count = pages.size + if (onChangeAdChoice != null) 5 else 4
 
     SectionHeader(stringResource(R.string.project_title))
     CardGroup {
@@ -120,6 +121,13 @@ internal fun ProjectSection(
                 onClick = onChangeAdChoice
             )
         }
+        LinkCard(
+            icon = Icons.Outlined.StarRate,
+            title = stringResource(R.string.project_rate),
+            trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+            shape = groupedShape(count - 3, count),
+            onClick = { openStorePage(context) }
+        )
         LinkCard(
             icon = Icons.Outlined.Email,
             title = stringResource(R.string.project_contact),
