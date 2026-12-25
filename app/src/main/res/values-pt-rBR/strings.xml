@@ -4,7 +4,7 @@
     <!-- Navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_news">Notícias</string>
-    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings">Ajustes</string>
 
     <!-- Account badge -->
     <string name="account_guest">Convidado</string>
@@ -118,7 +118,7 @@
     <string name="news_notification_title">%1$d novas manchetes</string>
 
     <!-- Settings -->
-    <string name="settings_title">Configurações</string>
+    <string name="settings_title">Ajustes</string>
     <string name="settings_section_display">Tela</string>
     <string name="settings_section_notifications">Notificações</string>
     <string name="settings_prices_note">Preços do CoinGecko ou do CoinPaprika, a cada %1$d min com o app aberto. A notificação fixa se atualiza a cada %2$d min com a tela ligada, com preços da Binance para as moedas negociadas lá.</string>
