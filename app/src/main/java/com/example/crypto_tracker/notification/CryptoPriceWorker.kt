@@ -3,6 +3,8 @@ package com.example.crypto_tracker.notification
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.alerts.MoveAlerts
+import com.example.crypto_tracker.alerts.MoveWatcher
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.live.LivePriceService
@@ -26,24 +28,25 @@ class CryptoPriceWorker(
     override suspend fun doWork(): Result {
         // Android may have ended the service. It only lets the job start it again while the battery use is not optimized.
         if (!notifier.isLive()) LivePriceService.update(applicationContext)
-        return if (syncPinnedPrices(repository, notifier, pinnedStore, widget)) Result.success() else retryOrWaitForNextRun()
+        return if (syncPinnedPrices(repository, notifier, pinnedStore, widget, MoveAlerts(applicationContext))) Result.success() else retryOrWaitForNextRun()
     }
 }
 
 /**
- * One sync pass. With nothing pinned, or while notifications are blocked and there is no
- * widget, it does no network call at all. The live price service posts what is saved here by itself.
+ * One sync pass. With nothing pinned, or while nothing would show the prices (notifications blocked, no
+ * widget, no alert of big moves), it does no network call at all. The live price service posts what is saved here by itself.
  * @return false when the fetch failed and should be retried.
  */
 internal suspend fun syncPinnedPrices(
     repository: ICryptoRepository,
     notifier: PriceNotifier,
     pinnedStore: PinnedCoinsStore,
-    widget: PriceWidget = PriceWidget.None
+    widget: PriceWidget = PriceWidget.None,
+    moves: MoveWatcher = MoveWatcher.None
 ): Boolean {
     val pinned = pinnedStore.getSelectedCoinIds()
     val canNotify = notifier.canNotify()
-    if (pinned.isEmpty() || !(canNotify || widget.isPlaced())) return true
+    if (pinned.isEmpty() || !(canNotify || widget.isPlaced() || moves.isWanted())) return true
 
     return repository.fetchCoins(pinned).fold(
         onSuccess = { coins ->
@@ -51,6 +54,7 @@ internal suspend fun syncPinnedPrices(
                 // Read again: the user may have unpinned a coin while the prices were on their way.
                 notifier.showAndWait(coins, pinnedStore.getSelectedCoinIds(), System.currentTimeMillis())
             }
+            moves.check(coins)
             widget.updateAndWait() // After the notification, which has already loaded the logos.
             true
         },

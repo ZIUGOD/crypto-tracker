@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.crypto_tracker.alerts.AndroidPriceAlertNotifier
+import com.example.crypto_tracker.alerts.MoveAlerts
 import com.example.crypto_tracker.alerts.PriceAlertStore
 import com.example.crypto_tracker.alerts.checkPriceAlerts
 import com.example.crypto_tracker.config.AppConfig
@@ -114,6 +115,7 @@ class LivePriceService : Service() {
         val store = PriceAlertStore.shared(this)
         // A new notifier each time: the language may have changed.
         if (store.hasActive) checkPriceAlerts(store, coins, AndroidPriceAlertNotifier(this))
+        MoveAlerts(this).check(coins)
     }
 
     /** Unless another start is on its way, which then decides for itself. */

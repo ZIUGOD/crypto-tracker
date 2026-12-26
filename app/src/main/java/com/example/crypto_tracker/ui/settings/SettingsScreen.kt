@@ -179,6 +179,18 @@ fun SettingsScreen(
             onDelete = alertsViewModel::delete,
             modifier = Modifier.padding(top = 4.dp)
         )
+        MoveAlertSection(
+            enabled = uiState.moveAlerts,
+            percent = uiState.movePercent,
+            onEnabledChange = { enabled ->
+                viewModel.setMoveAlerts(enabled)
+                if (enabled && isNotificationPermissionMissing(context)) {
+                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onPercentSelected = viewModel::setMovePercent,
+            modifier = Modifier.padding(top = 12.dp)
+        )
         NewsNotificationSection(
             enabled = uiState.newsNotifications,
             followedTopicIds = uiState.followedTopicIds,

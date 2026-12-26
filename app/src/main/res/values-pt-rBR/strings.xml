@@ -100,6 +100,19 @@
     <string name="alerts_empty">Abra uma moeda na tela Início e toque em Criar alerta de preço</string>
     <string name="alerts_count">%1$d de %2$d · verificados mais ou menos a cada %3$d min</string>
 
+    <!-- Alert of big moves -->
+    <string name="move_channel_name">Grandes variações</string>
+    <string name="move_channel_description">Avisa quando uma moeda fixada varia muito em 24 horas</string>
+    <string name="move_notification_title">%1$s: %2$s em 24h</string>
+    <string name="move_notification_text">Agora: %1$s</string>
+    <string name="move_title">Alerta por variação</string>
+    <string name="move_description">Quando uma moeda fixada subir ou cair %1$s ou mais em 24h, no máximo uma vez por dia cada</string>
+    <string name="move_percent_title">Variação que dispara o aviso</string>
+    <string name="move_percent_description">Quanto menor, mais notificações</string>
+    <string name="move_percent_other">Outra</string>
+    <string name="move_percent_range">De %1$s a %2$s</string>
+    <string name="dialog_save">Salvar</string>
+
     <!-- News -->
     <string name="news_title">Notícias do Mercado</string>
     <string name="news_subtitle">Manchetes do mercado cripto, em inglês</string>

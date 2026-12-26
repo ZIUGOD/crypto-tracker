@@ -107,6 +107,19 @@
     <string name="alerts_empty">Open a coin on the Home screen and tap Create price alert</string>
     <string name="alerts_count">%1$d of %2$d · checked about every %3$d min</string>
 
+    <!-- Alert of big moves -->
+    <string name="move_channel_name">Big moves</string>
+    <string name="move_channel_description">Tells you when a pinned coin moves a lot in 24 hours</string>
+    <string name="move_notification_title">%1$s: %2$s in 24 h</string>
+    <string name="move_notification_text">Now %1$s</string>
+    <string name="move_title">Alert of big moves</string>
+    <string name="move_description">When a pinned coin rises or falls %1$s or more in 24 h, at most once a day each</string>
+    <string name="move_percent_title">Change that sets it off</string>
+    <string name="move_percent_description">Smaller changes mean more notifications</string>
+    <string name="move_percent_other">Other</string>
+    <string name="move_percent_range">From %1$s to %2$s</string>
+    <string name="dialog_save">Save</string>
+
     <!-- News -->
     <string name="news_title">Market News</string>
     <string name="news_subtitle">Latest headlines and market updates</string>

@@ -12,6 +12,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.live.LivePriceService
 import java.util.concurrent.TimeUnit
@@ -60,6 +61,7 @@ class WorkManagerPriceSync(
         } else {
             workManager.cancelUniqueWork(AppConfig.Timing.PERIODIC_SYNC_WORK_NAME)
         }
+        updateMoveAlertSchedule(app) // It depends on the same pins and mode.
         LivePriceService.update(app)
     }
 

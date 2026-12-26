@@ -470,6 +470,24 @@ object AppConfig {
         const val NOTIFICATION_ID = 2001
     }
 
+    /** The alert for a pinned coin that moved a lot in 24 hours, up or down. Checked like the price alerts. */
+    object MoveAlerts {
+        /** Suggested change, in percent, and the ones offered beside it; any other can be typed. */
+        const val DEFAULT_PERCENT = 5.0
+        val PERCENT_OPTIONS = listOf(3.0, 5.0, 10.0)
+        const val MIN_PERCENT = 1.0
+        const val MAX_PERCENT = 100.0
+
+        /** The same coin is not told about again before this, however much it goes on moving. */
+        const val REPEAT_AFTER_MS = 86_400_000L
+
+        const val CHECK_WORK_NAME = "MoveAlertCheckWork"
+        const val CHANNEL_ID = "move_alerts"
+
+        /** Shared by every one; the coin's id is the tag that tells them apart. */
+        const val NOTIFICATION_ID = 2004
+    }
+
     // Advertising
     object Ads {
         /**
@@ -536,6 +554,7 @@ object AppConfig {
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_FAVORITES = "favorite_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
+        const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"
         const val PREF_NAME_NEWS_NOTIFICATIONS = "news_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"
         const val PREF_NAME_COIN_CACHE = "coin_cache_prefs"

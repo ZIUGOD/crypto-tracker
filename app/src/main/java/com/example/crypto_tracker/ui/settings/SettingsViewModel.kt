@@ -27,6 +27,10 @@ import com.example.crypto_tracker.notification.NewsNotificationStore
 import com.example.crypto_tracker.notification.NewsSync
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationPreferences
+import com.example.crypto_tracker.alerts.MoveAlertPreferences
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.alerts.MoveAlertStore
+import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
@@ -65,6 +69,8 @@ data class SettingsUiState(
     val account: AccountState,
     val newsNotifications: Boolean = false,
     val followedTopicIds: Set<String> = emptySet(),
+    val moveAlerts: Boolean = false,
+    val movePercent: Double = AppConfig.MoveAlerts.DEFAULT_PERCENT,
     val privacyAccepted: Boolean = false,
     val isSigningIn: Boolean = false,
     val versionStatus: VersionStatus = VersionStatus.UNKNOWN
@@ -99,7 +105,10 @@ class SettingsViewModel(
     /** Null leaves the news notifications off. */
     private val newsStore: NewsNotificationStore? = null,
     private val newsSync: NewsSync = NewsSync.None,
-    private val widget: PriceWidget = PriceWidget.None
+    private val widget: PriceWidget = PriceWidget.None,
+    /** Null leaves the alert of big moves off. */
+    private val moveStore: MoveAlertStore? = null,
+    private val onMoveAlertsSwitched: () -> Unit = {}
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -114,7 +123,9 @@ class SettingsViewModel(
             notificationIntervalMinutes = notificationSettings.getIntervalMinutes(),
             account = loadAccount(),
             newsNotifications = newsStore?.isEnabled() ?: false,
-            followedTopicIds = newsStore?.getTopicIds().orEmpty()
+            followedTopicIds = newsStore?.getTopicIds().orEmpty(),
+            moveAlerts = moveStore?.isEnabled() ?: false,
+            movePercent = moveStore?.getPercent() ?: AppConfig.MoveAlerts.DEFAULT_PERCENT
         )
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -214,6 +225,20 @@ class SettingsViewModel(
         newsSync.update()
     }
 
+    fun setMoveAlerts(enabled: Boolean) {
+        val store = moveStore ?: return
+        store.setEnabled(enabled)
+        _uiState.update { it.copy(moveAlerts = enabled) }
+        onMoveAlertsSwitched()
+    }
+
+    /** The change that sets the alert off; the next check already uses it. */
+    fun setMovePercent(percent: Double) {
+        val store = moveStore ?: return
+        store.setPercent(percent)
+        _uiState.update { it.copy(movePercent = store.getPercent()) }
+    }
+
     fun setPrivacyAccepted(accepted: Boolean) {
         _uiState.update { it.copy(privacyAccepted = accepted) }
     }
@@ -267,7 +292,9 @@ class SettingsViewModel(
                     updateChecker = PlayUpdateChecker(app),
                     newsStore = NewsNotificationPreferences(app),
                     newsSync = WorkManagerNewsSync(app),
-                    widget = AndroidPriceWidget(app)
+                    widget = AndroidPriceWidget(app),
+                    moveStore = MoveAlertPreferences(app),
+                    onMoveAlertsSwitched = { updateMoveAlertSchedule(app) }
                 )
             }
         }

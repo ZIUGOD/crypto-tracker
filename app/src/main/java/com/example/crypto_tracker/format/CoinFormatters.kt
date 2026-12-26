@@ -48,6 +48,10 @@ fun formatChange(percent: Double, locale: Locale = Locale.US): String {
     return (if (shown >= 0) "+" else "") + String.format(locale, "%.2f", shown) + "%"
 }
 
+/** A percentage chosen by the user, with a decimal only when it has one: "5%", "2,5%". */
+fun formatPercent(percent: Double, locale: Locale = Locale.US): String =
+    NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(percent) + "%"
+
 /** Like [formatPrice] but never rounds, for a price typed by the user. */
 fun formatExactPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
     val format = NumberFormat.getCurrencyInstance(locale)
