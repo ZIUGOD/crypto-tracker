@@ -26,8 +26,8 @@
 - **Top 250 ranking** with price and 24 h change, refreshed every minute while the app is open, with search by name or symbol.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
   top coin comes pinned by default; unpin it any time.
-- **A notification your way.** Keep it fixed in the status bar (default, refreshed about every 15 minutes
-  in the background), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
+- **A notification your way.** Keep it fixed in the status bar (default, refreshed every minute while the
+  screen is on), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
   only while a coin is pinned.
 - **Price alerts.** Choose a price for a coin and get one notification, with sound, when it is reached. Checked
   about every 15 minutes, also with the app closed; pinned coins, usually every minute while the fixed
@@ -50,7 +50,7 @@
 |---|---|
 | Language / UI | Kotlin, Jetpack Compose, Material 3 |
 | Structure | Feature-first packages, `ViewModel` + `StateFlow`, repositories behind small interfaces |
-| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback; news from [Cointelegraph](https://cointelegraph.com/)'s RSS feed; both cached locally |
+| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback, and [Binance](https://www.binance.com/) for the live prices of the fixed notification; news from [Cointelegraph](https://cointelegraph.com/)'s RSS feed; both cached locally |
 | Background work | WorkManager (periodic price check at the chosen cadence, only while a coin is pinned; a separate check for price alerts, only while one is on) |
 | Images | Coil |
 | Ads | Google AdMob banners (test ads in debug builds) |
