@@ -85,7 +85,7 @@
     <string name="alert_price_invalid">Digite um preço válido</string>
     <string name="alert_price_same">Escolha um preço diferente do atual</string>
     <string name="alert_preview">Você será avisado uma vez: %1$s</string>
-    <string name="alert_check_note">Verificado a cada %1$d min, aproximadamente, mesmo com o app fechado. Moedas fixadas: em geral a cada %2$d min com a notificação fixa e a tela ligadas. Um pico rápido entre duas verificações pode passar sem aviso.</string>
+    <string name="alert_check_note">Verificado mais ou menos a cada %1$d min, mesmo com o app fechado. Moedas fixadas: em geral a cada %2$d min com a notificação fixa e a tela ligadas. Um pico rápido entre duas verificações pode passar sem aviso.</string>
     <string name="alert_save">Criar</string>
     <string name="alert_rises_to">Subir até %1$s</string>
     <string name="alert_falls_to">Cair até %1$s</string>
@@ -95,7 +95,7 @@
     <string name="alert_limit_reached">Você tem %1$d alertas, o máximo. Apague um para criar outro.</string>
     <string name="alerts_title">Alertas de preço</string>
     <string name="alerts_empty">Abra uma moeda na tela Início e toque em Criar alerta de preço</string>
-    <string name="alerts_count">%1$d de %2$d · verificados a cada %3$d min, aproximadamente</string>
+    <string name="alerts_count">%1$d de %2$d · verificados mais ou menos a cada %3$d min</string>
 
     <!-- News -->
     <string name="news_title">Notícias do Mercado</string>
@@ -141,7 +141,7 @@
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
     <string name="news_notifications_title">Notificações de notícias</string>
-    <string name="news_notifications_description">Novas manchetes, em inglês, verificadas a cada %1$d h, aproximadamente</string>
+    <string name="news_notifications_description">Novas manchetes, em inglês, verificadas mais ou menos a cada %1$d h</string>
     <string name="news_topics_title">Assuntos para seguir</string>
     <string name="news_topics_none">Escolha pelo menos um para receber avisos</string>
     <string name="settings_section_general">Geral</string>
@@ -186,11 +186,11 @@
     <string name="ad_choices_failed">Não foi possível abrir as opções de anúncios. Verifique sua conexão e tente de novo.</string>
     <string name="project_source_code">Código-fonte</string>
     <string name="project_rate">Avaliar no Google Play</string>
-    <string name="project_contact">Falar com o desenvolvedor</string>
-    <string name="project_signature">Feito com ☕ por ZIUGOD</string>
     <string name="rating_card_title">Gostando do app?</string>
     <string name="rating_card_text">Uma avaliação no Google Play ajuda outras pessoas a encontrar o app.</string>
     <string name="rating_card_dismiss">Dispensar</string>
+    <string name="project_contact">Falar com o desenvolvedor</string>
+    <string name="project_signature">Feito com ☕ por ZIUGOD</string>
     <string name="project_tribute">Para as minhas pessoas de luz ✨</string>
     <string name="privacy_accept">Aceito a Política de Privacidade e os Termos de Uso.</string>
 
@@ -199,9 +199,9 @@
 
     <!-- Welcome screen -->
     <string name="welcome_title">Boas-vindas ao Crypto Tracker</string>
+    <string name="welcome_thanks">Agradecemos por escolher o app! Veja em poucas linhas como ele funciona.</string>
     <string name="welcome_reopen">Como o app funciona</string>
     <string name="welcome_prices_title">De onde vêm os preços</string>
-    <string name="welcome_thanks">Agradecemos por escolher o app! Veja em poucas linhas como ele funciona.</string>
     <string name="welcome_prices_text">Do CoinGecko, com o CoinPaprika como reserva. Com o app aberto, eles se atualizam sozinhos a cada %1$d min.</string>
     <string name="welcome_data_title">Onde ficam seus dados</string>
     <string name="welcome_data_text">No seu celular e no backup do Android: não há conta nem servidor nosso. Os últimos preços ficam salvos, e o app funciona até offline.</string>

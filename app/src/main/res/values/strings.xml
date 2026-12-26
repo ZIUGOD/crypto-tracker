@@ -194,11 +194,11 @@
     <string name="ad_choices_failed">The ad choices could not be opened. Check your connection and try again.</string>
     <string name="project_source_code">Source code</string>
     <string name="project_rate">Rate on Google Play</string>
-    <string name="project_contact">Contact the developer</string>
-    <string name="project_signature">Made with ☕ by ZIUGOD</string>
     <string name="rating_card_title">Enjoying the app?</string>
     <string name="rating_card_text">A rating on Google Play helps other people find it.</string>
     <string name="rating_card_dismiss">Dismiss</string>
+    <string name="project_contact">Contact the developer</string>
+    <string name="project_signature">Made with ☕ by ZIUGOD</string>
     <string name="project_tribute">For my people of light ✨</string>
     <string name="privacy_accept">I accept the Privacy Policy and Terms of Use.</string>
 
@@ -207,9 +207,9 @@
 
     <!-- Welcome screen -->
     <string name="welcome_title">Welcome to Crypto Tracker</string>
+    <string name="welcome_thanks">Thank you for choosing the app! Here is how it works, in a few lines.</string>
     <string name="welcome_reopen">How the app works</string>
     <string name="welcome_prices_title">Where prices come from</string>
-    <string name="welcome_thanks">Thank you for choosing the app! Here is how it works, in a few lines.</string>
     <string name="welcome_prices_text">From CoinGecko, with CoinPaprika as a backup. With the app open, they update by themselves every %1$d min.</string>
     <string name="welcome_data_title">Where your data stays</string>
     <string name="welcome_data_text">On your phone and in its Android backup: no account and no server of ours. The last prices are saved, so the app also works offline.</string>
