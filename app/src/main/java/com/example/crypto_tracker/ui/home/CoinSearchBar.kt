@@ -11,9 +11,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -38,21 +40,19 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 
 /**
- * Search field of the coin list, with a bell that leaves only the pinned coins in it.
+ * Search field of the coin list, with a star and a bell that leave only the favorite or the pinned coins in it.
  *
- * @param canShowPinned False while no coin is pinned, when the bell would leave the list empty.
+ * @param groups Those with coins; the button of an empty one would leave the list empty.
  */
 @Composable
 internal fun CoinSearchBar(
     filter: CoinFilter,
-    canShowPinned: Boolean,
+    groups: List<CoinGroup>,
     onSearch: (String) -> Unit,
-    onToggleOnlyPinned: () -> Unit,
+    onToggleOnly: (CoinGroup) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focus = LocalFocusManager.current
-    val haptics = rememberHaptics()
-    val onlyPinned = filter.onlyIds != null
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = CircleShape,
@@ -71,20 +71,33 @@ internal fun CoinSearchBar(
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.home_search_clear))
                 }
             }
-            if (canShowPinned || onlyPinned) {
-                IconToggleButton(
-                    checked = onlyPinned,
-                    onCheckedChange = {
-                        haptics.perform(switchHaptic(it))
-                        onToggleOnlyPinned()
-                    }
-                ) {
-                    Icon(
-                        imageVector = if (onlyPinned) Icons.Default.Notifications else Icons.Outlined.Notifications,
-                        contentDescription = stringResource(R.string.home_only_pinned)
-                    )
-                }
+            CoinGroup.entries.forEach { group ->
+                val isShown = filter.group == group
+                if (group in groups || isShown) GroupButton(group, isShown, onToggle = { onToggleOnly(group) })
             }
+        }
+    }
+}
+
+@Composable
+private fun GroupButton(group: CoinGroup, isShown: Boolean, onToggle: () -> Unit) {
+    val haptics = rememberHaptics()
+    IconToggleButton(
+        checked = isShown,
+        onCheckedChange = {
+            haptics.perform(switchHaptic(it))
+            onToggle()
+        }
+    ) {
+        when (group) {
+            CoinGroup.FAVORITES -> Icon(
+                imageVector = if (isShown) Icons.Default.Star else Icons.Outlined.StarBorder,
+                contentDescription = stringResource(R.string.home_only_favorites)
+            )
+            CoinGroup.PINNED -> Icon(
+                imageVector = if (isShown) Icons.Default.Notifications else Icons.Outlined.Notifications,
+                contentDescription = stringResource(R.string.home_only_pinned)
+            )
         }
     }
 }

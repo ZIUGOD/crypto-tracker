@@ -6,6 +6,7 @@ import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.InMemoryFavorites
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.notification.NotificationPromptStore
 import com.example.crypto_tracker.notification.PinnedCoinsStore
@@ -904,12 +905,77 @@ class HomeViewModelTest {
         val vm = viewModel(store = FakeStore(setOf("coin1", "coin2")))
         vm.settle()
 
-        vm.toggleOnlyPinned()
+        vm.toggleOnly(CoinGroup.PINNED)
         vm.togglePinned("coin2")
         assertEquals(setOf("coin1", "coin2"), vm.filter.value.onlyIds)
 
-        vm.toggleOnlyPinned()
+        vm.toggleOnly(CoinGroup.PINNED)
         assertNull(vm.filter.value.onlyIds)
+        vm.viewModelScope.cancel()
+    }
+
+    private fun viewModelWithFavorites(favorites: InMemoryFavorites, pinned: Set<String> = emptySet()) =
+        HomeViewModel(repository, FakeStore(pinned), notifier, appActive, favoriteStore = favorites)
+
+    @Test
+    fun pinnedCoinsBecomeFavoritesOnce_andLiveApartFromThen() = runTest(dispatcher) {
+        val favorites = InMemoryFavorites()
+        val vm = viewModelWithFavorites(favorites, pinned = setOf("coin1", "coin2"))
+        vm.settle()
+        assertEquals(setOf("coin1", "coin2"), vm.favoriteCoinIds.value)
+
+        vm.toggleFavorite("coin1")
+        assertEquals(setOf("coin1", "coin2"), vm.pinnedCoinIds.value)
+        vm.viewModelScope.cancel()
+
+        val next = viewModelWithFavorites(favorites, pinned = setOf("coin1", "coin2"))
+        assertEquals(setOf("coin2"), next.favoriteCoinIds.value)
+        next.viewModelScope.cancel()
+    }
+
+    @Test
+    fun theCoinPinnedOnTheFirstLaunch_isNotMadeAFavorite() = runTest(dispatcher) {
+        val vm = HomeViewModel(repository, FakeStore(initial = null), notifier, appActive)
+        vm.settle()
+
+        assertEquals(setOf("coin1"), vm.pinnedCoinIds.value)
+        assertTrue(vm.favoriteCoinIds.value.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun favorites_haveNoLimitAndNeverTouchTheNotification() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.settle()
+        coins.forEach { vm.toggleFavorite(it.id) }
+
+        assertTrue(vm.favoriteCoinIds.value.size > AppConfig.Notifications.MAX_NOTIFIED_COINS)
+        assertTrue(notifier.shown.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun showingOneGroup_replacesTheOther() = runTest(dispatcher) {
+        val vm = viewModelWithFavorites(InMemoryFavorites(setOf("coin3")), pinned = setOf("coin1"))
+        vm.settle()
+
+        vm.toggleOnly(CoinGroup.PINNED)
+        vm.toggleOnly(CoinGroup.FAVORITES)
+        assertEquals(CoinFilter(onlyIds = setOf("coin3"), group = CoinGroup.FAVORITES), vm.filter.value)
+        vm.toggleOnly(CoinGroup.FAVORITES)
+        assertEquals(CoinFilter(), vm.filter.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun onlyFavoritesOutsideTheRanking_areAskedForById() = runTest(dispatcher) {
+        repository.result = Result.success(coins + coin("far", 400))
+        val vm = viewModelWithFavorites(InMemoryFavorites(setOf("coin3", "far")))
+        vm.settle()
+        vm.refresh()
+        vm.settle()
+
+        assertEquals(setOf("far"), repository.focuses.last())
         vm.viewModelScope.cancel()
     }
 }

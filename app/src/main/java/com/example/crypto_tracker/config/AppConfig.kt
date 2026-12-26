@@ -534,6 +534,7 @@ object AppConfig {
         const val PREF_NAME_LANGUAGE = "language_prefs"
         const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
+        const val PREF_NAME_FAVORITES = "favorite_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_NEWS_NOTIFICATIONS = "news_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"

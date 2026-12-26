@@ -58,6 +58,7 @@ fun HomeScreen(
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
+    val favoriteCoinIds by viewModel.favoriteCoinIds.collectAsStateWithLifecycle()
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
@@ -99,7 +100,8 @@ fun HomeScreen(
             onToggleExpanded = viewModel::toggleExpanded,
             onTogglePinned = viewModel::togglePinned,
             onSearch = viewModel::search,
-            onToggleOnlyPinned = viewModel::toggleOnlyPinned,
+            onToggleFavorite = viewModel::toggleFavorite,
+            onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
             onCoinsShown = viewModel::onCoinsShown
         )
@@ -110,6 +112,7 @@ fun HomeScreen(
             uiState = uiState,
             filter = filter,
             pinnedCoinIds = pinnedCoinIds,
+            favoriteCoinIds = favoriteCoinIds,
             expandedCoinId = expandedCoinId,
             loadingChartId = loadingChartId,
             listActions = listActions,
@@ -139,6 +142,7 @@ fun HomeContent(
     uiState: HomeUiState,
     filter: CoinFilter,
     pinnedCoinIds: Set<String>,
+    favoriteCoinIds: Set<String>,
     expandedCoinId: String?,
     loadingChartId: String?,
     listActions: CoinListActions,
@@ -166,6 +170,7 @@ fun HomeContent(
                 state = uiState,
                 filter = filter,
                 pinnedCoinIds = pinnedCoinIds,
+                favoriteCoinIds = favoriteCoinIds,
                 expandedCoinId = expandedCoinId,
                 loadingChartId = loadingChartId,
                 actions = listActions,

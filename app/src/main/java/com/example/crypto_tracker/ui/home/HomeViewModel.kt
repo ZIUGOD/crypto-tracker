@@ -15,6 +15,9 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.sortedByRank
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
+import com.example.crypto_tracker.data.preferences.FavoriteCoinsStore
+import com.example.crypto_tracker.data.preferences.FavoritePreferences
+import com.example.crypto_tracker.data.preferences.InMemoryFavorites
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.connectionState
@@ -143,6 +146,7 @@ class HomeViewModel(
     private val isOnline: Flow<Boolean> = emptyFlow(),
     /** Shows the pinned coins from the saved prices, so it is told when either changes. */
     private val widget: PriceWidget = PriceWidget.None,
+    private val favoriteStore: FavoriteCoinsStore = InMemoryFavorites(),
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
@@ -151,6 +155,9 @@ class HomeViewModel(
 
     private val _pinnedCoinIds = MutableStateFlow(pinnedStore.getSelectedCoinIds())
     val pinnedCoinIds: StateFlow<Set<String>> = _pinnedCoinIds.asStateFlow()
+
+    private val _favoriteCoinIds = MutableStateFlow(storedFavorites())
+    val favoriteCoinIds: StateFlow<Set<String>> = _favoriteCoinIds.asStateFlow()
 
     private val _expandedCoinId = MutableStateFlow<String?>(null)
     val expandedCoinId: StateFlow<String?> = _expandedCoinId.asStateFlow()
@@ -311,10 +318,33 @@ class HomeViewModel(
     fun search(query: String) = _filter.update { it.copy(query = query) }
 
     /**
-     * Shows only the pinned coins, or all again. A coin unpinned meanwhile stays in view until then, so a tap by
-     * mistake can be undone.
+     * Shows only the coins of [group], or all again. A coin taken out of it meanwhile stays in view until then, so a
+     * tap by mistake can be undone.
      */
-    fun toggleOnlyPinned() = _filter.update { it.copy(onlyIds = if (it.onlyIds == null) _pinnedCoinIds.value else null) }
+    fun toggleOnly(group: CoinGroup) = _filter.update {
+        if (it.group == group) it.copy(onlyIds = null, group = null) else it.copy(onlyIds = coinsOf(group), group = group)
+    }
+
+    private fun coinsOf(group: CoinGroup) = when (group) {
+        CoinGroup.FAVORITES -> _favoriteCoinIds.value
+        CoinGroup.PINNED -> _pinnedCoinIds.value
+    }
+
+    fun toggleFavorite(coinId: String) {
+        val current = _favoriteCoinIds.value
+        val changed = if (coinId in current) current - coinId else current + coinId
+        _favoriteCoinIds.value = changed
+        favoriteStore.save(changed)
+    }
+
+    /** Up to version 1.11 there were only pinned coins; the first start after it makes them favorites too, once. */
+    private fun storedFavorites(): Set<String> =
+        favoriteStore.load() ?: pinnedStore.getSelectedCoinIds().also(favoriteStore::save)
+
+    /** The ranking does not bring these, so they are asked for by id. The others come with it, without a chart. */
+    private fun favoritesOutsideTheRanking(): Set<String> = _favoriteCoinIds.value.filterTo(HashSet()) {
+        (listedCoin(it)?.rank ?: 0) !in 1..AppConfig.Market.TOP_COINS_COUNT
+    }
 
     fun clearFilter() {
         _filter.value = CoinFilter()
@@ -457,7 +487,7 @@ class HomeViewModel(
             _uiState.update { HomeUiState.Loading }
         }
 
-        repository.fetchTopCryptos(focus = _pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value))
+        repository.fetchTopCryptos(_pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value) + favoritesOutsideTheRanking())
             .onSuccess(::onMarketDataLoaded)
             .onFailure(::onMarketDataFailed)
     }
@@ -532,7 +562,8 @@ class HomeViewModel(
                     notificationSettings = notificationPrefs,
                     currency = CurrencyPreferences(app)::getCurrency,
                     isOnline = connectionState(app),
-                    widget = AndroidPriceWidget(app)
+                    widget = AndroidPriceWidget(app),
+                    favoriteStore = FavoritePreferences(app)
                 )
             }
         }

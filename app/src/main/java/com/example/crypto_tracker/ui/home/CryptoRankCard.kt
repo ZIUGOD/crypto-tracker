@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
@@ -90,6 +91,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * @param isChartLoading Whether the price chart is on its way, so its place is kept.
  * @param isPriceRecent False when the price is a saved one, which the converter then tells.
  * @param isNotified Whether the coin is pinned to the notification bar.
+ * @param isFavorite Whether the coin has a star, shown beside its name and set among the details.
  * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
@@ -104,6 +106,8 @@ fun CryptoRankCard(
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit,
     shape: Shape,
+    isFavorite: Boolean = false,
+    onToggleFavorite: () -> Unit = {},
     isChartLoading: Boolean = false,
     isPriceRecent: Boolean = true,
     alerts: @Composable () -> Unit = {}
@@ -119,14 +123,14 @@ fun CryptoRankCard(
         color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
-            CardSummary(coin, isNotified, isExpanded, toggleExpand, onToggleNotification)
+            CardSummary(coin, isNotified, isFavorite, isExpanded, toggleExpand, onToggleNotification)
             // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, isChartLoading, isPriceRecent, onCollapse = toggleExpand, alerts = alerts)
+                CardDetails(coin, isFavorite, isChartLoading, isPriceRecent, onToggleFavorite, onCollapse = toggleExpand, alerts = alerts)
             }
         }
     }
@@ -136,6 +140,7 @@ fun CryptoRankCard(
 private fun CardSummary(
     coin: CryptoCoin,
     isNotified: Boolean,
+    isFavorite: Boolean,
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit
@@ -161,7 +166,7 @@ private fun CardSummary(
         CoinLogo(coin)
         // The name side yields to the price: long names/prices (e.g. "US$ 81.239,00") never overlap.
         Column(modifier = Modifier.weight(1f)) {
-            CoinTitle(coin, isExpanded)
+            CoinTitle(coin, isFavorite, isExpanded)
             if (stacked) PriceColumn(coin, Alignment.Start)
         }
         if (!stacked) PriceColumn(coin, Alignment.End)
@@ -202,7 +207,7 @@ private fun CoinLogo(coin: CryptoCoin) {
 }
 
 @Composable
-private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
+private fun CoinTitle(coin: CryptoCoin, isFavorite: Boolean, isExpanded: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = coin.name,
@@ -213,6 +218,14 @@ private fun CoinTitle(coin: CryptoCoin, isExpanded: Boolean) {
             modifier = Modifier.weight(1f, fill = false)
         )
         Spacer(modifier = Modifier.width(4.dp))
+        if (isFavorite) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = stringResource(R.string.coin_favorite_on),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp)
+            )
+        }
         // One arrow that turns over, in step with the card, instead of swapping two icons.
         val arrowRotation by animateFloatAsState(
             targetValue = if (isExpanded) 180f else 0f,

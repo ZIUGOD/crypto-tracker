@@ -5,10 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,14 +33,18 @@ import com.example.crypto_tracker.format.CompactSuffixes
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
 
-/** Expanded content: 24h chart, summary, four market stats, the converter, the coin's price alerts and the web-details link. */
+/** Expanded content: the favorite star, 24h chart, summary, four market stats, the converter, the coin's price alerts and the web-details link. */
 @Composable
 internal fun CardDetails(
     coin: CryptoCoin,
+    isFavorite: Boolean,
     isChartLoading: Boolean,
     isPriceRecent: Boolean,
+    onToggleFavorite: () -> Unit,
     onCollapse: () -> Unit,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -47,6 +56,7 @@ internal fun CardDetails(
     ) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+        FavoriteChip(isFavorite, onToggleFavorite)
         PriceChart(coin, isChartLoading)
 
         // Long-press to select and copy the description and the stats; the buttons stay out of it.
@@ -61,6 +71,26 @@ internal fun CardDetails(
         WebDetailsLink(coin.id)
         CollapseBar(onCollapse)
     }
+}
+
+@Composable
+private fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
+    val haptics = rememberHaptics()
+    FilterChip(
+        selected = isFavorite,
+        onClick = {
+            haptics.perform(switchHaptic(!isFavorite))
+            onToggle()
+        },
+        label = { Text(stringResource(if (isFavorite) R.string.coin_favorite_on else R.string.coin_favorite_off)) },
+        leadingIcon = {
+            Icon(
+                imageVector = if (isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize)
+            )
+        }
+    )
 }
 
 /** Full-width bottom edge of the open card: an up arrow that closes the details. */

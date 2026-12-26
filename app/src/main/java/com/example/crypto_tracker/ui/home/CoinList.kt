@@ -61,7 +61,8 @@ class CoinListActions(
     val onToggleExpanded: (String) -> Unit = {},
     val onTogglePinned: (String) -> Unit = {},
     val onSearch: (String) -> Unit = {},
-    val onToggleOnlyPinned: () -> Unit = {},
+    val onToggleFavorite: (String) -> Unit = {},
+    val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
     val onCoinsShown: (List<String>) -> Unit = {}
 )
@@ -72,6 +73,7 @@ internal fun CoinList(
     state: HomeUiState.Success,
     filter: CoinFilter,
     pinnedCoinIds: Set<String>,
+    favoriteCoinIds: Set<String>,
     expandedCoinId: String?,
     loadingChartId: String?,
     actions: CoinListActions,
@@ -127,6 +129,7 @@ internal fun CoinList(
                 CryptoRankCard(
                     coin = coin,
                     isNotified = coin.id in pinnedCoinIds,
+                    isFavorite = coin.id in favoriteCoinIds,
                     isExpanded = coin.id == expandedCoinId,
                     isChartLoading = coin.id == loadingChartId,
                     isPriceRecent = !state.isStale,
@@ -135,6 +138,7 @@ internal fun CoinList(
                         actions.onToggleExpanded(coin.id)
                     },
                     onToggleNotification = { actions.onTogglePinned(coin.id) },
+                    onToggleFavorite = { actions.onToggleFavorite(coin.id) },
                     shape = groupedShape(index, coins.size),
                     alerts = { coinAlerts(coin, !state.isStale) }
                 )
@@ -143,9 +147,14 @@ internal fun CoinList(
         if (coins.isEmpty()) NothingFound(Modifier.padding(top = barHeight))
         CoinSearchBar(
             filter = filter,
-            canShowPinned = pinnedCoinIds.isNotEmpty(),
+            groups = CoinGroup.entries.filter {
+                when (it) {
+                    CoinGroup.FAVORITES -> favoriteCoinIds.isNotEmpty()
+                    CoinGroup.PINNED -> pinnedCoinIds.isNotEmpty()
+                }
+            },
             onSearch = actions.onSearch,
-            onToggleOnlyPinned = actions.onToggleOnlyPinned,
+            onToggleOnly = actions.onToggleOnly,
             modifier = Modifier
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }

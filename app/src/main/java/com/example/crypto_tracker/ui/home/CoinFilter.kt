@@ -4,12 +4,15 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import java.text.Normalizer
 import java.util.Locale
 
+/** The coins of the user the list can be narrowed down to. */
+enum class CoinGroup { FAVORITES, PINNED }
+
 /**
  * What the user narrowed the list down to.
  *
- * @property onlyIds The coins that were pinned when the user asked to see only those, or null for all.
+ * @property onlyIds The coins that were in [group] when the user asked to see only those, or null for all.
  */
-data class CoinFilter(val query: String = "", val onlyIds: Set<String>? = null) {
+data class CoinFilter(val query: String = "", val onlyIds: Set<String>? = null, val group: CoinGroup? = null) {
     val isActive: Boolean get() = query.isNotBlank() || onlyIds != null
 
     /** The best matches first: the symbol itself, then what starts with the text, then what contains it; each by rank. */
