@@ -228,8 +228,11 @@ object AppConfig {
         /** Longest a failing provider is left alone (also caps a server's Retry-After). */
         const val BACKOFF_MAX_MS = 600_000L
 
-        /** How long a dollar rate is reused; it only converts the price chart, never the prices. */
-        const val USD_RATE_INTERVAL_MS = 3_600_000L
+        /** How long a dollar rate is reused. It converts the price charts and the live prices, which come in dollars. */
+        const val USD_RATE_INTERVAL_MS = 900_000L
+
+        /** While a new rate cannot be had, the last one still converts live prices until this old. */
+        const val USD_RATE_MAX_AGE_MS = 86_400_000L
     }
 
     // Polling & Background Sync Timings

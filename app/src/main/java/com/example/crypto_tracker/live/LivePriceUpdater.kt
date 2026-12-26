@@ -45,6 +45,9 @@ internal class LivePriceUpdater(
     private var handledOrder: Int? = null
     private var lastPost = 0L
 
+    /** What a dollar is worth, and in which currency. Without it there are no live prices in that currency. */
+    private var usdRate: Pair<PriceCurrency, Double>? = null
+
     /** Coins whose missing chart was asked for; some have none. */
     private val chartsAsked = HashSet<String>()
 
@@ -85,6 +88,8 @@ internal class LivePriceUpdater(
     }
 
     private suspend fun update() {
+        val wanted = currency()
+        usdRate = repository.fetchUsdRate(wanted)?.let { wanted to it }
         val known = prices()?.coins.orEmpty()
         withTimeoutOrNull(AppConfig.LivePrices.FIRST_PRICES_TIMEOUT_MS) {
             feed.market.first { it.covers(known) }
@@ -92,12 +97,16 @@ internal class LivePriceUpdater(
         if (needsProviders(prices())) repository.fetchCoins(pinnedStore.getSelectedCoinIds()) // Saves its answer.
         val shown = post(missingCharts())
         lastPost = elapsed()
-        val live = shown?.coins.orEmpty().mapNotNull { feed.market.value.priceOf(it, now())?.first }
+        val live = shown?.coins.orEmpty().mapNotNull { livePriceOf(it)?.first }
         if (live.isNotEmpty()) onLivePrices(live)
     }
 
-    private fun prices(): CachedCoins? = pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() }) {
-        feed.market.value.priceOf(it, now())
+    private fun prices(): CachedCoins? =
+        pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() }, ::livePriceOf)
+
+    private fun livePriceOf(coin: CryptoCoin): Pair<CryptoCoin, Long>? {
+        val rate = if (coin.currency == PriceCurrency.USD) 1.0 else usdRate?.takeIf { it.first == coin.currency }?.second
+        return feed.market.value.priceOf(coin, now(), rate ?: return null)
     }
 
     private fun isIncomplete(prices: CachedCoins) =

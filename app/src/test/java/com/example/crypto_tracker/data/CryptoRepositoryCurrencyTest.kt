@@ -63,7 +63,7 @@ class CryptoRepositoryCurrencyTest {
     }
 
     @Test
-    fun theRateIsAskedAtMostOnceAnHourEvenAcrossRestarts() = runTest {
+    fun theRateIsAskedOnlyWhenItIsOldEvenAcrossRestarts() = runTest {
         repository().coin()
         now = AppConfig.RateLimit.USD_RATE_INTERVAL_MS - 1
         repository().coin()
@@ -119,5 +119,18 @@ class CryptoRepositoryCurrencyTest {
         chosen = PriceCurrency.BRL
         assertEquals(PriceCurrency.BRL, repo.coin().currency)
         assertEquals(requests, calls.size)
+    }
+
+    @Test
+    fun theRateForLivePrices_isRenewed_andRefusedWhenTooOld() = runTest {
+        assertEquals(5.0, repository().fetchUsdRate(PriceCurrency.BRL)!!, 0.0)
+        assertEquals(1.0, repository().fetchUsdRate(PriceCurrency.USD)!!, 0.0)
+        assertEquals(1, calls.count { it == rateUrl })
+
+        rate = { throw HttpStatusException(500, null) }
+        now = AppConfig.RateLimit.USD_RATE_MAX_AGE_MS - 1
+        assertEquals("the last one still serves", 5.0, repository().fetchUsdRate(PriceCurrency.BRL)!!, 0.0)
+        now = AppConfig.RateLimit.USD_RATE_MAX_AGE_MS
+        assertEquals(null, repository().fetchUsdRate(PriceCurrency.BRL))
     }
 }

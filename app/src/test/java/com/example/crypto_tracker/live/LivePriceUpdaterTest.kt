@@ -51,7 +51,13 @@ class LivePriceUpdaterTest {
         override fun save(coins: List<CryptoCoin>, savedAtMillis: Long) { saved = CachedCoins(coins, savedAtMillis) }
     }
 
-    private inner class Rig(private val scope: TestScope, var pinned: Set<String> = setOf("bitcoin")) {
+    private inner class Rig(
+        private val scope: TestScope,
+        var pinned: Set<String> = setOf("bitcoin"),
+        private val currency: PriceCurrency = PriceCurrency.USD
+    ) {
+        /** What a dollar is worth for the provider of the list. */
+        var usdRate: Double? = 1.0
         val start = 10_000_000L
         val sockets = mutableListOf<FakeSocket>()
         /** Each post: the prices, their time and when it was made, both since the start. */
@@ -76,6 +82,7 @@ class LivePriceUpdaterTest {
                     fetches++
                     return Result.success(coinIds.map { coin(it, 77.0) }.also { cache.save(it, now()) })
                 }
+                override suspend fun fetchUsdRate(currency: PriceCurrency) = usdRate
                 override suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> {
                     chartRequests++
                     return emptyMap()
@@ -94,14 +101,14 @@ class LivePriceUpdaterTest {
                 }
             },
             widget = PriceWidget.None,
-            currency = { PriceCurrency.USD },
+            currency = { currency },
             onLivePrices = { coins -> livePrices += coins.associate { it.id to it.currentPrice } },
             elapsed = { scope.currentTime },
             now = now
         )
 
         fun coin(id: String, price: Double) =
-            CryptoCoin(id, 1, id, id, price, 0.0, currency = PriceCurrency.USD, priceHistory24h = listOf(1.0, 2.0))
+            CryptoCoin(id, 1, id, id, price, 0.0, currency = currency, priceHistory24h = listOf(1.0, 2.0))
 
         fun begin() {
             scope.backgroundScope.launch { updater.run(orders, awake, network) }
@@ -223,6 +230,35 @@ class LivePriceUpdaterTest {
 
         assertEquals(2, rig.fetches)
         assertEquals(listOf(50.0, 77.0, 77.0), rig.posts.map { it.first.single() })
+        assertTrue(rig.livePrices.isEmpty())
+    }
+
+    @Test
+    fun inReais_thePriceUsesTheRateOfTheList_soAlertsDoNotFireForNothing() = runTest {
+        val rig = Rig(this, currency = PriceCurrency.BRL).apply { cache.save(listOf(coin("bitcoin", 550.0)), start) }
+        rig.usdRate = 5.5
+        rig.begin()
+        rig.sockets.single().open()
+        rig.sockets.single().price("BTCUSDT", 100.0)
+        rig.sockets.single().price("USDTBRL", 5.6) // Tether costs more than the dollar, as on weekends.
+        advanceTimeBy(60_001)
+
+        assertEquals(listOf(mapOf("bitcoin" to 550.0)), rig.livePrices)
+        assertEquals(listOf(550.0), rig.posts.last().first)
+    }
+
+    @Test
+    fun withoutARate_theProvidersAreAsked() = runTest {
+        val rig = Rig(this, currency = PriceCurrency.BRL).apply { cache.save(listOf(coin("bitcoin", 550.0)), start) }
+        rig.usdRate = null
+        rig.begin()
+        rig.sockets.single().open()
+        rig.sockets.single().price("BTCUSDT", 100.0)
+        rig.sockets.single().price("USDTBRL", 5.6)
+        advanceTimeBy(60_001)
+
+        assertEquals(1, rig.fetches)
+        assertEquals(listOf(77.0), rig.posts.last().first)
         assertTrue(rig.livePrices.isEmpty())
     }
 

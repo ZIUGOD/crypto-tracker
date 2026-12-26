@@ -2,6 +2,7 @@ package com.example.crypto_tracker.data.repository
 
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,6 +26,8 @@ class CachingCryptoRepository(
         delegate.fetchCoins(coinIds).also { fewCoinsCache.store(it) }
 
     override suspend fun fetchHistories(coins: List<CryptoCoin>) = delegate.fetchHistories(coins)
+
+    override suspend fun fetchUsdRate(currency: PriceCurrency) = delegate.fetchUsdRate(currency)
 
     /** Off the caller's thread, which is the one that draws the screen: a long list takes a while to encode. */
     private suspend fun CoinCache.store(result: Result<List<CryptoCoin>>) {

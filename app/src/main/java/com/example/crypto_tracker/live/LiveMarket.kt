@@ -21,14 +21,18 @@ internal data class LiveMarket(val tickers: Map<String, Ticker> = emptyMap(), va
     /**
      * [coin] with the live price in its own currency, and when that price was true; null when there is none. While
      * connected a price holds until the next message, as Binance only sends changes. Tether counts as a dollar.
+     *
+     * @param usdRate What a dollar is worth in the coin's currency for the provider of the list. Binance's own price
+     * of Tether in reais is often almost 1% away from it: the price would jump with nothing having happened, and set
+     * off alerts. It only tells how much the dollar changed in 24 hours.
      */
-    fun priceOf(coin: CryptoCoin, nowMillis: Long): Pair<CryptoCoin, Long>? {
+    fun priceOf(coin: CryptoCoin, nowMillis: Long, usdRate: Double): Pair<CryptoCoin, Long>? {
         val used = symbolsFor(coin).ifEmpty { return null }.map { tickers[it] ?: return null }
-        val price = used.fold(1.0) { product, ticker -> product * ticker.price }
-        val before = used.fold(1.0) { product, ticker -> product * ticker.price24hAgo }
+        val price = used.first().price * usdRate
+        val change = used.fold(1.0) { product, ticker -> product * ticker.price / ticker.price24hAgo }
         val at = used.minOf { if (isCurrent(it)) nowMillis else it.atMillis }
         if (nowMillis - at !in 0..AppConfig.LivePrices.MAX_AGE_MS) return null
-        return coin.copy(currentPrice = price, priceChangePercentage24h = (price / before - 1) * 100) to at
+        return coin.copy(currentPrice = price, priceChangePercentage24h = (change - 1) * 100) to at
     }
 
     /** Whether this connection has already told everything Binance can about [coins]. */
@@ -38,7 +42,7 @@ internal data class LiveMarket(val tickers: Map<String, Ticker> = emptyMap(), va
     private fun isCurrent(ticker: Ticker) = connectedAtMillis != null && ticker.atMillis >= connectedAtMillis
 }
 
-/** The symbols whose prices multiplied give the price of [coin]; none when Binance does not trade it. */
+/** The symbol of [coin] in dollars and, for another currency, the one of the dollar; none when Binance does not trade it. */
 private fun symbolsFor(coin: CryptoCoin): List<String> = symbolsFor(coin.id, coin.currency)
 
 private fun symbolsFor(coinId: String, currency: PriceCurrency): List<String> {

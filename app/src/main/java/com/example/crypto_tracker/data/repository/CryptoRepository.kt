@@ -37,6 +37,12 @@ interface ICryptoRepository {
      * provider has no history of; a coin that is missing could not be asked for now.
      */
     suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> = emptyMap()
+
+    /**
+     * What a dollar is worth in [currency] for the provider of the prices, or null when no recent rate is known. A
+     * price converted with it can be compared with the others.
+     */
+    suspend fun fetchUsdRate(currency: PriceCurrency): Double? = null
 }
 
 internal class FetchedCoins(val coins: List<CryptoCoin>, val at: Long)
@@ -143,6 +149,18 @@ class CryptoRepository(
                 // Known in dollars but not convertible now: missing, not without a history.
                 .filter { it.priceHistory24h.isNotEmpty() || state.historyOf.getValue(it.id).usdPrices.isEmpty() }
                 .associate { it.id to it.priceHistory24h }
+        }
+    }
+
+    override suspend fun fetchUsdRate(currency: PriceCurrency): Double? {
+        if (currency == PriceCurrency.USD) return 1.0
+        return withContext(Dispatchers.IO) {
+            state.mutex.withLock {
+                usdRate(currency) // Saves a new one when it is time.
+                rateStore.load(currency)
+                    ?.takeIf { wallClock() - it.fetchedAtMillis in 0 until AppConfig.RateLimit.USD_RATE_MAX_AGE_MS }
+                    ?.value
+            }
         }
     }
 

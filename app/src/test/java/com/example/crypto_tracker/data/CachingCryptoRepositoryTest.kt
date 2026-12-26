@@ -3,6 +3,7 @@ package com.example.crypto_tracker.data
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.CachingCryptoRepository
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import kotlinx.coroutines.test.runTest
@@ -67,5 +68,15 @@ class CachingCryptoRepositoryTest {
 
         assertNull(list.saved)
         assertEquals(coins, few.saved)
+    }
+
+    @Test
+    fun theDollarRateComesFromTheRepositoryItWraps() = runTest {
+        val wrapped = object : ICryptoRepository {
+            override suspend fun fetchTopCryptos(focus: Set<String>) = Result.success(coins)
+            override suspend fun fetchUsdRate(currency: PriceCurrency) = 5.5
+        }
+
+        assertEquals(5.5, CachingCryptoRepository(wrapped, RecordingCache()).fetchUsdRate(PriceCurrency.BRL)!!, 0.0)
     }
 }

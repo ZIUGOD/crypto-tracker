@@ -17,7 +17,7 @@ class LiveMarketTest {
 
     @Test
     fun aPriceInDollars_withTheChangeOf24Hours() {
-        val (coin, at) = LiveMarket(tickers, connectedAtMillis = 500L).priceOf(bitcoin, 50_000L)!!
+        val (coin, at) = LiveMarket(tickers, connectedAtMillis = 500L).priceOf(bitcoin, 50_000L, 1.0)!!
 
         assertEquals(110.0, coin.currentPrice, 1e-9)
         assertEquals(10.0, coin.priceChangePercentage24h, 1e-9)
@@ -25,18 +25,18 @@ class LiveMarketTest {
     }
 
     @Test
-    fun aPriceInAnotherCurrency_countsTheChangeOfTheDollarToo() {
-        val (coin, _) = LiveMarket(tickers, 500L).priceOf(bitcoin.copy(currency = PriceCurrency.BRL), 3_000L)!!
+    fun aPriceInAnotherCurrency_usesTheRateOfTheList_andCountsTheChangeOfTheDollar() {
+        val (coin, _) = LiveMarket(tickers, 500L).priceOf(bitcoin.copy(currency = PriceCurrency.BRL), 3_000L, 4.9)!!
 
-        assertEquals(550.0, coin.currentPrice, 1e-9)
-        assertEquals(37.5, coin.priceChangePercentage24h, 1e-9) // 400 to 550
+        assertEquals("with the rate of the list, not the price of Tether", 539.0, coin.currentPrice, 1e-9)
+        assertEquals(37.5, coin.priceChangePercentage24h, 1e-9) // 1.1 times 1.25
 
-        assertNull(LiveMarket(tickers - "USDTBRL", 500L).priceOf(bitcoin.copy(currency = PriceCurrency.BRL), 3_000L))
+        assertNull(LiveMarket(tickers - "USDTBRL", 500L).priceOf(bitcoin.copy(currency = PriceCurrency.BRL), 3_000L, 4.9))
     }
 
     @Test
     fun aCoinBinanceDoesNotTrade_hasNoPrice() {
-        assertNull(LiveMarket(tickers, 500L).priceOf(tether, 3_000L))
+        assertNull(LiveMarket(tickers, 500L).priceOf(tether, 3_000L, 1.0))
         assertTrue(symbolsFor(setOf("tether"), PriceCurrency.BRL).isEmpty())
     }
 
@@ -44,15 +44,15 @@ class LiveMarketTest {
     fun withoutConnection_aPriceKeepsItsTimeAndThenExpires() {
         val market = LiveMarket(tickers, connectedAtMillis = null)
 
-        assertEquals(1_000L, market.priceOf(bitcoin, 30_000L)?.second)
-        assertNull(market.priceOf(bitcoin, 1_001L + AppConfig.LivePrices.MAX_AGE_MS))
+        assertEquals(1_000L, market.priceOf(bitcoin, 30_000L, 1.0)?.second)
+        assertNull(market.priceOf(bitcoin, 1_001L + AppConfig.LivePrices.MAX_AGE_MS, 1.0))
     }
 
     @Test
     fun aNewConnection_doesNotRenewThePricesOfTheOldOne() {
         val market = LiveMarket(tickers, connectedAtMillis = 5_000L)
 
-        assertEquals(1_000L, market.priceOf(bitcoin, 6_000L)?.second)
+        assertEquals(1_000L, market.priceOf(bitcoin, 6_000L, 1.0)?.second)
         assertFalse(market.covers(listOf(bitcoin)))
         assertTrue(market.covers(listOf(tether)))
         assertTrue(LiveMarket(tickers, 500L).covers(listOf(bitcoin, tether)))
