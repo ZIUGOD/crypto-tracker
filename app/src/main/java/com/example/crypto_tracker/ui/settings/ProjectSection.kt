@@ -81,6 +81,7 @@ internal fun ProjectSection(
     language: AppLanguage,
     versionStatus: VersionStatus,
     onShowWelcome: () -> Unit,
+    onRate: () -> Unit,
     onChangeAdChoice: (() -> Unit)?
 ) {
     val context = LocalContext.current
@@ -126,7 +127,7 @@ internal fun ProjectSection(
             title = stringResource(R.string.project_rate),
             trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
             shape = groupedShape(count - 3, count),
-            onClick = { openStorePage(context) }
+            onClick = onRate
         )
         LinkCard(
             icon = Icons.Outlined.Email,

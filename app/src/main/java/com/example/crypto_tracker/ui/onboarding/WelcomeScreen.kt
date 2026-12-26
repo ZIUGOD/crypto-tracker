@@ -1,14 +1,12 @@
 package com.example.crypto_tracker.ui.onboarding
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -20,25 +18,28 @@ import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +49,6 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
-import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 private class WelcomeBlock(
@@ -97,7 +97,7 @@ private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme
 }
 
 /**
- * How the app works, in four short blocks told apart by color. Shown on the first start and again from Settings.
+ * A word of thanks and how the app works, in four short blocks told apart by color. Shown on the first start and again from Settings.
  *
  * @param firstTime On the first start the button waits [AppConfig.Onboarding.BUTTON_DELAY_MS], so the screen is not
  * dismissed by a stray tap; reopened from Settings it can be closed right away.
@@ -120,14 +120,22 @@ fun WelcomeScreen(firstTime: Boolean, onDone: () -> Unit) {
                         .padding(vertical = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = stringResource(if (firstTime) R.string.welcome_title else R.string.welcome_reopen),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier
-                            .padding(start = 4.dp, bottom = 12.dp)
-                            .semantics { heading() }
-                    )
+                    Column(
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(if (firstTime) R.string.welcome_title else R.string.welcome_reopen),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        Text(
+                            text = stringResource(R.string.welcome_thanks),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     welcomeBlocks().forEach { BlockCard(it) }
                 }
                 DoneButton(firstTime, onDone)
@@ -154,45 +162,51 @@ private fun BlockCard(block: WelcomeBlock) {
     }
 }
 
-/** While the button waits, a bar above it fills up, so it does not look broken. */
+/** While the button waits it fills up from side to side, so it is plain when it will work. */
 @Composable
 private fun DoneButton(firstTime: Boolean, onDone: () -> Unit) {
     var ready by rememberSaveable { mutableStateOf(!firstTime) }
-    val progress = remember { Animatable(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
     val haptics = rememberHaptics()
 
-    // The wait is timed on its own: with animations off in Android the bar would be full at once.
+    // Counted in frames and not with an animation, which would be over at once with animations off in Android.
     LaunchedEffect(Unit) {
-        if (!ready) {
-            delay(AppConfig.Onboarding.BUTTON_DELAY_MS)
-            ready = true
+        if (ready) return@LaunchedEffect
+        val start = withFrameMillis { it }
+        while (progress < 1f) {
+            progress = withFrameMillis { (it - start).toFloat() / AppConfig.Onboarding.BUTTON_DELAY_MS }.coerceAtMost(1f)
         }
-    }
-    LaunchedEffect(Unit) {
-        if (!ready) progress.animateTo(1f, tween(AppConfig.Onboarding.BUTTON_DELAY_MS.toInt(), easing = LinearEasing))
+        ready = true
     }
 
     val label = stringResource(if (firstTime) R.string.welcome_start else R.string.welcome_close)
     val waiting = stringResource(R.string.welcome_start_waiting)
-    Column(modifier = Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LinearProgressIndicator(
-            progress = { progress.value },
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (ready) 0f else 1f) // Keeps its space, so nothing jumps
-                .clearAndSetSemantics {}
-        )
-        Button(
-            onClick = {
-                haptics.perform(Haptic.CONFIRM)
-                onDone()
-            },
-            enabled = ready,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = if (ready) label else waiting }
-        ) {
-            Text(label)
-        }
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val fill = MaterialTheme.colorScheme.primaryContainer
+    Button(
+        onClick = {
+            haptics.perform(Haptic.CONFIRM)
+            onDone()
+        },
+        enabled = ready,
+        // While it waits, the button itself is see-through: the track and the filling are drawn behind it.
+        colors = ButtonDefaults.buttonColors(
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        modifier = Modifier
+            .padding(bottom = 16.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(ButtonDefaults.shape)
+            .drawBehind {
+                if (!ready) {
+                    drawRect(track)
+                    drawRect(fill, size = Size(size.width * progress, size.height))
+                }
+            }
+            .semantics { contentDescription = if (ready) label else waiting }
+    ) {
+        Text(label)
     }
 }

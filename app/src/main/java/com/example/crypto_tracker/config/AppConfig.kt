@@ -86,8 +86,30 @@ object AppConfig {
         /** False never shows it by itself; Settings can still open it. */
         const val WELCOME_ENABLED = true
 
-        /** How long its button waits before it works, so a stray tap does not skip the screen. */
-        const val BUTTON_DELAY_MS = 1_000L
+        /** How long its button takes to fill up before it works, so a stray tap does not skip the screen. */
+        const val BUTTON_DELAY_MS = 2_000L
+    }
+
+    /** The card in Settings that asks for a rating on Google Play. It shows until it is answered once, then never again. */
+    object Rating {
+        const val REMINDER_ENABLED = true
+
+        /** Days since the installation before it shows: only someone who knows the app can rate it. */
+        const val REMINDER_AFTER_DAYS = 5L
+    }
+
+    /** The converter in an open coin card. */
+    object Converter {
+        /** Decimals of an amount of money, and of an amount of coins, from 1 up. */
+        const val MONEY_DECIMALS = 2
+        const val COIN_DECIMALS = 6
+
+        /** Digits kept below 1, where decimals alone would turn a small amount into zero. */
+        const val MONEY_SMALL_DIGITS = 4
+        const val COIN_SMALL_DIGITS = 6
+
+        /** Highest amount accepted. A little money buys trillions of the cheapest coins. */
+        const val MAX_AMOUNT = 1e18
     }
 
     // Bottom Navigation Bar Configuration

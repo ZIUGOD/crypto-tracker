@@ -14,7 +14,9 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -26,6 +28,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.RatingReminder
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.notification.isNotificationPermissionMissing
 import com.example.crypto_tracker.ui.alerts.PriceAlertsSection
@@ -37,6 +40,7 @@ import com.example.crypto_tracker.ui.components.SectionHeader
 import com.example.crypto_tracker.ui.components.SwitchCard
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.theme.supportsDynamicColor
+import com.example.crypto_tracker.update.openStorePage
 import java.util.concurrent.TimeUnit
 
 /**
@@ -72,6 +76,9 @@ fun SettingsScreen(
         if (loginEnabled) GoogleSignInClient(context, webClientId) else null
     }
 
+    val ratingReminder = remember(context) { RatingReminder(context) }
+    var showRating by remember(ratingReminder) { mutableStateOf(ratingReminder.shouldShow()) }
+
     // Nothing to do with the answer: while it is no, the Home screen shows how to turn notifications on.
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -105,6 +112,21 @@ fun SettingsScreen(
             .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
         ScreenHeader(title = stringResource(R.string.settings_title))
+
+        val rate = {
+            ratingReminder.markAnswered()
+            showRating = false
+            openStorePage(context)
+        }
+        if (showRating) {
+            RatingCard(
+                onRate = rate,
+                onDismiss = {
+                    ratingReminder.markAnswered()
+                    showRating = false
+                }
+            )
+        }
 
         SectionHeader(stringResource(R.string.settings_section_display))
         CardGroup {
@@ -210,6 +232,7 @@ fun SettingsScreen(
             language = uiState.language,
             versionStatus = uiState.versionStatus,
             onShowWelcome = onShowWelcome,
+            onRate = rate,
             onChangeAdChoice = onChangeAdChoice
         )
     }

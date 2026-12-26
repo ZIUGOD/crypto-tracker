@@ -186,6 +186,9 @@
     <string name="project_rate">Avaliar no Google Play</string>
     <string name="project_contact">Falar com o desenvolvedor</string>
     <string name="project_signature">Feito com ☕ por ZIUGOD</string>
+    <string name="rating_card_title">Gostando do app?</string>
+    <string name="rating_card_text">Uma avaliação no Google Play ajuda outras pessoas a encontrar o app.</string>
+    <string name="rating_card_dismiss">Dispensar</string>
     <string name="project_tribute">Para as minhas pessoas de luz ✨</string>
     <string name="privacy_accept">Aceito a Política de Privacidade e os Termos de Uso.</string>
 
@@ -196,6 +199,7 @@
     <string name="welcome_title">Boas-vindas ao Crypto Tracker</string>
     <string name="welcome_reopen">Como o app funciona</string>
     <string name="welcome_prices_title">De onde vêm os preços</string>
+    <string name="welcome_thanks">Agradecemos por escolher o app! Veja em poucas linhas como ele funciona.</string>
     <string name="welcome_prices_text">Do CoinGecko, com o CoinPaprika como reserva. Com o app aberto, eles se atualizam sozinhos a cada %1$d min.</string>
     <string name="welcome_data_title">Onde ficam seus dados</string>
     <string name="welcome_data_text">No seu celular e no backup do Android: não há conta nem servidor nosso. Os últimos preços ficam salvos, e o app funciona até offline.</string>
@@ -203,8 +207,8 @@
     <string name="welcome_notifications_text">Fixe suas moedas na barra de status e crie alertas de preço.</string>
     <string name="welcome_news_title">Notícias</string>
     <string name="welcome_news_text">Manchetes do %1$s por tópico, em inglês, dentro do app.</string>
-    <string name="welcome_start">Começar</string>
-    <string name="welcome_start_waiting">Começar, disponível em instantes</string>
+    <string name="welcome_start">Certo, entendi!</string>
+    <string name="welcome_start_waiting">Certo, entendi, disponível em instantes</string>
     <string name="welcome_close">Fechar</string>
 
     <!-- Home-screen widget -->
