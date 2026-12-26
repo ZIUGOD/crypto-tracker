@@ -81,6 +81,8 @@
     <string name="alert_notification_rose">%1$s rose to %2$s</string>
     <string name="alert_notification_fell">%1$s fell to %2$s</string>
     <string name="alert_notification_text">Now %1$s. This alert is now off.</string>
+    <string name="converter_title">Converter</string>
+    <string name="converter_saved_price">With the last saved price</string>
     <string name="alert_create">Create price alert</string>
     <string name="alert_dialog_title">%1$s price alert</string>
     <string name="alert_price_label">Price in %1$s</string>

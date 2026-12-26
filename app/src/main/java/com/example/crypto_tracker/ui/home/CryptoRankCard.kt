@@ -88,6 +88,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * Expanded: summary, market stats and a link to the coin's web page.
  *
  * @param isChartLoading Whether the price chart is on its way, so its place is kept.
+ * @param isPriceRecent False when the price is a saved one, which the converter then tells.
  * @param isNotified Whether the coin is pinned to the notification bar.
  * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
@@ -104,6 +105,7 @@ fun CryptoRankCard(
     onToggleNotification: () -> Unit,
     shape: Shape,
     isChartLoading: Boolean = false,
+    isPriceRecent: Boolean = true,
     alerts: @Composable () -> Unit = {}
 ) {
     val haptics = rememberHaptics()
@@ -124,7 +126,7 @@ fun CryptoRankCard(
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, isChartLoading, onCollapse = toggleExpand, alerts = alerts)
+                CardDetails(coin, isChartLoading, isPriceRecent, onCollapse = toggleExpand, alerts = alerts)
             }
         }
     }

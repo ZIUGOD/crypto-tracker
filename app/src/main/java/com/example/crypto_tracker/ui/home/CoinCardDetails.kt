@@ -30,11 +30,12 @@ import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FinancialText
 
-/** Expanded content: 24h chart, summary, four market stats, the coin's price alerts and the web-details link. */
+/** Expanded content: 24h chart, summary, four market stats, the converter, the coin's price alerts and the web-details link. */
 @Composable
 internal fun CardDetails(
     coin: CryptoCoin,
     isChartLoading: Boolean,
+    isPriceRecent: Boolean,
     onCollapse: () -> Unit,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -55,6 +56,7 @@ internal fun CardDetails(
                 MarketStats(coin)
             }
         }
+        CoinConverter(coin, isPriceRecent)
         alerts()
         WebDetailsLink(coin.id)
         CollapseBar(onCollapse)

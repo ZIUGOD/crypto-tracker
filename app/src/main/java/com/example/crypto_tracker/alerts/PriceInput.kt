@@ -9,9 +9,9 @@ import java.util.Locale
 /**
  * Reads a price typed by hand, or null when it is not one. Both "." and "," are accepted as the decimal mark,
  * because number keyboards often offer only one of them whatever the language. [locale] only decides the
- * ambiguous case: "100.000" is a hundred thousand in Portuguese and a hundred in English.
+ * ambiguous case: "100.000" is a hundred thousand in Portuguese and a hundred in English. Above [max] it is refused.
  */
-fun parsePriceInput(text: String, locale: Locale): Double? {
+fun parsePriceInput(text: String, locale: Locale, max: Double = AppConfig.Alerts.MAX_TARGET_PRICE): Double? {
     val typed = text.filterNot { it.isWhitespace() }
     if (typed.none { it in '0'..'9' } || typed.any { it !in '0'..'9' && it != '.' && it != ',' }) return null
 
@@ -20,7 +20,7 @@ fun parsePriceInput(text: String, locale: Locale): Double? {
     val normalized = typed
         .filter { it in '0'..'9' || it == decimalMark }
         .replace(',', '.')
-    return normalized.toDoubleOrNull()?.takeIf { it > 0.0 && it <= AppConfig.Alerts.MAX_TARGET_PRICE }
+    return normalized.toDoubleOrNull()?.takeIf { it > 0.0 && it <= max }
 }
 
 /** The price [percent] away from [price], as [parsePriceInput] reads it in [locale]: "94250", "0,0000037335". */

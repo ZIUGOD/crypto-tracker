@@ -5,12 +5,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -78,7 +80,12 @@ internal fun CoinList(
     val coins = remember(state.coins, filter) { filter.applyTo(state.coins) }
     val focus = LocalFocusManager.current
     val listState = rememberLazyListState()
-    val bar = remember(focus) { HidingBar(onUserScroll = { focus.clearFocus() }) }
+    val bar = remember { HidingBar() }
+
+    // Only for a finger on the list. It also scrolls by itself, to show the field being typed in above the keyboard.
+    LaunchedEffect(listState, focus) {
+        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
+    }
 
     BackHandler(enabled = filter.isActive) {
         focus.clearFocus()
@@ -103,7 +110,8 @@ internal fun CoinList(
         }.collect { if (it != null) actions.onCoinsShown(it) }
     }
 
-    Box(modifier = Modifier.fillMaxSize().clipToBounds().nestedScroll(bar)) {
+    // Above the keyboard, so the field being typed in scrolls into view.
+    Box(modifier = Modifier.fillMaxSize().imePadding().clipToBounds().nestedScroll(bar)) {
         val barHeight = with(LocalDensity.current) { bar.height.toDp() }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -121,6 +129,7 @@ internal fun CoinList(
                     isNotified = coin.id in pinnedCoinIds,
                     isExpanded = coin.id == expandedCoinId,
                     isChartLoading = coin.id == loadingChartId,
+                    isPriceRecent = !state.isStale,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
@@ -155,7 +164,7 @@ internal fun CoinList(
 }
 
 /** Moves a bar of [height] pixels out of the way together with the list under it, and back on the first scroll up. */
-private class HidingBar(private val onUserScroll: () -> Unit) : NestedScrollConnection {
+private class HidingBar : NestedScrollConnection {
     var height by mutableIntStateOf(0)
 
     /** From 0 (in place) to minus [height] (gone). */
@@ -164,11 +173,6 @@ private class HidingBar(private val onUserScroll: () -> Unit) : NestedScrollConn
 
     fun show() {
         offset = 0f
-    }
-
-    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (source == NestedScrollSource.UserInput) onUserScroll()
-        return Offset.Zero
     }
 
     /** Follows what the list really moved, so the bar stays while a short list has nowhere to go. */

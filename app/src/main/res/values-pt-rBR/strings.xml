@@ -74,6 +74,8 @@
     <string name="alert_notification_rose">%1$s subiu até %2$s</string>
     <string name="alert_notification_fell">%1$s caiu até %2$s</string>
     <string name="alert_notification_text">Agora: %1$s. Este alerta foi desligado.</string>
+    <string name="converter_title">Conversor</string>
+    <string name="converter_saved_price">Com o último preço salvo</string>
     <string name="alert_create">Criar alerta de preço</string>
     <string name="alert_dialog_title">Alerta de preço: %1$s</string>
     <string name="alert_price_label">Preço em %1$s</string>
