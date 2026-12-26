@@ -470,6 +470,19 @@ object AppConfig {
         const val NOTIFICATION_ID = 2001
     }
 
+    /** One silent notification a day with the pinned coins, at a time the user chooses. */
+    object DailySummary {
+        /** Suggested time, in minutes from midnight: 9:00. */
+        const val DEFAULT_MINUTE_OF_DAY = 9 * 60
+
+        const val WORK_NAME = "DailySummaryWork"
+        const val CHANNEL_ID = "daily_summary"
+        const val NOTIFICATION_ID = 2005
+
+        /** Its group summary, which nobody sees (AndroidDailySummaryNotifier). */
+        const val GROUP_SUMMARY_ID = 2006
+    }
+
     /** The alert for a pinned coin that moved a lot in 24 hours, up or down. Checked like the price alerts. */
     object MoveAlerts {
         /** Suggested change, in percent, and the ones offered beside it; any other can be typed. */
@@ -554,6 +567,7 @@ object AppConfig {
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_FAVORITES = "favorite_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
+        const val PREF_NAME_DAILY_SUMMARY = "daily_summary_prefs"
         const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"
         const val PREF_NAME_NEWS_NOTIFICATIONS = "news_notif_prefs"
         const val PREF_NAME_SESSION = "session_prefs"

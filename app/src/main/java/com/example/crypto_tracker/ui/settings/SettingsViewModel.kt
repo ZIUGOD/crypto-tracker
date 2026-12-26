@@ -31,6 +31,9 @@ import com.example.crypto_tracker.alerts.MoveAlertPreferences
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.alerts.MoveAlertStore
 import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
+import com.example.crypto_tracker.notification.DailySummaryPreferences
+import com.example.crypto_tracker.notification.DailySummaryStore
+import com.example.crypto_tracker.notification.updateDailySummarySchedule
 import com.example.crypto_tracker.notification.NotificationSettingsStore
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
@@ -69,6 +72,8 @@ data class SettingsUiState(
     val account: AccountState,
     val newsNotifications: Boolean = false,
     val followedTopicIds: Set<String> = emptySet(),
+    val dailySummary: Boolean = false,
+    val summaryMinuteOfDay: Int = AppConfig.DailySummary.DEFAULT_MINUTE_OF_DAY,
     val moveAlerts: Boolean = false,
     val movePercent: Double = AppConfig.MoveAlerts.DEFAULT_PERCENT,
     val privacyAccepted: Boolean = false,
@@ -108,7 +113,10 @@ class SettingsViewModel(
     private val widget: PriceWidget = PriceWidget.None,
     /** Null leaves the alert of big moves off. */
     private val moveStore: MoveAlertStore? = null,
-    private val onMoveAlertsSwitched: () -> Unit = {}
+    private val onMoveAlertsSwitched: () -> Unit = {},
+    /** Null leaves the daily summary off. */
+    private val summaryStore: DailySummaryStore? = null,
+    private val onSummaryChanged: () -> Unit = {}
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -124,6 +132,8 @@ class SettingsViewModel(
             account = loadAccount(),
             newsNotifications = newsStore?.isEnabled() ?: false,
             followedTopicIds = newsStore?.getTopicIds().orEmpty(),
+            dailySummary = summaryStore?.isEnabled() ?: false,
+            summaryMinuteOfDay = summaryStore?.getMinuteOfDay() ?: AppConfig.DailySummary.DEFAULT_MINUTE_OF_DAY,
             moveAlerts = moveStore?.isEnabled() ?: false,
             movePercent = moveStore?.getPercent() ?: AppConfig.MoveAlerts.DEFAULT_PERCENT
         )
@@ -225,6 +235,20 @@ class SettingsViewModel(
         newsSync.update()
     }
 
+    fun setDailySummary(enabled: Boolean) {
+        val store = summaryStore ?: return
+        store.setEnabled(enabled)
+        _uiState.update { it.copy(dailySummary = enabled) }
+        onSummaryChanged()
+    }
+
+    fun setSummaryTime(minuteOfDay: Int) {
+        val store = summaryStore ?: return
+        store.setMinuteOfDay(minuteOfDay)
+        _uiState.update { it.copy(summaryMinuteOfDay = store.getMinuteOfDay()) }
+        onSummaryChanged()
+    }
+
     fun setMoveAlerts(enabled: Boolean) {
         val store = moveStore ?: return
         store.setEnabled(enabled)
@@ -293,6 +317,8 @@ class SettingsViewModel(
                     newsStore = NewsNotificationPreferences(app),
                     newsSync = WorkManagerNewsSync(app),
                     widget = AndroidPriceWidget(app),
+                    summaryStore = DailySummaryPreferences(app),
+                    onSummaryChanged = { updateDailySummarySchedule(app) },
                     moveStore = MoveAlertPreferences(app),
                     onMoveAlertsSwitched = { updateMoveAlertSchedule(app) }
                 )

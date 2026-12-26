@@ -100,6 +100,13 @@
     <string name="alerts_empty">Abra uma moeda na tela Início e toque em Criar alerta de preço</string>
     <string name="alerts_count">%1$d de %2$d · verificados mais ou menos a cada %3$d min</string>
 
+    <!-- Daily summary -->
+    <string name="summary_title">Resumo diário</string>
+    <string name="summary_description">Uma notificação silenciosa por dia com suas moedas fixadas</string>
+    <string name="summary_channel_description">Suas moedas fixadas, com preço e variação em 24h, uma vez por dia</string>
+    <string name="summary_time_title">Horário do resumo</string>
+    <string name="summary_time_description">Todo dia, por volta das %1$s</string>
+
     <!-- Alert of big moves -->
     <string name="move_channel_name">Grandes variações</string>
     <string name="move_channel_description">Avisa quando uma moeda fixada varia muito em 24 horas</string>

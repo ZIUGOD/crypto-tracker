@@ -4,6 +4,8 @@ import com.example.crypto_tracker.data.model.PriceCurrency
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.NumberFormat
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
@@ -47,6 +49,11 @@ fun formatChange(percent: Double, locale: Locale = Locale.US): String {
     val shown = roundedChange(percent)
     return (if (shown >= 0) "+" else "") + String.format(locale, "%.2f", shown) + "%"
 }
+
+/** "18:05", or "6:05 PM" on a phone set to 12 hours. */
+fun formatTimeOfDay(minuteOfDay: Int, is24Hour: Boolean, locale: Locale): String =
+    LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)
+        .format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
 
 /** A percentage chosen by the user, with a decimal only when it has one: "5%", "2,5%". */
 fun formatPercent(percent: Double, locale: Locale = Locale.US): String =

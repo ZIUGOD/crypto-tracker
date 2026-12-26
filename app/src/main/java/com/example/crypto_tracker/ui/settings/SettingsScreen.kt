@@ -169,6 +169,17 @@ fun SettingsScreen(
                 TimeUnit.MILLISECONDS.toMinutes(AppConfig.LivePrices.UPDATE_INTERVAL_MS).toInt()
             )
         )
+        DailySummarySection(
+            enabled = uiState.dailySummary,
+            minuteOfDay = uiState.summaryMinuteOfDay,
+            onEnabledChange = { enabled ->
+                viewModel.setDailySummary(enabled)
+                if (enabled && isNotificationPermissionMissing(context)) {
+                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onTimeSelected = viewModel::setSummaryTime
+        )
         SectionHeader(stringResource(R.string.settings_section_battery))
         BatterySection()
 

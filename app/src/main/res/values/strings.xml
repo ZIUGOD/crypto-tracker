@@ -107,6 +107,13 @@
     <string name="alerts_empty">Open a coin on the Home screen and tap Create price alert</string>
     <string name="alerts_count">%1$d of %2$d · checked about every %3$d min</string>
 
+    <!-- Daily summary -->
+    <string name="summary_title">Daily summary</string>
+    <string name="summary_description">One silent notification a day with your pinned coins</string>
+    <string name="summary_channel_description">Your pinned coins with their price and 24 h change, once a day</string>
+    <string name="summary_time_title">Time of the summary</string>
+    <string name="summary_time_description">Every day at about %1$s</string>
+
     <!-- Alert of big moves -->
     <string name="move_channel_name">Big moves</string>
     <string name="move_channel_description">Tells you when a pinned coin moves a lot in 24 hours</string>
