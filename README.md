@@ -32,6 +32,10 @@
 - **Price alerts.** Choose a price for a coin and get one notification, with sound, when it is reached. Checked
   about every 15 minutes, also with the app closed; pinned coins, usually every minute while the fixed
   notification is on and the screen is lit.
+- **Alert of big moves.** Know when a pinned coin rises or falls 5% in 24 hours, or any percentage you choose. Off by
+  default, at most once a day per coin.
+- **Daily summary.** One silent notification a day with your pinned coins, at the time you choose. Off by default.
+- **Favorites.** Mark any number of coins with a star and list only those.
 - **24 h price chart** and market stats in each coin's details, with text you can select and copy.
 - **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
   English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.

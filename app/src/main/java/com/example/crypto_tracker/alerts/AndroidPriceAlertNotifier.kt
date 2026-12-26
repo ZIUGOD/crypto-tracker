@@ -13,6 +13,7 @@ import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.notification.NotificationCategory
+import com.example.crypto_tracker.notification.notifyInGroup
 
 /** Posts one notification with sound per alert, on a channel of its own. */
 class AndroidPriceAlertNotifier(baseContext: Context) : PriceAlertNotifier {
@@ -46,8 +47,15 @@ class AndroidPriceAlertNotifier(baseContext: Context) : PriceAlertNotifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent())
-            .build()
-        manager.notify(alert.id, AppConfig.Alerts.NOTIFICATION_ID, notification)
+        manager.notifyInGroup(
+            context,
+            notification,
+            title = context.getString(R.string.alert_channel_name),
+            channelId = AppConfig.Alerts.CHANNEL_ID,
+            tag = alert.id,
+            id = AppConfig.Alerts.NOTIFICATION_ID,
+            groupSummaryId = AppConfig.Alerts.GROUP_SUMMARY_ID
+        )
     }
 
     private fun openAppIntent(): PendingIntent {

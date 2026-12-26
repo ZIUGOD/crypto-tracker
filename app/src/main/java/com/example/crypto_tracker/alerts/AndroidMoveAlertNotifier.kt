@@ -14,6 +14,7 @@ import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.notification.NotificationCategory
+import com.example.crypto_tracker.notification.notifyInGroup
 
 /** Posts one notification with sound per coin, on a channel of its own in the group of the alerts. */
 class AndroidMoveAlertNotifier(baseContext: Context) : MoveAlertNotifier {
@@ -49,8 +50,15 @@ class AndroidMoveAlertNotifier(baseContext: Context) : MoveAlertNotifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent())
-            .build()
-        manager.notify(coin.id, AppConfig.MoveAlerts.NOTIFICATION_ID, notification)
+        manager.notifyInGroup(
+            context,
+            notification,
+            title = context.getString(R.string.move_channel_name),
+            channelId = AppConfig.MoveAlerts.CHANNEL_ID,
+            tag = coin.id,
+            id = AppConfig.MoveAlerts.NOTIFICATION_ID,
+            groupSummaryId = AppConfig.MoveAlerts.GROUP_SUMMARY_ID
+        )
     }
 
     private fun openAppIntent(): PendingIntent {

@@ -468,6 +468,9 @@ object AppConfig {
 
         /** Shared by every alert notification; the alert's id is the tag that tells them apart. */
         const val NOTIFICATION_ID = 2001
+
+        /** Header of several alerts (NotificationGroups.kt). */
+        const val GROUP_SUMMARY_ID = 2007
     }
 
     /** One silent notification a day with the pinned coins, at a time the user chooses. */
@@ -499,6 +502,7 @@ object AppConfig {
 
         /** Shared by every one; the coin's id is the tag that tells them apart. */
         const val NOTIFICATION_ID = 2004
+        const val GROUP_SUMMARY_ID = 2008
     }
 
     // Advertising

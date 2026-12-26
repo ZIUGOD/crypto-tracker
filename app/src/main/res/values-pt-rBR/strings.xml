@@ -16,7 +16,7 @@
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
-    <string name="home_search">Buscar moeda</string>
+    <string name="home_search">Buscar</string>
     <string name="home_search_clear">Limpar busca</string>
     <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
     <string name="home_only_favorites">Mostrar só as moedas favoritas</string>

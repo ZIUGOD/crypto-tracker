@@ -49,6 +49,10 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Home-screen widget | `widget/WidgetContent.kt` (which prices, how many rows fit, time; pure, unit-tested), `PriceWidgetViews.kt` (what goes where); layouts `res/layout/widget_*.xml`, sizes offered `res/xml/price_widget_info.xml`, colors in `colors.xml` (`-v31` for Material You), measures in `AppConfig.Widget` |
 | Pin/notification rules | `HomeViewModel` (`togglePinned`); the top coin starts pinned until the user changes it (`AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS`) |
 | Price alerts | Rules in `alerts/PriceAlertCheck.kt`; limits in `AppConfig.Alerts`. Prices are fetched by coin id (`CoinPriceRepository`), never from the list on screen, so any coin CoinGecko knows can have an alert |
+| Alert of big moves | `alerts/MoveAlerts.kt` (rules, store, own worker), limits and suggested percentage in `AppConfig.MoveAlerts`; section in `ui/settings/MoveAlertSection.kt`. It looks at prices fetched for the pinned coins anyway; only with periodic notifications does it have a 15-minute job of its own. A coin is told about at most once in 24 hours |
+| Daily summary | `notification/DailySummary.kt` (when, what, worker), time suggested in `AppConfig.DailySummary`; section in `ui/settings/DailySummarySection.kt`. Each run schedules the next one, so the time does not drift |
+| Favorites | `data/preferences/FavoritePreferences.kt`, rules in `HomeViewModel`; apart from the pins, which became favorites once, on the first start of 1.12 |
+| Alerts bundled with other notifications | `notification/NotificationGroups.kt`: every alert posts in a complete group, or Android 16+ hides the pinned prices behind it |
 | "Notifications are off" card and reminder | State: `HomeViewModel.onNotificationAccessChecked`; UI: `ui/home/NotificationReminder.kt`; system checks: `notification/NotificationAccess.kt` |
 | UI text (any language) | `res/values/strings.xml` (English, default + fallback) and `res/values-<lang>/strings.xml` |
 | Number / currency formats | `format/CoinFormatters.kt` (take a `Locale`) |

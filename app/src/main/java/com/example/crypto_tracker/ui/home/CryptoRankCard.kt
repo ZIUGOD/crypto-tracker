@@ -91,7 +91,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * @param isChartLoading Whether the price chart is on its way, so its place is kept.
  * @param isPriceRecent False when the price is a saved one, which the converter then tells.
  * @param isNotified Whether the coin is pinned to the notification bar.
- * @param isFavorite Whether the coin has a star, shown beside its name and set among the details.
+ * @param isFavorite Whether the coin has a star, shown beside its symbol and set among the details.
  * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
@@ -218,14 +218,6 @@ private fun CoinTitle(coin: CryptoCoin, isFavorite: Boolean, isExpanded: Boolean
             modifier = Modifier.weight(1f, fill = false)
         )
         Spacer(modifier = Modifier.width(4.dp))
-        if (isFavorite) {
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = stringResource(R.string.coin_favorite_on),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp)
-            )
-        }
         // One arrow that turns over, in step with the card, instead of swapping two icons.
         val arrowRotation by animateFloatAsState(
             targetValue = if (isExpanded) 180f else 0f,
@@ -244,11 +236,22 @@ private fun CoinTitle(coin: CryptoCoin, isFavorite: Boolean, isExpanded: Boolean
                 .rotate(arrowRotation)
         )
     }
-    Text(
-        text = coin.symbol,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    // The star goes here, where there is room, so it never cuts the name short.
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = coin.symbol,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (isFavorite) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = stringResource(R.string.coin_favorite_on),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+    }
 }
 
 @Composable
