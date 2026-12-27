@@ -1,0 +1,141 @@
+// Repeated checks in one command, with short output. It only ever talks to the emulator, never to a real phone.
+//   node scripts/qa.mjs build [task...]   Gradle tasks (default: tests, lint, release APK and bundle), then a summary
+//   node scripts/qa.mjs start | stop      the emulator; start waits until it is ready
+//   node scripts/qa.mjs install           the release APK over the installed one, then opens the app
+//   node scripts/qa.mjs open              the app from a cold start
+//   node scripts/qa.mjs dump              every text on screen with its bounds
+//   node scripts/qa.mjs tap TEXT...       taps each text in turn
+//   node scripts/qa.mjs shot NAME         a screenshot in app/build/qa
+//   node scripts/qa.mjs tabs NAME         a screenshot of each tab, in any language
+//   node scripts/qa.mjs narrow | normal   320 dp with 130% text, or back
+//   node scripts/qa.mjs crashes           crashes since the last install
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const SDK = process.env.ANDROID_HOME ?? join(process.env.LOCALAPPDATA ?? "", "Android/Sdk");
+const DEVICE = "emulator-5554";
+const AVD = "Pixel_4";
+const APP = "com.cryptotrackerapp";
+const OUT = "app/build/qa";
+const APK = "app/build/outputs/apk/release/app-release.apk";
+const BUNDLE = "app/build/outputs/bundle/release/app-release.aab";
+const TESTS = "app/build/test-results/testDebugUnitTest";
+const LINT = "app/build/reports/lint-results-debug.xml";
+const DEFAULT_TASKS = ["testDebugUnitTest", "lintDebug", "assembleRelease", "bundleRelease"];
+
+const adb = (...args) => execFileSync(join(SDK, "platform-tools/adb"), ["-s", DEVICE, ...args], { maxBuffer: 1e8 });
+const shell = (command) => adb("shell", command).toString().trim();
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+const decode = (text) =>
+  text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code))
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+
+/** Every text or description in a uiautomator dump, with its [left, top, right, bottom]. */
+export function textsOf(xml) {
+  return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
+    const value = (name) => decode(node.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? "");
+    return { text: value("text") || value("content-desc"), bounds: (value("bounds").match(/\d+/g) ?? []).map(Number) };
+  }).filter((node) => node.text);
+}
+
+/** An exact match wins over one that only contains [text]. */
+export const findText = (nodes, text) => nodes.find((n) => n.text === text) ?? nodes.find((n) => n.text.includes(text));
+
+export const centerOf = ([left, top, right, bottom]) => [(left + right) >> 1, (top + bottom) >> 1];
+
+/** Totals and the first line of each failure, from the XML reports of JUnit. */
+export function testSummary(reports) {
+  const all = reports.join("\n");
+  const failures = [...all.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)]
+    .map(([, name, type, message]) => `${type.split(".").pop()}.${name}: ${decode(message).split("\n")[0]}`);
+  return { total: (all.match(/<testcase /g) ?? []).length, failures };
+}
+
+const screen = () => textsOf(adb("exec-out", "uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml").toString());
+
+function shot(name) {
+  mkdirSync(OUT, { recursive: true });
+  const file = join(OUT, `${name}.png`);
+  writeFileSync(file, adb("exec-out", "screencap", "-p"));
+  console.log(file);
+}
+
+async function open() {
+  shell(`am force-stop ${APP}; monkey -p ${APP} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1`);
+  await wait(7000);
+}
+
+const commands = {
+  build(tasks) {
+    mkdirSync(OUT, { recursive: true });
+    const log = join(OUT, "gradle.log");
+    const output = openSync(log, "w");
+    const wanted = tasks.length ? tasks : DEFAULT_TASKS;
+    const started = Date.now();
+    const gradle = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+    const { status } = spawnSync(gradle, [...wanted.map((t) => `:app:${t}`), "--parallel", "--continue", "--console=plain", "-q"],
+      { stdio: ["ignore", output, output], shell: process.platform === "win32" });
+    console.log(`Gradle: exit ${status}, ${Math.round((Date.now() - started) / 1000)} s, log in ${log}`);
+    if (status !== 0) console.log(readFileSync(log, "utf8").split("\n").filter((l) => /^e: |FAILED|went wrong|error:/.test(l)).slice(0, 15).join("\n"));
+    if (wanted.includes("testDebugUnitTest") && existsSync(TESTS)) {
+      const reports = readdirSync(TESTS).filter((f) => f.endsWith(".xml")).map((f) => readFileSync(join(TESTS, f), "utf8"));
+      const { total, failures } = testSummary(reports);
+      console.log(`Tests: ${total}, ${failures.length} failed${failures.map((f) => `\n  ${f}`).join("")}`);
+    }
+    if (wanted.includes("lintDebug") && existsSync(LINT)) console.log(`Lint errors: ${(readFileSync(LINT, "utf8").match(/severity="(Error|Fatal)"/g) ?? []).length}`);
+    // An old file would pass for the result of this build.
+    for (const file of [APK, BUNDLE]) if (existsSync(file) && statSync(file).mtimeMs >= started) console.log(`${file}: ${(statSync(file).size / 1024 / 1024).toFixed(1)} MB`);
+    process.exitCode = status ?? 1;
+  },
+  async start() {
+    spawn(join(SDK, "emulator/emulator"), ["-avd", AVD, "-no-snapshot", "-no-boot-anim", "-no-audio"], { detached: true, stdio: "ignore" }).unref();
+    for (let i = 0; i < 40; i++) {
+      await wait(3000);
+      try {
+        if (shell("getprop sys.boot_completed") === "1") return console.log("ready");
+      } catch { /* Not connected yet. */ }
+    }
+    throw new Error("The emulator did not start in 2 minutes");
+  },
+  stop: () => console.log(adb("emu", "kill").toString().trim()),
+  async install() {
+    shell("logcat -c");
+    console.log(adb("install", "-r", APK).toString().trim().split("\n").pop());
+    await open();
+  },
+  open,
+  dump: () => screen().forEach(({ text, bounds }) => console.log(bounds.join(","), text.slice(0, 110))),
+  async tap(texts) {
+    for (const text of texts) {
+      const node = findText(screen(), text);
+      if (!node) throw new Error(`Not on screen: ${text}`);
+      shell(`input tap ${centerOf(node.bounds).join(" ")}`);
+      await wait(1500);
+    }
+  },
+  shot: ([name]) => shot(name),
+  async tabs([name]) {
+    const tabs = screen().slice(-4); // The bar is the last thing on screen; its labels change with the language.
+    for (const [index, { bounds }] of tabs.entries()) {
+      shell(`input tap ${centerOf(bounds).join(" ")}`);
+      await wait(2500);
+      shot(`${name}-${index + 1}`);
+    }
+  },
+  narrow: () => shell("wm density 540; settings put system font_scale 1.3"),
+  normal: () => shell("wm density reset; settings put system font_scale 1.0"),
+  crashes: () => console.log(shell("logcat -d -b crash") || "none"),
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const [, , name, ...args] = process.argv;
+  if (!Object.hasOwn(commands, name ?? "")) {
+    console.log(`Commands: ${Object.keys(commands).join(", ")}`);
+    process.exitCode = 1;
+  } else {
+    await commands[name](args);
+  }
+}
