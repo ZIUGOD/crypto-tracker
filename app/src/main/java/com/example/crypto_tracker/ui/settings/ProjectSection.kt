@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.StarRate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +92,8 @@ internal fun ProjectSection(
         ProjectPage(Icons.Outlined.Description, R.string.terms_of_use, legalUrl(AppConfig.Legal.TERMS_PAGE, language)),
         ProjectPage(Icons.Outlined.PrivacyTip, R.string.privacy_policy, legalUrl(AppConfig.Legal.PRIVACY_PAGE, language)),
         ProjectPage(Icons.Outlined.Code, R.string.project_source_code, AppConfig.Project.SOURCE_CODE_URL),
-        ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language))
+        ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language)),
+        ProjectPage(Icons.Outlined.QueryStats, R.string.powered_by_coingecko, AppConfig.Network.COINGECKO_API_PAGE_URL)
     )
     val count = pages.size + if (onChangeAdChoice != null) 5 else 4
 

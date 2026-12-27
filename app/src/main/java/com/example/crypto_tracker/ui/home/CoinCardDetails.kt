@@ -20,9 +20,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,8 @@ import com.example.crypto_tracker.format.CompactSuffixes
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.isAppDark
+import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
@@ -69,6 +73,7 @@ internal fun CardDetails(
         CoinConverter(coin, isPriceRecent)
         alerts()
         WebDetailsLink(coin.id)
+        ProviderCredit()
         CollapseBar(onCollapse)
     }
 }
@@ -175,6 +180,19 @@ private fun MarketStatItem(label: String, value: String, modifier: Modifier = Mo
             style = FinancialText.Stat,
             color = MaterialTheme.colorScheme.onSurface
         )
+    }
+}
+
+/** CoinGecko's terms ask for this credit, with a link, where its data is shown. */
+@Composable
+private fun ProviderCredit() {
+    val context = LocalContext.current
+    val dark = isAppDark()
+    TextButton(
+        onClick = { openInApp(context, AppConfig.Network.COINGECKO_API_PAGE_URL, dark) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(text = stringResource(R.string.powered_by_coingecko))
     }
 }
 

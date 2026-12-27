@@ -235,6 +235,9 @@ object AppConfig {
         /** Public web page of a coin; append the coin id. */
         const val COIN_DETAILS_PAGE_URL = "https://www.coingecko.com/en/coins/"
 
+        /** Where the credit that CoinGecko asks for leads. */
+        const val COINGECKO_API_PAGE_URL = "https://www.coingecko.com/en/api"
+
         fun coinpaprikaIconUrl(paprikaId: String): String =
             "https://static.coinpaprika.com/coin/$paprikaId/logo.png"
     }
@@ -243,6 +246,9 @@ object AppConfig {
     object RateLimit {
         /** A fetch this soon after the last good one returns that result instead of calling a provider. */
         const val MIN_FETCH_INTERVAL_MS = 15_000L
+
+        /** The backup provider does not know every coin: the others stay in the list with their last price until it is this old. */
+        const val MISSING_PRICE_MAX_AGE_MS = 86_400_000L
 
         /** First wait after a provider fails; it doubles on each further failure. Also the minimum wait. */
         const val BACKOFF_INITIAL_MS = 30_000L

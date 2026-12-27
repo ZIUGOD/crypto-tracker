@@ -1,4 +1,2 @@
-• Favorites: mark any number of coins with a star and list only those.
-• Alert of big moves: know when a pinned coin rises or falls 5% in 24 hours, or any percentage you choose. Turn it on in Settings.
-• Daily summary: one silent notification a day with your pinned coins, at the time you choose. Turn it on in Settings.
-• Alerts no longer hide the prices of the fixed notification.
+• When the main price source is down, coins no longer vanish from the list: those the backup source does not know keep their last price, with its time.
+• Credit to CoinGecko, the source of the prices and charts.

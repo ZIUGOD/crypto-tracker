@@ -978,4 +978,15 @@ class HomeViewModelTest {
         assertEquals(setOf("far"), repository.focuses.last())
         vm.viewModelScope.cancel()
     }
+
+    @Test
+    fun anOldPriceStaysOutOfTheNotification() = runTest(dispatcher) {
+        val repo = FakeRepository(Result.success(listOf(coin("coin1", 1).copy(priceAtMillis = 1L), coin("coin2", 2))))
+        val vm = viewModel(FakeStore(setOf("coin1")), repo)
+        vm.settle()
+
+        assertEquals(2, (vm.uiState.value as HomeUiState.Success).coins.size)
+        assertTrue(notifier.shown.isEmpty())
+        vm.viewModelScope.cancel()
+    }
 }

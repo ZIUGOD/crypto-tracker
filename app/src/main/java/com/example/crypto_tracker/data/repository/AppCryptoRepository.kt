@@ -12,7 +12,8 @@ fun appCryptoRepository(context: Context, cache: CoinCache = CoinCachePreference
     CachingCryptoRepository(
         CryptoRepository(
             currency = CurrencyPreferences(context)::getCurrency,
-            rateStore = UsdRatePreferences(context)
+            rateStore = UsdRatePreferences(context),
+            saved = cache::load
         ),
         cache,
         pinnedCoinCache(context)

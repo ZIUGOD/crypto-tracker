@@ -50,7 +50,9 @@ internal suspend fun bringBack(
     val pinned = pinnedStore.getSelectedCoinIds()
     if (pinned.isEmpty() || !notifier.canNotify() || isShowing()) return
     val saved = newestWith(pinned, caches.mapNotNull { it.load() }) ?: return
-    notifier.showAndWait(saved.coins, pinned, saved.savedAtMillis)
+    // The one time shown is that of the oldest price.
+    val oldest = saved.coins.filter { it.id in pinned }.minOf { it.priceAtMillis ?: saved.savedAtMillis }
+    notifier.showAndWait(saved.coins, pinned, oldest)
 }
 
 /** Of the saved lists, the one that knows the most pinned coins; among equals the newest. Null when none knows any. */

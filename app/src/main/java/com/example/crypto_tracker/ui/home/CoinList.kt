@@ -126,13 +126,14 @@ internal fun CoinList(
             )
         ) {
             itemsIndexed(items = coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
+                val isPriceRecent = !state.isStale && coin.priceAtMillis == null
                 CryptoRankCard(
                     coin = coin,
                     isNotified = coin.id in pinnedCoinIds,
                     isFavorite = coin.id in favoriteCoinIds,
                     isExpanded = coin.id == expandedCoinId,
                     isChartLoading = coin.id == loadingChartId,
-                    isPriceRecent = !state.isStale,
+                    isPriceRecent = isPriceRecent,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
@@ -140,7 +141,7 @@ internal fun CoinList(
                     onToggleNotification = { actions.onTogglePinned(coin.id) },
                     onToggleFavorite = { actions.onToggleFavorite(coin.id) },
                     shape = groupedShape(index, coins.size),
-                    alerts = { coinAlerts(coin, !state.isStale) }
+                    alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
         }

@@ -95,4 +95,17 @@ class BringBackTest {
         assertEquals(list, newestWith(setOf("bitcoin", "ethereum"), listOf(list, background)))
         assertEquals(null, newestWith(setOf("solana"), listOf(list, background)))
     }
+
+    @Test
+    fun aPriceOlderThanItsListNeverPassesForNewer() = runTest {
+        val old = CachedCoins(listOf(CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 100.0, 1.0, priceAtMillis = 7L)), savedAtMillis = 42L)
+        val newer = CachedCoins(listOf(CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 101.0, 1.0)), savedAtMillis = 30L)
+        val notifier = Notifier()
+
+        bringBack(listOf(Cache(old)), Store(setOf("bitcoin")), notifier) { false }
+
+        assertEquals(listOf(setOf("bitcoin") to 7L), notifier.shown)
+        assertEquals(7L, pinnedPrices(setOf("bitcoin"), listOf(old))!!.savedAtMillis)
+        assertEquals(101.0, pinnedPrices(setOf("bitcoin"), listOf(old, newer))!!.coins.single().currentPrice, 0.0)
+    }
 }

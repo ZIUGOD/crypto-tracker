@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -61,6 +63,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatSmartPrice
+import com.example.crypto_tracker.format.formatTimeOfDay
 import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CoinBadge
@@ -68,6 +71,8 @@ import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.theme.FinancialText
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 
 // Smooth, unhurried curves; durations come from AppConfig.Design. The fade trails the size on the way
@@ -263,21 +268,33 @@ private fun PriceColumn(coin: CryptoCoin, alignment: Alignment.Horizontal) {
             targetState = label,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "priceAnimation"
-        ) { price -> PriceText(price) }
+        ) { price -> PriceText(price, isOld = coin.priceAtMillis != null) }
         Spacer(modifier = Modifier.height(2.dp))
-        ChangePill(coin.priceChangePercentage24h, locale)
+        if (coin.priceAtMillis == null) ChangePill(coin.priceChangePercentage24h, locale) else PriceTime(coin.priceAtMillis, locale)
     }
 }
 
 @Composable
-private fun PriceText(price: String) {
+private fun PriceText(price: String, isOld: Boolean) {
     Text(
         text = price,
         style = FinancialText.Price,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = with(MaterialTheme.colorScheme) { if (isOld) onSurfaceVariant else onSurface },
         maxLines = 1,
         // Shrinks instead of breaking a long price in two with the largest text sizes.
         autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = FinancialText.Price.fontSize)
+    )
+}
+
+/** In place of the change, for a price older than the others. It is less than a day old, so the hour is enough. */
+@Composable
+private fun PriceTime(atMillis: Long, locale: Locale) {
+    val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+    val label = formatTimeOfDay(time.hour * 60 + time.minute, DateFormat.is24HourFormat(LocalContext.current), locale)
+    Text(
+        text = stringResource(R.string.home_status_saved, label),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 

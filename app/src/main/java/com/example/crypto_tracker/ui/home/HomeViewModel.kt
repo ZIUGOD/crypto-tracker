@@ -476,8 +476,9 @@ class HomeViewModel(
         if (pinned.isEmpty()) return notifier.cancel()
         if (notificationSettings.getMode() != NotificationMode.FIXED || notifier.isLive()) return
         // The fallback provider does not know every coin: keep the last prices, which show their own time.
-        if (prices.coins.none { it.id in pinned }) return
-        notifier.showPortfolioNotification(prices.coins, pinned, prices.fetchedAtMillis)
+        val current = prices.coins.filter { it.priceAtMillis == null }
+        if (current.none { it.id in pinned }) return
+        notifier.showPortfolioNotification(current, pinned, prices.fetchedAtMillis)
     }
 
     /** Serialized so a manual refresh never overlaps a polling tick. */

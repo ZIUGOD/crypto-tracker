@@ -32,7 +32,7 @@ internal data class LiveMarket(val tickers: Map<String, Ticker> = emptyMap(), va
         val change = used.fold(1.0) { product, ticker -> product * ticker.price / ticker.price24hAgo }
         val at = used.minOf { if (isCurrent(it)) nowMillis else it.atMillis }
         if (nowMillis - at !in 0..AppConfig.LivePrices.MAX_AGE_MS) return null
-        return coin.copy(currentPrice = price, priceChangePercentage24h = (change - 1) * 100) to at
+        return coin.copy(currentPrice = price, priceChangePercentage24h = (change - 1) * 100, priceAtMillis = null) to at
     }
 
     /** Whether this connection has already told everything Binance can about [coins]. */

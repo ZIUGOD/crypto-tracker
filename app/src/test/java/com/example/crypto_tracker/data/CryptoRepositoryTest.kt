@@ -1,6 +1,9 @@
 package com.example.crypto_tracker.data
 
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.cache.CachedCoins
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.CryptoRepository
 import com.example.crypto_tracker.data.repository.FetchState
 import com.example.crypto_tracker.data.repository.HttpGet
@@ -251,5 +254,62 @@ class CryptoRepositoryTest {
 
         chosen = { throw HttpStatusException(429, null) }
         assertTrue(repo.fetchHistories(listOf(coin)).isEmpty())
+    }
+
+    private val hour = 3_600_000L
+
+    /** Bitcoin, which the fallback provider knows, and one it does not. */
+    private fun savedList(currency: PriceCurrency = PriceCurrency.USD, at: Long = 0) = CachedCoins(
+        listOf(
+            CryptoCoin("bitcoin", 1, "BTC", "Bitcoin", 1.0, 0.0, currency = currency),
+            CryptoCoin("unknown", 2, "UNK", "Unknown", 7.0, 0.0, currency = currency)
+        ),
+        savedAtMillis = at
+    )
+
+    private suspend fun duringAnOutage(saved: CachedCoins, wallTime: Long, focus: Set<String> = emptySet()): List<CryptoCoin> {
+        gecko = { throw HttpStatusException(500, null) }
+        return CryptoRepository(http, state, wallClock = { wallTime }, saved = { saved }) { _, _ -> }.fetchTopCryptos(focus).getOrThrow()
+    }
+
+    @Test
+    fun aCoinTheFallbackDoesNotKnowKeepsItsLastPriceAndItsTime() = runTest {
+        val coins = duringAnOutage(savedList(), wallTime = hour)
+
+        assertEquals(listOf("bitcoin" to 2.0, "unknown" to 7.0), coins.map { it.id to it.currentPrice })
+        assertEquals(listOf(null, 0L), coins.map { it.priceAtMillis })
+    }
+
+    @Test
+    fun theTimeOfAnOldPriceIsKeptWhenTheListIsSavedAgain() = runTest {
+        val savedAgain = savedList(at = hour).let { list -> list.copy(coins = list.coins.map { if (it.id == "unknown") it.copy(priceAtMillis = 5L) else it }) }
+
+        assertEquals(5L, duringAnOutage(savedAgain, wallTime = 2 * hour).last().priceAtMillis)
+    }
+
+    @Test
+    fun aPriceMoreThanADayOldOrInAnotherCurrencyIsNotShown() = runTest {
+        val dayOld = savedList(at = 23 * hour).let { list -> list.copy(coins = list.coins.map { if (it.id == "unknown") it.copy(priceAtMillis = 0L) else it }) }
+        assertEquals(listOf("bitcoin"), duringAnOutage(dayOld, wallTime = 24 * hour).map { it.id })
+
+        now = AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS
+        assertEquals(listOf("bitcoin"), duringAnOutage(savedList(PriceCurrency.BRL), wallTime = hour).map { it.id })
+    }
+
+    @Test
+    fun aPinnedCoinWithAnOldPriceIsStillAskedFor() = runTest {
+        chosen = { "[${chosenJson("unknown", 2, 8.0)}]" }
+
+        val coin = duringAnOutage(savedList(), wallTime = hour, focus = setOf("unknown")).single { it.id == "unknown" }
+
+        assertEquals(8.0, coin.currentPrice, 0.0)
+        assertEquals(null, coin.priceAtMillis)
+    }
+
+    @Test
+    fun aListOfTheMainProviderIsNotMixedWithTheSavedOne() = runTest {
+        val coins = CryptoRepository(http, state, wallClock = { hour }, saved = { savedList() }) { _, _ -> }.fetchTopCryptos().getOrThrow()
+
+        assertEquals(listOf("bitcoin"), coins.map { it.id })
     }
 }

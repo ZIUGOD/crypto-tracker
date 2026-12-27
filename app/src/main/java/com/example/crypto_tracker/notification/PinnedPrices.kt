@@ -19,11 +19,12 @@ internal fun pinnedPrices(
 ): CachedCoins? {
     val newestFirst = saved.sortedByDescending { it.savedAtMillis }
     val found = pinned.mapNotNull { id ->
-        val known = newestFirst.mapNotNull { list -> list.coins.find { it.id == id }?.let { it to list.savedAtMillis } }
+        val known = newestFirst.mapNotNull { list -> list.coins.find { it.id == id }?.let { it to (it.priceAtMillis ?: list.savedAtMillis) } }
+            .sortedByDescending { it.second }
         val (coin, at) = known.firstOrNull() ?: return@mapNotNull null
         // The newest list may come without the chart that an older one has.
         val chart = known.firstOrNull { (other, _) -> other.currency == coin.currency && other.priceHistory24h.isNotEmpty() }
-        coin.copy(priceHistory24h = chart?.first?.priceHistory24h.orEmpty()) to at
+        coin.copy(priceHistory24h = chart?.first?.priceHistory24h.orEmpty(), priceAtMillis = null) to at
     }
     // Right after the currency changes, a list may still be in the old one.
     val currency = found.maxByOrNull { it.second }?.first?.currency ?: return null

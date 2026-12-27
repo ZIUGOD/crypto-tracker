@@ -3,6 +3,7 @@ package com.example.crypto_tracker.data.repository
 import android.os.SystemClock
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.InMemoryUsdRateStore
 import com.example.crypto_tracker.data.cache.UsdRate
 import com.example.crypto_tracker.data.cache.UsdRateStore
@@ -86,6 +87,7 @@ class FetchState(val clock: () -> Long) {
  * - a price history is reused for `PRICE_HISTORY_INTERVAL_MS`.
  *
  * @param currency Read on every fetch, so a new choice applies to the next one.
+ * @param saved The last list saved, which completes the one of the fallback provider.
  */
 class CryptoRepository(
     private val http: HttpGet = RetryingGet(UrlConnectionGet),
@@ -93,6 +95,7 @@ class CryptoRepository(
     private val currency: () -> PriceCurrency = { PriceCurrency.Default },
     private val rateStore: UsdRateStore = InMemoryUsdRateStore(),
     private val wallClock: () -> Long = System::currentTimeMillis,
+    private val saved: () -> CachedCoins? = { null },
     private val log: (String, Throwable) -> Unit = { message, error -> Log.w(TAG, message, error) }
 ) : ICryptoRepository {
 
@@ -116,8 +119,13 @@ class CryptoRepository(
         state.mutex.withLock {
             val currency = currency()
             val ranking = recent(state.last[currency])?.let { Result.success(it) }
-                ?: fetchFromProviders(currency).onSuccess { state.last[currency] = FetchedCoins(it, state.clock()) }
-            ranking.map { withHistory(currency, it + outsideCoins(currency, focus, it)) }
+                ?: fetchFromProviders(currency, focus).onSuccess { state.last[currency] = FetchedCoins(it, state.clock()) }
+            ranking.map { coins ->
+                // One with an old price is asked for again, like those that are not in the ranking.
+                val outside = outsideCoins(currency, focus, coins.filter { it.priceAtMillis == null })
+                val renewed = outside.mapTo(HashSet()) { it.id }
+                withHistory(currency, coins.filterNot { it.id in renewed } + outside)
+            }
         }
     }
 
@@ -199,11 +207,31 @@ class CryptoRepository(
     private fun recent(fetched: FetchedCoins?): List<CryptoCoin>? =
         fetched?.coins?.takeIf { state.clock() - fetched.at in 0 until AppConfig.RateLimit.MIN_FETCH_INTERVAL_MS }
 
-    private fun fetchFromProviders(currency: PriceCurrency): Result<List<CryptoCoin>> {
+    private fun fetchFromProviders(currency: PriceCurrency, focus: Set<String>): Result<List<CryptoCoin>> {
         val first = fetchFrom(primaryProvider, currency)
         if (first?.isSuccess == true) return first
-        return fetchFrom(fallbackProvider, currency) ?: first
+        return fetchFrom(fallbackProvider, currency)?.map { completed(it, currency, focus) } ?: first
             ?: Result.failure(IOException("All providers are cooling down after errors"))
+    }
+
+    /**
+     * The list the user had, with the prices of the fallback provider. The coins it does not know keep their last price,
+     * with its time, instead of vanishing. Without a recent list in this currency [fetched] stays as it is.
+     */
+    private fun completed(fetched: List<CryptoCoin>, currency: PriceCurrency, focus: Set<String>): List<CryptoCoin> {
+        val list = saved() ?: return fetched
+        val now = wallClock()
+        fun isUsable(at: Long) = now - at in 0 until AppConfig.RateLimit.MISSING_PRICE_MAX_AGE_MS
+        val known = list.coins.filter { it.currency == currency }
+        if (known.isEmpty() || !isUsable(list.savedAtMillis)) return fetched
+        val fresh = fetched.associateBy { it.id }
+        val knownIds = known.mapTo(HashSet()) { it.id }
+        return known.mapNotNull { coin ->
+            val at = coin.priceAtMillis ?: list.savedAtMillis
+            // The ranks of the two providers differ, and mixed they would repeat.
+            fresh[coin.id]?.copy(rank = coin.rank, name = coin.name, symbol = coin.symbol, imageUrl = coin.imageUrl)
+                ?: coin.takeIf { isUsable(at) }?.copy(priceAtMillis = at)
+        } + fetched.filter { it.id in focus && it.id !in knownIds }
     }
 
     /** Null while the provider is left alone after a failure. */
