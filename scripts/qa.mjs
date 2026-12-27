@@ -1,5 +1,5 @@
 // Repeated checks in one command, with short output. It only ever talks to the emulator, never to a real phone.
-//   node scripts/qa.mjs build [task...]   Gradle tasks (default: tests, lint, release APK and bundle), then a summary
+//   node scripts/qa.mjs build [task...] [-PNAME=VALUE...]   Gradle tasks (default: tests, lint, release APK and bundle), then a summary
 //   node scripts/qa.mjs start | stop      the emulator; start waits until it is ready
 //   node scripts/qa.mjs install           the release APK over the installed one, then opens the app
 //   node scripts/qa.mjs open              the app from a cold start
@@ -75,10 +75,12 @@ const commands = {
     mkdirSync(OUT, { recursive: true });
     const log = join(OUT, "gradle.log");
     const output = openSync(log, "w");
-    const wanted = tasks.length ? tasks : DEFAULT_TASKS;
+    const properties = tasks.filter((t) => t.startsWith("-P"));
+    const named = tasks.filter((t) => !t.startsWith("-P"));
+    const wanted = named.length ? named : DEFAULT_TASKS;
     const started = Date.now();
     const gradle = process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew";
-    const { status } = spawnSync([gradle, ...wanted.map((t) => `:app:${t}`), "--parallel --continue --console=plain -q"].join(" "),
+    const { status } = spawnSync([gradle, ...wanted.map((t) => `:app:${t}`), ...properties, "--parallel --continue --console=plain -q"].join(" "),
       { stdio: ["ignore", output, output], shell: true });
     console.log(`Gradle: exit ${status}, ${Math.round((Date.now() - started) / 1000)} s, log in ${log}`);
     if (status !== 0) console.log(readFileSync(log, "utf8").split("\n").filter((l) => /^e: |FAILED|went wrong|error:/.test(l)).slice(0, 15).join("\n"));
