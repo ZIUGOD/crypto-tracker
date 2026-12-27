@@ -16,7 +16,7 @@ Crypto Tracker shows the live prices of Bitcoin, Ethereum and the biggest crypto
 KEY FEATURES
 • Top 100 ranking: Bitcoin, Ethereum, Tether, BNB, XRP and many more, with price and 24h change.
 • Search: find any of the top 250 coins by its name or symbol, or show only your favorites or the ones you pinned.
-• Portfolio: note down how much you have of each coin and see the total value, the change of the day and, if you add what you paid, your profit or loss. It stays on your phone and in its Android backup.
+• Portfolio: note down how much you have of each coin and see the total value, the change of the day and, if you add what you paid, the change since you bought. It stays on your phone and in its Android backup.
 • Favorites: mark as many coins as you like with a star.
 • Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small ₿ icon appears in the status bar while a coin is pinned.
 • Your kind of notification: keep it fixed in the status bar, or switch to a periodic one every 30 minutes to 12 hours.
@@ -61,7 +61,7 @@ O Crypto Tracker mostra os preços ao vivo do Bitcoin, do Ethereum e das maiores
 PRINCIPAIS RECURSOS
 • Ranking Top 100: Bitcoin, Ethereum, Tether, BNB, XRP e muitas outras, com preço e variação em 24h.
 • Busca: encontre qualquer uma das 250 maiores moedas pelo nome ou pela sigla, ou veja só as favoritas ou as que você fixou.
-• Carteira: anote quanto você tem de cada moeda e veja o valor total, a variação do dia e, se informar quanto pagou, o lucro ou prejuízo. Fica no seu aparelho e no backup do Android.
+• Carteira: anote quanto você tem de cada moeda e veja o valor total, a variação do dia e, se informar quanto pagou, a variação desde a compra. Fica no seu aparelho e no backup do Android.
 • Favoritas: marque com uma estrela quantas moedas quiser.
 • Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone ₿ aparece na barra de status enquanto uma moeda estiver fixada.
 • Do seu jeito: mantenha a notificação fixa na barra de status ou use uma periódica, a cada 30 minutos até 12 horas.
@@ -106,7 +106,7 @@ Crypto Tracker muestra los precios en vivo de Bitcoin, Ethereum y las mayores cr
 FUNCIONES PRINCIPALES
 • Top 100: Bitcoin, Ethereum, Tether, BNB, XRP y muchas más, con precio y variación en 24 h.
 • Búsqueda: encuentra cualquiera de las 250 mayores monedas por su nombre o símbolo, o mira solo tus favoritas o las que fijaste.
-• Cartera: anota cuánto tienes de cada moneda y mira el valor total, la variación del día y, si añades lo que pagaste, tu ganancia o pérdida. Se queda en tu teléfono y en su copia de seguridad de Android.
+• Cartera: anota cuánto tienes de cada moneda y mira el valor total, la variación del día y, si añades lo que pagaste, la variación desde la compra. Se queda en tu teléfono y en su copia de seguridad de Android.
 • Favoritas: marca con una estrella todas las monedas que quieras.
 • Notificaciones fijadas: fija hasta 5 monedas y mira su precio de un vistazo, sin abrir la app. Un pequeño icono ₿ aparece en la barra de estado mientras haya una moneda fijada.
 • A tu manera: deja la notificación fija en la barra de estado o usa una periódica, cada 30 minutos hasta 12 horas.

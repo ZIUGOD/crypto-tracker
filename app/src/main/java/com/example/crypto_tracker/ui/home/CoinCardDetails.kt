@@ -26,14 +26,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -213,25 +212,28 @@ private fun MarketStatItem(label: String, value: String, modifier: Modifier = Mo
     }
 }
 
-/** CoinGecko's terms ask for this credit, with a link, where its data is shown. */
+/**
+ * CoinGecko's API terms (4.3) ask for these words near its data, in a readable size of 10 or more. Only the words: the
+ * link to its page is in Settings, so nobody leaves the coin by accident.
+ */
 @Composable
 private fun ProviderCredit() {
-    val context = LocalContext.current
-    val dark = isAppDark()
-    TextButton(
-        onClick = { openInApp(context, AppConfig.Network.COINGECKO_API_PAGE_URL, dark) },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(text = stringResource(R.string.powered_by_coingecko))
-    }
+    Text(
+        text = stringResource(R.string.powered_by_coingecko),
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable
 private fun WebDetailsLink(coinId: String) {
-    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val dark = isAppDark()
 
     FilledTonalButton(
-        onClick = { uriHandler.openUri(AppConfig.Network.COIN_DETAILS_PAGE_URL + coinId) },
+        onClick = { openInApp(context, AppConfig.Network.COIN_DETAILS_PAGE_URL + coinId, dark) },
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(text = stringResource(R.string.coin_view_details_web))

@@ -245,7 +245,7 @@ private fun Density.dotRadius(): Float = AppConfig.Design.PRICE_CHART_LINE_DP.dp
  * Line, soft fill under it and a dot on the latest price, or on the point [held] with a line of [markColor] through it.
  * Needs at least two [heights].
  */
-private fun DrawScope.drawTrend(heights: List<Float>, color: Color, held: Int?, markColor: Color) {
+internal fun DrawScope.drawTrend(heights: List<Float>, color: Color, held: Int? = null, markColor: Color = color) {
     val lineWidth = AppConfig.Design.PRICE_CHART_LINE_DP.dp.toPx()
     val dotRadius = dotRadius()
     // Inset by the dot radius so neither the dot nor the line is clipped at the edges.

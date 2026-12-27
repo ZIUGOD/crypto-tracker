@@ -15,8 +15,7 @@
             android:id="@+id/notification_coin_logo"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginEnd="8dp"
-            android:importantForAccessibility="no" />
+            android:layout_marginEnd="8dp" />
 
         <TextView
             android:id="@+id/notification_price"

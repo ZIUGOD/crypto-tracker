@@ -172,6 +172,13 @@ object AppConfig {
         /** Hourly prices kept per coin for the chart. */
         const val PRICE_HISTORY_HOURS = 24
 
+        /** Least share of the market value whose prices of the day must be known to draw its line. */
+        const val TOTAL_TREND_MIN_SHARE = 0.8
+
+        /** Least width of the market value on Home, and height of the line under it. */
+        const val TOTAL_TREND_WIDTH_DP = 124
+        const val TOTAL_TREND_HEIGHT_DP = 24
+
         /** How long a history is reused before it is asked again; the provider adds one price per hour. */
         const val PRICE_HISTORY_INTERVAL_MS = 1_800_000L
 

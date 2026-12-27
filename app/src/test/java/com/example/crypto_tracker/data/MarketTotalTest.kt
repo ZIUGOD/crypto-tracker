@@ -39,6 +39,22 @@ class MarketTotalTest {
     }
 
     @Test
+    fun theLineEndsAtTheValue_andTheCoinsWithoutPricesGoStraight() {
+        val big = coin("a", 900.0).copy(currentPrice = 2.0, priceHistory24h = listOf(1.0, 4.0))
+        val total = marketTotalOf(listOf(big, coin("b", 100.0, 100.0)))!!
+
+        // The big one from its prices; the small one from 50 yesterday to 100 now, halfway in the middle.
+        assertEquals(listOf(450.0 + 50, 1800.0 + 75, 1000.0), total.trend)
+    }
+
+    @Test
+    fun withPricesOfTooFewCoins_thereIsNoLine() {
+        val small = coin("a", 100.0).copy(priceHistory24h = listOf(1.0, 1.0))
+        assertTrue(marketTotalOf(listOf(small, coin("b", 900.0)))!!.trend.isEmpty())
+        assertTrue(marketTotalOf(listOf(coin("b", 900.0)))!!.trend.isEmpty())
+    }
+
+    @Test
     fun theSummaryIsOnUntilSwitchedOff() {
         val saved = FakeSharedPreferences()
         assertTrue(MarketSummaryPreferences(saved).isShown)

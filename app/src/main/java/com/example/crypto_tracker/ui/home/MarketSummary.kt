@@ -5,13 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,7 +29,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -38,6 +42,7 @@ import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.data.repository.FearGreedRepository
 import com.example.crypto_tracker.data.repository.Mood
+import com.example.crypto_tracker.format.chartHeights
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.roundedChange
@@ -144,15 +149,34 @@ private fun FearGreedGauge(index: FearGreed) {
 private fun MarketValue(total: MarketTotal) {
     val locale = appLocale()
     val isUp = roundedChange(total.change24h) >= 0
+    val color = if (isUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     val value = formatCompactPrice(total.value, total.currency, locale, compactSuffixes())
-    Box(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-        SummaryTexts(stringResource(R.string.market_total_title, AppConfig.Market.TOP_COINS_COUNT), value) {
+    val change = formatChange(total.change24h, locale)
+    val description = stringResource(R.string.market_total_description, AppConfig.Market.TOP_COINS_COUNT, value, change)
+    val heights = remember(total.trend) { chartHeights(total.trend) }
+    Column(
+        // As wide as its widest line of text, so the chart under them ends where they do.
+        modifier = Modifier
+            .width(IntrinsicSize.Max)
+            .widthIn(min = AppConfig.Market.TOTAL_TREND_WIDTH_DP.dp)
+            .clearAndSetSemantics { contentDescription = description }
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                text = (if (isUp) "▲ " else "▼ ") + formatChange(total.change24h, locale),
+                text = stringResource(R.string.market_total_title),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp)
             )
+            Text(text = (if (isUp) "▲ " else "▼ ") + change, style = MaterialTheme.typography.labelSmall, color = color)
         }
+        Text(text = value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        // Its room is kept while the prices of the day are on their way, so the list does not jump.
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(AppConfig.Market.TOTAL_TREND_HEIGHT_DP.dp)
+        ) { if (heights.size > 1) drawTrend(heights, color) }
     }
 }
 

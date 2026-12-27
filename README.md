@@ -26,7 +26,7 @@
 - **Top 100 ranking** with price and 24 h change, refreshed every minute while the app is open, and search by name or
   symbol among the top 250. Your own coins are always listed.
 - **Portfolio.** Note down how much you have of each coin, and what you paid if you like, to see its value, the change
-  of the day and your profit. It stays on the phone.
+  of the day and since you bought. It stays on the phone.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
   top coin comes pinned by default; unpin it any time.
 - **A notification your way.** Keep it fixed in the status bar (default, refreshed every minute while the

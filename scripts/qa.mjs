@@ -1,15 +1,17 @@
 // Repeated checks in one command, with short output. It only ever talks to the emulator, never to a real phone.
 //   node scripts/qa.mjs build [task...] [-PNAME=VALUE...]   Gradle tasks (default: tests, lint, release APK and bundle), then a summary
-//   node scripts/qa.mjs start | stop      the emulator; start waits until it is ready
-//   node scripts/qa.mjs install           the release APK over the installed one, then opens the app
+//   node scripts/qa.mjs start [ARGS] | stop   the emulator; start passes on ARGS and waits until it is ready
+//   node scripts/qa.mjs install [APK]     the release APK, or another one, over the installed one, then opens the app
 //   node scripts/qa.mjs open              the app from a cold start
 //   node scripts/qa.mjs dump              every text on screen with its bounds
 //   node scripts/qa.mjs tap TEXT...       taps each text in turn
 //   node scripts/qa.mjs hold TEXT|X,Y DX NAME   long press, slide by DX pixels, screenshot, release
 //   node scripts/qa.mjs swipe up | down   scrolls the list
 //   node scripts/qa.mjs shot NAME         a screenshot in app/build/qa
+//   node scripts/qa.mjs sheet NAME A B...   the screenshots A, B... side by side in one picture
 //   node scripts/qa.mjs tabs NAME         a screenshot of each tab, in any language
 //   node scripts/qa.mjs narrow | normal   320 dp with 130% text, or back
+//   node scripts/qa.mjs measure LABEL      start-up, scrolling and memory, to compare two versions
 //   node scripts/qa.mjs crashes           crashes since the last install
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -19,6 +21,7 @@ import { pathToFileURL } from "node:url";
 const SDK = process.env.ANDROID_HOME ?? join(process.env.LOCALAPPDATA ?? "", "Android/Sdk");
 const DEVICE = "emulator-5554";
 const AVD = "Pixel_4";
+const BROWSER = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const APP = "com.cryptotrackerapp";
 const OUT = "app/build/qa";
 const APK = "app/build/outputs/apk/release/app-release.apk";
@@ -95,8 +98,8 @@ const commands = {
     for (const [task, file] of [["assembleRelease", APK], ["bundleRelease", BUNDLE]]) if (wanted.includes(task) && isOfThisBuild(file)) console.log(`${file}: ${(statSync(file).size / 1024 / 1024).toFixed(1)} MB`);
     process.exitCode = status ?? 1;
   },
-  async start() {
-    spawn(join(SDK, "emulator/emulator"), ["-avd", AVD, "-no-snapshot", "-no-boot-anim", "-no-audio"], { detached: true, stdio: "ignore" }).unref();
+  async start(extra) {
+    spawn(join(SDK, "emulator/emulator"), ["-avd", AVD, "-no-snapshot", "-no-boot-anim", "-no-audio", ...extra], { detached: true, stdio: "ignore" }).unref();
     for (let i = 0; i < 40; i++) {
       await wait(3000);
       try {
@@ -106,9 +109,9 @@ const commands = {
     throw new Error("The emulator did not start in 2 minutes");
   },
   stop: () => console.log(adb("emu", "kill").toString().trim()),
-  async install() {
+  async install([apk = APK]) {
     shell("logcat -c");
-    console.log(adb("install", "-r", APK).toString().trim().split("\n").pop());
+    console.log(adb("install", "-r", apk).toString().trim().split("\n").pop());
     await open();
   },
   open,
@@ -143,8 +146,37 @@ const commands = {
       shot(`${name}-${index + 1}`);
     }
   },
+  /** Several screenshots side by side in one picture, drawn by the browser that comes with Windows. */
+  sheet([name, ...shots]) {
+    const page = join(process.cwd(), OUT, `${name}.html`);
+    const images = shots.map((shot) => `<img src="${shot}.png" width="360">`).join("");
+    writeFileSync(page, `<body style="margin:0;display:flex;gap:8px;background:#888">${images}`);
+    const file = join(process.cwd(), OUT, `${name}.png`);
+    spawnSync(BROWSER, ["--headless", "--disable-gpu", "--hide-scrollbars", `--screenshot=${file}`, `--window-size=${shots.length * 368 - 8},760`, pathToFileURL(page).href], { stdio: "ignore" });
+    console.log(join(OUT, `${name}.png`));
+  },
   narrow: () => shell("wm density 540; settings put system font_scale 1.3"),
   normal: () => shell("wm density reset; settings put system font_scale 1.0"),
+  /** Start-up, scrolling and memory of the installed version, with the app already past its first screens. */
+  async measure([label = "app"]) {
+    const starts = [];
+    for (let i = 0; i < 5; i++) {
+      shell(`am force-stop ${APP}`);
+      await wait(1000);
+      starts.push(Number(shell(`am start -W -n ${APP}/com.example.crypto_tracker.MainActivity`).match(/TotalTime: (\d+)/)?.[1]));
+    }
+    await wait(5000);
+    shell(`dumpsys gfxinfo ${APP} reset >/dev/null`);
+    for (let i = 0; i < 6; i++) {
+      shell(`input swipe 540 1700 540 ${i % 2 ? 2100 : 500} 250`);
+      shell("input swipe 540 1700 540 500 250");
+      await wait(400);
+    }
+    const frames = shell(`dumpsys gfxinfo ${APP}`);
+    const memory = shell(`dumpsys meminfo ${APP}`).match(/TOTAL PSS:\s+(\d+)/)?.[1];
+    const median = starts.sort((a, b) => a - b)[2];
+    console.log(`${label}: start ${median} ms (${starts.join(", ")}), ${frames.match(/Janky frames: .*/)?.[0]}, ${frames.match(/90th percentile: \w+/)?.[0]}, ${Math.round(memory / 1024)} MB`);
+  },
   crashes: () => console.log(shell("logcat -d -b crash") || "none"),
 };
 
