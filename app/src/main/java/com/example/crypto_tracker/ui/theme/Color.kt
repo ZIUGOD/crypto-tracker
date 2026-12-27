@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 
 // The only literal colors of the app. They are used when wallpaper colors are not available
 // (Android 11 and older) or switched off, plus the neutral surfaces of the OLED theme.
-// Screens never read them: they use MaterialTheme.colorScheme roles.
+// Screens never read them: they use MaterialTheme.colorScheme roles. The Fear & Greed scale, at the end, is the exception.
 
 /** Fallback light scheme: Material 3 tonal palette generated from a green seed. */
 internal val FallbackLightColorScheme = lightColorScheme(
@@ -101,3 +101,8 @@ internal fun ColorScheme.toOled(): ColorScheme = copy(
     surfaceVariant = Color(0xFF222222),
     surfaceBright = Color(0xFF2A2A2A)
 )
+
+/** The Fear & Greed scale, from fear to greed. Fixed, as the colors carry the meaning; they read on light and dark. */
+internal val FearColor = Color(0xFFE5484D)
+internal val NeutralMoodColor = Color(0xFFF2B824)
+internal val GreedColor = Color(0xFF30A46C)

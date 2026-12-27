@@ -24,11 +24,12 @@
     <string name="home_error_unavailable_title">Market data is unavailable</string>
     <string name="home_try_again">Try Again</string>
     <string name="home_pin_limit_reached">You can pin up to %1$d coins. Turn one off to pin another.</string>
-    <string name="home_search">Search %1$d coins</string>
+    <string name="home_search">Search coins</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_only_pinned">Show only pinned coins</string>
     <string name="home_only_favorites">Show only favorite coins</string>
     <string name="home_favorites_hint">Coins with a star appear in the home-screen widget</string>
+    <string name="fear_greed_title">Fear &amp; Greed</string>
     <string name="fear_greed_line">Fear &amp; Greed %1$d · %2$s</string>
     <string name="fear_greed_extreme_fear">Extreme fear</string>
     <string name="fear_greed_fear">Fear</string>

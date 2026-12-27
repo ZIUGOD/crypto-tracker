@@ -104,7 +104,7 @@ private fun GroupButton(group: CoinGroup, isShown: Boolean, onToggle: () -> Unit
 
 @Composable
 private fun SearchField(query: String, onSearch: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.home_search, AppConfig.Market.TOP_COINS_COUNT)
+    val label = stringResource(R.string.home_search)
     BasicTextField(
         value = query,
         onValueChange = onSearch,

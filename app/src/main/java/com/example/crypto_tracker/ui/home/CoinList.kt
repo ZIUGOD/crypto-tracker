@@ -178,7 +178,7 @@ internal fun CoinList(
                 .onSizeChanged { bar.height = it.height }
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            if (fearGreed != null) FearGreedLine(fearGreed)
+            if (fearGreed != null) FearGreedGauge(fearGreed)
             CoinSearchBar(
                 filter = filter,
                 groups = CoinGroup.entries.filter {

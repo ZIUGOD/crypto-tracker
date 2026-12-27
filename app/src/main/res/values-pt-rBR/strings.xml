@@ -17,11 +17,12 @@
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
-    <string name="home_search">Buscar %1$d moedas</string>
+    <string name="home_search">Buscar moedas</string>
     <string name="home_search_clear">Limpar busca</string>
     <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
     <string name="home_only_favorites">Mostrar só as moedas favoritas</string>
     <string name="home_favorites_hint">Moedas com estrela aparecem no widget da tela inicial</string>
+    <string name="fear_greed_title">Medo e Ganância</string>
     <string name="fear_greed_line">Medo e Ganância %1$d · %2$s</string>
     <string name="fear_greed_extreme_fear">Medo extremo</string>
     <string name="fear_greed_fear">Medo</string>

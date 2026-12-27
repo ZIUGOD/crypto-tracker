@@ -104,6 +104,10 @@ object AppConfig {
         const val URL = "https://api.alternative.me/fng/?limit=1"
         const val SOURCE_NAME = "alternative.me"
 
+        /** Width of the half circle and thickness of its band. */
+        const val GAUGE_WIDTH_DP = 112
+        const val GAUGE_THICKNESS_DP = 10
+
         /** It is of one day; older than this it is not shown. */
         const val MAX_AGE_HOURS = 48L
 
