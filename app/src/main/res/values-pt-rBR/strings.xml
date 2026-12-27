@@ -34,6 +34,7 @@
     <string name="coin_stat_market_cap">Cap. de Mercado</string>
     <string name="coin_stat_volume_24h">Volume 24h</string>
     <string name="coin_stat_not_available">N/D</string>
+    <string name="coin_price_saved">Salvo · %1$s</string>
     <string name="coin_view_details_web">Ver detalhes na web ↗</string>
     <string name="coin_pin_notification">Mostrar %1$s nas notificações</string>
     <string name="coin_favorite_on">Favorita</string>

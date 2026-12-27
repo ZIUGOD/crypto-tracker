@@ -292,7 +292,7 @@ private fun PriceTime(atMillis: Long, locale: Locale) {
     val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
     val label = formatTimeOfDay(time.hour * 60 + time.minute, DateFormat.is24HourFormat(LocalContext.current), locale)
     Text(
-        text = stringResource(R.string.home_status_saved, label),
+        text = stringResource(R.string.coin_price_saved, label),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
