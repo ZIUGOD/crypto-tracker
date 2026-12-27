@@ -167,11 +167,7 @@ private fun CoinDescription(text: String) {
 private fun MarketStats(coin: CryptoCoin) {
     val locale = appLocale()
     val notAvailable = stringResource(R.string.coin_stat_not_available)
-    val suffixes = CompactSuffixes(
-        trillion = stringResource(R.string.compact_suffix_trillion),
-        billion = stringResource(R.string.compact_suffix_billion),
-        million = stringResource(R.string.compact_suffix_million)
-    )
+    val suffixes = compactSuffixes()
     // 2x2 grid: wider translated values ("US$ 1,63 tri") must not run into each other.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -241,3 +237,11 @@ private fun WebDetailsLink(coinId: String) {
         Text(text = stringResource(R.string.coin_view_details_web))
     }
 }
+
+/** The units of large amounts in the language of the app. */
+@Composable
+internal fun compactSuffixes() = CompactSuffixes(
+    trillion = stringResource(R.string.compact_suffix_trillion),
+    billion = stringResource(R.string.compact_suffix_billion),
+    million = stringResource(R.string.compact_suffix_million)
+)

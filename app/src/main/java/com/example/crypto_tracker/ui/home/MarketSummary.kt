@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -31,9 +33,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.MarketTotal
+import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.data.repository.FearGreedRepository
 import com.example.crypto_tracker.data.repository.Mood
+import com.example.crypto_tracker.format.formatChange
+import com.example.crypto_tracker.format.formatCompactPrice
+import com.example.crypto_tracker.format.roundedChange
+import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FearColor
 import com.example.crypto_tracker.ui.theme.GreedColor
 import com.example.crypto_tracker.ui.theme.NeutralMoodColor
@@ -43,20 +51,49 @@ import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Apart from the prices: without the index the gauge is just not there. */
-class FearGreedViewModel(private val repository: FearGreedRepository) : ViewModel() {
-    private val _index = MutableStateFlow(if (AppConfig.FearGreed.SHOW) repository.saved() else null)
+/** Apart from the prices: without the index only the market value is left. */
+class MarketSummaryViewModel(
+    private val repository: FearGreedRepository,
+    private val preferences: MarketSummaryPreferences
+) : ViewModel() {
+    private val _isShown = MutableStateFlow(preferences.isShown)
+    val isShown = _isShown.asStateFlow()
+
+    private val _index = MutableStateFlow(repository.saved())
     val index = _index.asStateFlow()
 
-    /** Call when the screen is shown; asks the source only when it should have a new value. */
+    /** Call when the screen is shown. Switched off in Settings, nothing is asked for. */
     fun refresh() {
-        if (AppConfig.FearGreed.SHOW) viewModelScope.launch { _index.value = repository.current() }
+        _isShown.value = preferences.isShown
+        if (preferences.isShown) viewModelScope.launch { _index.value = repository.current() }
     }
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { FearGreedViewModel(FearGreedRepository(checkNotNull(this[APPLICATION_KEY]))) }
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                MarketSummaryViewModel(FearGreedRepository(app), MarketSummaryPreferences(app))
+            }
         }
+    }
+}
+
+/**
+ * The mood of the market beside its value. Nothing here can be tapped, as an ad is right above it. The value goes to
+ * a line of its own where the two do not fit.
+ */
+@Composable
+internal fun MarketSummary(index: FearGreed?, total: MarketTotal?, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, start = 4.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        if (index != null) FearGreedGauge(index)
+        if (total != null) MarketValue(total)
     }
 }
 
@@ -65,7 +102,7 @@ class FearGreedViewModel(private val repository: FearGreedRepository) : ViewMode
  * is beside it, as the source asks.
  */
 @Composable
-internal fun FearGreedGauge(index: FearGreed, modifier: Modifier = Modifier) {
+private fun FearGreedGauge(index: FearGreed) {
     val mood = stringResource(
         when (index.mood) {
             Mood.EXTREME_FEAR -> R.string.fear_greed_extreme_fear
@@ -77,11 +114,8 @@ internal fun FearGreedGauge(index: FearGreed, modifier: Modifier = Modifier) {
     )
     val description = stringResource(R.string.fear_greed_line, index.value, mood) + ", " + AppConfig.FearGreed.SOURCE_NAME
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val markColor = MaterialTheme.colorScheme.onSurface
@@ -92,23 +126,43 @@ internal fun FearGreedGauge(index: FearGreed, modifier: Modifier = Modifier) {
             }
             Text(
                 text = index.value.toString(),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        Column(modifier = Modifier.weight(1f, fill = false)) {
-            Text(
-                text = stringResource(R.string.fear_greed_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(text = mood, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        SummaryTexts(stringResource(R.string.fear_greed_title), mood) {
             Text(
                 text = AppConfig.FearGreed.SOURCE_NAME,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+private fun MarketValue(total: MarketTotal) {
+    val locale = appLocale()
+    val isUp = roundedChange(total.change24h) >= 0
+    val value = formatCompactPrice(total.value, total.currency, locale, compactSuffixes())
+    Box(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        SummaryTexts(stringResource(R.string.market_total_title, AppConfig.Market.TOP_COINS_COUNT), value) {
+            Text(
+                text = (if (isUp) "▲ " else "▼ ") + formatChange(total.change24h, locale),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+/** A small title, the thing itself and one more line. */
+@Composable
+private fun SummaryTexts(title: String, main: String, last: @Composable () -> Unit) {
+    Column {
+        Text(text = title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = main, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        last()
     }
 }
 

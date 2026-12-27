@@ -22,6 +22,8 @@
     <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
     <string name="home_only_favorites">Mostrar só as moedas favoritas</string>
     <string name="home_favorites_hint">Moedas com estrela aparecem no widget da tela inicial</string>
+    <string name="home_favorites_explained">Estrela: suas favoritas, mostradas no widget da tela inicial. Não geram notificação.</string>
+    <string name="home_pinned_explained">Sino: até %1$d moedas com o preço na barra de notificações. O resumo diário e o alerta por variação também seguem essas moedas.</string>
     <string name="fear_greed_title">Medo e Ganância</string>
     <string name="fear_greed_line">Medo e Ganância %1$d · %2$s</string>
     <string name="fear_greed_extreme_fear">Medo extremo</string>
@@ -29,6 +31,7 @@
     <string name="fear_greed_neutral">Neutro</string>
     <string name="fear_greed_greed">Ganância</string>
     <string name="fear_greed_extreme_greed">Ganância extrema</string>
+    <string name="market_total_title">%1$d maiores moedas</string>
     <string name="home_search_empty">Nenhuma moeda encontrada entre as %1$d maiores</string>
 
     <!-- Coin card -->
@@ -218,6 +221,8 @@
     <string name="theme_dark">Escuro</string>
     <string name="dynamic_color_title">Cores do papel de parede</string>
     <string name="dynamic_color_description">Usa as cores do papel de parede do seu celular</string>
+    <string name="market_summary_title">Resumo do mercado</string>
+    <string name="market_summary_description">Índice de Medo e Ganância e valor do mercado no topo do Início</string>
     <string name="dialog_cancel">Cancelar</string>
 
     <string name="choice_automatic_current">Automático · %1$s</string>

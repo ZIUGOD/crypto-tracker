@@ -70,9 +70,10 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
-    fearGreedViewModel: FearGreedViewModel = viewModel(factory = FearGreedViewModel.Factory)
+    summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory)
 ) {
-    val fearGreed by fearGreedViewModel.index.collectAsStateWithLifecycle()
+    val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
+    val fearGreed by summaryViewModel.index.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
@@ -100,7 +101,7 @@ fun HomeScreen(
 
     LifecycleResumeEffect(viewModel) {
         viewModel.onScreenShown()
-        fearGreedViewModel.refresh()
+        summaryViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -162,6 +163,7 @@ fun HomeScreen(
             showNotificationWarning = notifications.showCard,
             onEnableNotifications = enableNotifications,
             topRequests = topRequests,
+            showSummary = showSummary,
             fearGreed = fearGreed
         ) { coin, isPriceRecent ->
             CoinAlerts(
@@ -214,6 +216,7 @@ fun HomeContent(
     showNotificationWarning: Boolean = false,
     onEnableNotifications: () -> Unit = {},
     topRequests: Int = 0,
+    showSummary: Boolean = false,
     fearGreed: FearGreed? = null,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
@@ -243,6 +246,7 @@ fun HomeContent(
                 longCharts = longCharts,
                 actions = listActions,
                 topRequests = topRequests,
+                showSummary = showSummary,
                 fearGreed = fearGreed,
                 coinAlerts = coinAlerts
             )

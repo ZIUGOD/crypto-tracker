@@ -22,6 +22,8 @@
     <string name="home_only_pinned">Mostrar solo las monedas fijadas</string>
     <string name="home_only_favorites">Mostrar solo las monedas favoritas</string>
     <string name="home_favorites_hint">Las monedas con estrella aparecen en el widget de la pantalla de inicio</string>
+    <string name="home_favorites_explained">Estrella: tus favoritas, que se muestran en el widget de la pantalla de inicio. No generan notificaciones.</string>
+    <string name="home_pinned_explained">Campana: hasta %1$d monedas con su precio en la barra de notificaciones. El resumen diario y la alerta por variación también las siguen.</string>
     <string name="fear_greed_title">Miedo y Codicia</string>
     <string name="fear_greed_line">Miedo y Codicia %1$d · %2$s</string>
     <string name="fear_greed_extreme_fear">Miedo extremo</string>
@@ -29,6 +31,7 @@
     <string name="fear_greed_neutral">Neutral</string>
     <string name="fear_greed_greed">Codicia</string>
     <string name="fear_greed_extreme_greed">Codicia extrema</string>
+    <string name="market_total_title">%1$d mayores monedas</string>
     <string name="home_search_empty">Ninguna moneda encontrada entre las %1$d mayores</string>
 
     <!-- Coin card -->
@@ -219,6 +222,8 @@
     <string name="theme_dark">Oscuro</string>
     <string name="dynamic_color_title">Colores del fondo de pantalla</string>
     <string name="dynamic_color_description">Usa los colores del fondo de pantalla de tu teléfono</string>
+    <string name="market_summary_title">Resumen del mercado</string>
+    <string name="market_summary_description">Índice de Miedo y Codicia y valor del mercado en la parte superior de Inicio</string>
     <string name="dialog_cancel">Cancelar</string>
 
     <string name="choice_automatic_current">Automático · %1$s</string>

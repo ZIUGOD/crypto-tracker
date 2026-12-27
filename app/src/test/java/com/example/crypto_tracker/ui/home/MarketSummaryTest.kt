@@ -3,7 +3,7 @@ package com.example.crypto_tracker.ui.home
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class FearGreedGaugeTest {
+class MarketSummaryTest {
 
     @Test
     fun fearIsOnTheLeft_neutralAtTheTop_andGreedOnTheRight() {

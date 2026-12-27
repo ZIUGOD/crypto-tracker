@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.marketTotalOf
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
 import kotlin.math.roundToInt
@@ -86,6 +87,7 @@ internal fun CoinList(
     longCharts: Map<String, LongChart>,
     actions: CoinListActions,
     topRequests: Int,
+    showSummary: Boolean,
     fearGreed: FearGreed?,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
@@ -178,7 +180,7 @@ internal fun CoinList(
                 .onSizeChanged { bar.height = it.height }
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            if (fearGreed != null) FearGreedGauge(fearGreed)
+            if (showSummary) MarketSummary(fearGreed, remember(state.coins) { marketTotalOf(state.coins) })
             CoinSearchBar(
                 filter = filter,
                 groups = CoinGroup.entries.filter {
@@ -191,6 +193,7 @@ internal fun CoinList(
                 onToggleOnly = actions.onToggleOnly,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
+            filter.group?.let { GroupHint(it) }
         }
         AnimatedVisibility(
             visible = state.isStale,

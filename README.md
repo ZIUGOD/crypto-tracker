@@ -41,7 +41,8 @@
   default, at most once a day per coin.
 - **Daily summary.** One silent notification a day with your pinned coins, at the time you choose. Off by default.
 - **Favorites.** Mark any number of coins with a star to list only those and see them in the widget.
-- **Fear & Greed index** of the market, by alternative.me.
+- **Market summary.** The Fear & Greed index, by alternative.me, beside the value of the 250 biggest coins. You can switch
+  it off in Settings.
 - **Share a coin** as a picture with its price and chart.
 - **Price charts of 24 hours, 7 and 30 days** and market stats in each coin's details, with text you can select and copy.
 - **Converter** in each coin's details, from coins to money and back.

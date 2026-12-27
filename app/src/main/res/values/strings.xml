@@ -29,6 +29,8 @@
     <string name="home_only_pinned">Show only pinned coins</string>
     <string name="home_only_favorites">Show only favorite coins</string>
     <string name="home_favorites_hint">Coins with a star appear in the home-screen widget</string>
+    <string name="home_favorites_explained">Star: your favorites, shown in the home-screen widget. They send no notifications.</string>
+    <string name="home_pinned_explained">Bell: up to %1$d coins with their price in the notification bar. The daily summary and the alert of big moves follow them too.</string>
     <string name="fear_greed_title">Fear &amp; Greed</string>
     <string name="fear_greed_line">Fear &amp; Greed %1$d · %2$s</string>
     <string name="fear_greed_extreme_fear">Extreme fear</string>
@@ -36,6 +38,7 @@
     <string name="fear_greed_neutral">Neutral</string>
     <string name="fear_greed_greed">Greed</string>
     <string name="fear_greed_extreme_greed">Extreme greed</string>
+    <string name="market_total_title">Top %1$d coins</string>
     <string name="home_search_empty">No coin found among the top %1$d</string>
 
     <!-- Coin card -->
@@ -231,6 +234,8 @@
     <string name="theme_oled" translatable="false">OLED</string>
     <string name="dynamic_color_title">Wallpaper colors</string>
     <string name="dynamic_color_description">Match the colors of your phone\'s wallpaper</string>
+    <string name="market_summary_title">Market summary</string>
+    <string name="market_summary_description">Fear &amp; Greed index and market value at the top of Home</string>
     <string name="dialog_cancel">Cancel</string>
 
     <string name="choice_automatic_current">Automatic · %1$s</string>
