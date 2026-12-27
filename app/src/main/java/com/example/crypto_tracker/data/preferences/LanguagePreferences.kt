@@ -18,7 +18,8 @@ enum class AppLanguage(
     val legalPath: String
 ) {
     ENGLISH("en", "English", ""),
-    PORTUGUESE_BRAZIL("pt-BR", "Português (Brasil)", "pt-br/");
+    PORTUGUESE_BRAZIL("pt-BR", "Português (Brasil)", "pt-br/"),
+    SPANISH("es", "Español", "es/");
 
     val locale: Locale get() = Locale.forLanguageTag(tag)
 
@@ -30,7 +31,7 @@ enum class AppLanguage(
 
         /**
          * Language of the "automatic" option: the first one in the device's preference list that the app
-         * supports (any Portuguese variant maps to Brazilian Portuguese), otherwise [Default].
+         * supports (any Portuguese or Spanish variant maps to the one the app has), otherwise [Default].
          */
         fun fromDevice(deviceLanguages: List<Locale>): AppLanguage {
             for (device in deviceLanguages) {

@@ -24,7 +24,7 @@ checked by whoever prepares the version, who writes the result in the release is
 
 **Looks right**
 - The Home screen is the coin list. Any other text there needs a reason: something the user must act on or know.
-- Checked in light, dark and OLED themes, in English and Portuguese, on a narrow screen and with large text:
+- Checked in light, dark and OLED themes, in every language of the app, on a narrow screen and with large text:
   nothing cut, overlapping or untranslated.
 
 **Is honest and safe**

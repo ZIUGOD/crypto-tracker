@@ -18,6 +18,7 @@ class CoinFormattersTest {
     }
 
     private val ptBr = Locale.forLanguageTag("pt-BR")
+    private val spanish = Locale.forLanguageTag("es")
 
     @Test
     fun compact_usesTrillionBillionMillionSuffixes() {
@@ -58,6 +59,23 @@ class CoinFormattersTest {
         assertEquals("R$262.823,00", formatPrice(262823.0, PriceCurrency.BRL, ptBr))
         assertEquals("R$262,823.00", formatPrice(262823.0, PriceCurrency.BRL, Locale.ENGLISH))
         assertEquals("R$5.29T", formatCompactPrice(5_290_000_000_000.0, PriceCurrency.BRL, Locale.ENGLISH))
+    }
+
+    @Test
+    fun euros_haveTheSymbolWhereEachLanguageWritesIt() {
+        assertEquals("€49,713.00", formatPrice(49713.0, PriceCurrency.EUR, Locale.ENGLISH))
+        assertEquals("€49.713,00", formatPrice(49713.0, PriceCurrency.EUR, ptBr))
+        assertEquals("49.713,00\u00A0€", formatPrice(49713.0, PriceCurrency.EUR, spanish))
+        assertEquals("49.713\u00A0€", formatShortPrice(49713.0, PriceCurrency.EUR, spanish))
+        assertEquals("0,00000393\u00A0€", formatSmartPrice(0.00000393, PriceCurrency.EUR, spanish))
+        assertEquals("+277,43\u00A0€", formatGain(277.43, PriceCurrency.EUR, spanish))
+        assertEquals("194,46 mil M\u00A0€", formatCompactPrice(194_460_000_000.0, PriceCurrency.EUR, spanish, CompactSuffixes(billion = " mil M")))
+    }
+
+    @Test
+    fun spanish_showsASymbolForEveryCurrency() {
+        assertEquals("49.713,00\u00A0US$", formatPrice(49713.0, PriceCurrency.USD, spanish))
+        assertEquals("49.713,00\u00A0R$", formatPrice(49713.0, PriceCurrency.BRL, spanish))
     }
 
     @Test

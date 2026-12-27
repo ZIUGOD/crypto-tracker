@@ -3,6 +3,7 @@ package com.example.crypto_tracker.format
 import com.example.crypto_tracker.data.model.PriceCurrency
 import java.math.BigDecimal
 import java.math.MathContext
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalTime
@@ -33,14 +34,14 @@ fun formatCompactPrice(
         value >= 1_000_000 -> Triple(1_000_000.0, suffixes.million, 2)
         else -> Triple(1.0, "", 0)
     }
-    return symbolOf(currency, locale) + String.format(locale, "%.${decimals}f", value / divisor) + suffix
+    val number = String.format(locale, "%.${decimals}f", value / divisor) + suffix
+    val symbol = symbolOf(currency, locale)
+    return if (symbolComesLast(locale)) number + NBSP + symbol else symbol + number
 }
 
 /** Price in [currency] with grouping and cents, using the separators and symbol of [locale]. */
 fun formatPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String =
-    priceFormats.get()!!.getOrPut(currency to locale) {
-        NumberFormat.getCurrencyInstance(locale).also { it.currency = Currency.getInstance(currency.code) }
-    }.format(value).replace(NBSP, "")
+    priceFormats.get()!!.getOrPut(currency to locale) { currencyFormat(currency, locale) }.format(value).withoutLeadingSpace()
 
 /** The 24h change as it is shown, with two decimals: a tiny fall is no change, not a red "-0.00%". */
 fun roundedChange(percent: Double): Double = Math.round(percent * 100) / 100.0
@@ -62,10 +63,9 @@ fun formatPercent(percent: Double, locale: Locale = Locale.US): String =
 
 /** Like [formatPrice] but never rounds, for a price typed by the user. */
 fun formatExactPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
-    val format = NumberFormat.getCurrencyInstance(locale)
-    format.currency = Currency.getInstance(currency.code)
+    val format = currencyFormat(currency, locale)
     format.maximumFractionDigits = MAX_PRICE_DECIMALS
-    return format.format(BigDecimal.valueOf(value)).replace(NBSP, "")
+    return format.format(BigDecimal.valueOf(value)).withoutLeadingSpace()
 }
 
 /** Like [formatPrice], but below 1 it keeps four significant digits, so a cheap coin does not become "$0.00". */
@@ -76,10 +76,9 @@ fun formatSmartPrice(value: Double, currency: PriceCurrency = PriceCurrency.Defa
 /** Like [formatSmartPrice], but without cents from 10,000 up, where they mean little and room is short. */
 fun formatShortPrice(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String {
     if (value < NO_CENTS_FROM) return formatSmartPrice(value, currency, locale)
-    val format = NumberFormat.getCurrencyInstance(locale)
-    format.currency = Currency.getInstance(currency.code)
+    val format = currencyFormat(currency, locale)
     format.maximumFractionDigits = 0
-    return format.format(value).replace(NBSP, "")
+    return format.format(value).withoutLeadingSpace()
 }
 
 /** Money won or lost, with its sign: "+$1,250.00", "-$3.20". */
@@ -98,9 +97,23 @@ private const val MAX_AMOUNT_DECIMALS = 18
 private const val NO_CENTS_FROM = 10_000.0
 private const val MAX_PRICE_DECIMALS = 12
 
-/** Dollars are "$" in English and "US$" in pt-BR; reais are "R$" in both. Spaces are dropped so wide prices still fit in the coin card. */
+/** Dollars are "$" in English and "US$" in pt-BR; Spanish has no symbol for reais, only the code. */
 private fun symbolOf(currency: PriceCurrency, locale: Locale): String =
-    Currency.getInstance(currency.code).getSymbol(locale)
+    Currency.getInstance(currency.code).getSymbol(locale).takeIf { it != currency.code } ?: currency.symbol
+
+private fun currencyFormat(currency: PriceCurrency, locale: Locale): DecimalFormat {
+    val format = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
+    format.currency = Currency.getInstance(currency.code)
+    format.decimalFormatSymbols = format.decimalFormatSymbols.apply { currencySymbol = symbolOf(currency, locale) }
+    return format
+}
+
+/** Spanish writes "10,50 €", the other languages "€10.50". */
+private fun symbolComesLast(locale: Locale): Boolean =
+    (NumberFormat.getCurrencyInstance(locale) as DecimalFormat).toPattern().substringBefore(';').endsWith('¤')
+
+/** The space after a leading symbol is dropped so wide prices still fit in the coin card. */
+private fun String.withoutLeadingSpace(): String = if (last().isDigit()) replace(NBSP, "") else this
 
 private const val NBSP = " "
 

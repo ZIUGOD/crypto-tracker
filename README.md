@@ -9,7 +9,7 @@
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
   <img alt="Android 9+" src="https://img.shields.io/badge/Android-9%2B%20(API%2028)-3DDC84?logo=android&logoColor=white">
-  <img alt="Languages" src="https://img.shields.io/badge/Languages-English%20%C2%B7%20Portugu%C3%AAs%20(BR)-orange">
+  <img alt="Languages" src="https://img.shields.io/badge/Languages-English%20%C2%B7%20Portugu%C3%AAs%20(BR)%20%C2%B7%20Espa%C3%B1ol-orange">
   <img alt="Privacy" src="https://img.shields.io/badge/Account-none-success">
 </p>
 
@@ -48,7 +48,7 @@
 - **Works offline** by showing the last prices it received.
 - **Material You design.** Follows your wallpaper colors on Android 12+, with Auto, Light, Dark and
   true-black **OLED** themes.
-- **English and Brazilian Portuguese.** Language and currency follow your phone; you can choose others in
+- **English, Brazilian Portuguese and Spanish; dollars, reais and euros.** Language and currency follow your phone; you can choose others in
   Settings.
 - **Private by design.** No account, no analytics of its own, preferences stay on the device. See the
   [Privacy Policy](https://ziugod.github.io/crypto-tracker/privacy-policy/) and

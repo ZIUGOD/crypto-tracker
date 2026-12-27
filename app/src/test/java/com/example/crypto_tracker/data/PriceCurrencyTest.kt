@@ -19,7 +19,9 @@ class PriceCurrencyTest {
     fun automatic_followsTheRegionNotTheLanguage() {
         assertEquals(PriceCurrency.BRL, detect("pt-BR"))
         assertEquals(PriceCurrency.BRL, detect("en-BR"))
-        assertEquals(PriceCurrency.USD, detect("pt-PT"))
+        assertEquals(PriceCurrency.EUR, detect("pt-PT"))
+        assertEquals(PriceCurrency.EUR, detect("es-ES"))
+        assertEquals(PriceCurrency.USD, detect("es-MX"))
         assertEquals(PriceCurrency.USD, detect("en-US", "pt-BR"))
     }
 

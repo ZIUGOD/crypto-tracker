@@ -17,7 +17,7 @@
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
-    <string name="home_search">Buscar entre as %1$d maiores</string>
+    <string name="home_search">Buscar %1$d moedas</string>
     <string name="home_search_clear">Limpar busca</string>
     <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
     <string name="home_only_favorites">Mostrar só as moedas favoritas</string>
@@ -217,6 +217,7 @@
     <string name="currency_title">Moeda</string>
     <string name="currency_usd">Dólar americano (US$)</string>
     <string name="currency_brl">Real brasileiro (R$)</string>
+    <string name="currency_eur">Euro (€)</string>
     <string name="currency_automatic">Automático (região do celular)</string>
 
     <string name="account_title">Conta</string>

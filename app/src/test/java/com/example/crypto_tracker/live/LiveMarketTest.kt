@@ -35,6 +35,16 @@ class LiveMarketTest {
     }
 
     @Test
+    fun aPriceInEuros_usesThePairOfTheEuroTheOtherWayAround() {
+        val withEuro = tickers + ("EURUSDT" to Ticker(1.25, 1.0, 2_000L))
+        val (coin, _) = LiveMarket(withEuro, 500L).priceOf(bitcoin.copy(currency = PriceCurrency.EUR), 3_000L, 0.9)!!
+
+        assertEquals(99.0, coin.currentPrice, 1e-9)
+        assertEquals("the euro rose more than the coin", -12.0, coin.priceChangePercentage24h, 1e-9) // 1.1 over 1.25
+        assertEquals(setOf("BTCUSDT", "EURUSDT"), symbolsFor(setOf("bitcoin"), PriceCurrency.EUR))
+    }
+
+    @Test
     fun aCoinBinanceDoesNotTrade_hasNoPrice() {
         assertNull(LiveMarket(tickers, 500L).priceOf(tether, 3_000L, 1.0))
         assertTrue(symbolsFor(setOf("tether"), PriceCurrency.BRL).isEmpty())

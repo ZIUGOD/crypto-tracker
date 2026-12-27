@@ -31,8 +31,8 @@ KEY FEATURES
 • Auto-refresh: prices update every minute while the app is open and in the fixed notification while the screen is on.
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
 • Light, dark and automatic themes.
-• English and Brazilian Portuguese.
-• Prices in US dollars or Brazilian reais.
+• English, Brazilian Portuguese and Spanish.
+• Prices in US dollars, euros or Brazilian reais.
 • No account, no sign-up. Your preferences stay on your device.
 
 DATA SOURCES
@@ -75,8 +75,8 @@ PRINCIPAIS RECURSOS
 • Atualização automática: os preços são atualizados a cada minuto com o app aberto e, com a tela ligada, também na notificação fixa.
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
 • Temas claro, escuro e automático.
-• Inglês e português do Brasil.
-• Preços em dólar ou em real.
+• Inglês, português do Brasil e espanhol.
+• Preços em dólar, euro ou real.
 • Sem conta e sem cadastro. Suas preferências ficam no seu aparelho.
 
 FONTES DOS DADOS
@@ -90,3 +90,47 @@ O app é gratuito e contém anúncios.
 Política de Privacidade: https://ziugod.github.io/crypto-tracker/pt-br/privacy-policy/
 Termos de Uso: https://ziugod.github.io/crypto-tracker/pt-br/terms-of-use/
 Contato: ziugod.sh@gmail.com
+
+## Español (España y Latinoamérica)
+
+**Nombre de la app:** Crypto Tracker: Precio Bitcoin
+
+**Descripción breve (77):**
+Precio de Bitcoin y criptomonedas en vivo, alertas, widget y cartera. Gratis.
+
+**Descripción completa:**
+Crypto Tracker muestra los precios en vivo de Bitcoin, Ethereum y las mayores criptomonedas en una pantalla limpia y rápida, y te deja fijar las que más te importan en la barra de notificaciones.
+
+FUNCIONES PRINCIPALES
+• Top 100: Bitcoin, Ethereum, Tether, BNB, XRP y muchas más, con precio y variación en 24 h.
+• Búsqueda: encuentra cualquiera de las 250 mayores monedas por su nombre o símbolo, o mira solo tus favoritas o las que fijaste.
+• Cartera: anota cuánto tienes de cada moneda y mira el valor total, la variación del día y, si añades lo que pagaste, tu ganancia o pérdida. Se queda en tu teléfono y en su copia de seguridad de Android.
+• Favoritas: marca con una estrella todas las monedas que quieras.
+• Notificaciones fijadas: fija hasta 5 monedas y mira su precio de un vistazo, sin abrir la app. Un pequeño icono ₿ aparece en la barra de estado mientras haya una moneda fijada.
+• A tu manera: deja la notificación fija en la barra de estado o usa una periódica, cada 30 minutos hasta 12 horas.
+• Widget en la pantalla de inicio: las monedas que fijaste, con precio y variación en 24 h.
+• Alertas de precio: elige un precio para una moneda y recibe una notificación, con sonido, cuando lo alcance. Los precios se comprueban más o menos cada 15 minutos, también con la app cerrada, así que el aviso puede tardar un poco; los de las monedas fijadas suelen llegar antes con la pantalla encendida y la notificación fija.
+• Alerta por variación: entérate cuando una moneda fijada suba o baje un 5% en 24 horas, o el porcentaje que elijas.
+• Resumen diario: una notificación silenciosa al día con tus monedas fijadas, a la hora que elijas.
+• Detalles de la moneda: toca una moneda para ver gráficos de precio de 24 horas, 7 y 30 días, máximo y mínimo de 24 h, capitalización de mercado y volumen de 24 h. Puedes seleccionar y copiar el texto.
+• Compartir: envía una moneda a tus amigos como imagen, con su precio y su gráfico.
+• Conversor: escribe una cantidad en una moneda abierta y mira cuánto vale, o cuántas monedas compra tu dinero.
+• Noticias: algunos titulares recientes sobre Bitcoin, con las otras monedas a un toque. Léelos en la app o en tu navegador. Las noticias están en inglés.
+• Actualización automática: los precios se actualizan cada minuto con la app abierta y, con la pantalla encendida, también en la notificación fija.
+• Funciona sin conexión: si pierdes la conexión, la app muestra los últimos precios guardados con un aviso claro.
+• Temas claro, oscuro y automático.
+• Español, inglés y portugués de Brasil.
+• Precios en euros, dólares o reales.
+• Sin cuenta y sin registro. Tus preferencias se quedan en tu dispositivo.
+
+FUENTES DE LOS DATOS
+Los precios proceden de proveedores públicos de datos de mercado (CoinGecko, con CoinPaprika como reserva, y Binance en la notificación fija). Los valores pueden llegar con retraso o diferir un poco de otras fuentes. Los titulares proceden del canal público de Cointelegraph; cada artículo se abre en su sitio web.
+
+IMPORTANTE
+Crypto Tracker es una app informativa. No es una plataforma de intercambio ni un bróker, no guarda ni negocia fondos y no ofrece asesoramiento financiero, de inversión ni fiscal. Las noticias son contenido de terceros, no respaldado por nosotros. Los precios de las criptomonedas son volátiles; investiga por tu cuenta.
+
+La app es gratuita y contiene anuncios.
+
+Política de privacidad: https://ziugod.github.io/crypto-tracker/es/privacy-policy/
+Términos de uso: https://ziugod.github.io/crypto-tracker/es/terms-of-use/
+Contacto: ziugod.sh@gmail.com

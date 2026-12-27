@@ -68,14 +68,18 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Consent for ads (Europe, UK, Switzerland) | `ads/AdConsent.kt`; the form itself is a message in AdMob > Privacy & messaging. To see it in a debug build on an emulator: `AppConfig.Ads.DEBUG_CONSENT_AS_IN_EUROPE` |
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
-## Localization (English + Portuguese-BR)
-- English (`res/values/strings.xml`) is the fallback, not the default: the app follows the phone ("Automatic") until the user picks a language in Settings (`AppLanguage.resolve`: any Portuguese becomes pt-BR, anything unsupported becomes English). Up to 1.6 it started in English and dollars for everyone; `migrateToAutomaticDefaults` keeps those for whoever already used the app. The choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
+## Localization (English + Portuguese-BR + Spanish)
+- English (`res/values/strings.xml`) is the fallback, not the default: the app follows the phone ("Automatic") until the user picks a language in Settings (`AppLanguage.resolve`: any Portuguese becomes pt-BR, any Spanish becomes es, anything unsupported becomes English). Up to 1.6 it started in English and dollars for everyone; `migrateToAutomaticDefaults` keeps those for whoever already used the app. The choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
 - No UI text in Kotlin: use `stringResource(R.string.x)` (or `context.getString` for toasts/notifications). ViewModels never hold text - they emit typed state/events (`HomeError`, `SettingsEvent`) and the screen maps them to strings.
 - Anything that runs without an Activity (notifications, the background worker) wraps its context with `AppLocale.wrap`, see `CryptoNotificationManager`.
 - Prices and percentages are formatted with the selected locale (`US$1.234,50` in pt-BR). Never format with a hard-coded `Locale.US` in UI code; use `appLocale()` in composables.
 - The currency (`PriceCurrency`, stored by `CurrencyPreferences`) is independent from the language: it follows the device region until the user picks one, and is US dollars where the region's currency is not supported. Every `CryptoCoin` carries the currency of its amounts, also in the cache; format with `coin.currency`, never with the stored choice.
 - CoinGecko's price history is always in US dollars, so `CryptoRepository` converts it with a dollar rate refreshed at most every 15 minutes (`AppConfig.RateLimit.USD_RATE_INTERVAL_MS`). Without a rate there is no chart.
-- **Add a language:** (1) add an entry to `AppLanguage` (tag + native name); (2) create `res/values-<qualifier>/strings.xml` (`es` -> `values-es`, `pt-BR` -> `values-pt-rBR`) with every key of the default file. `StringResourcesTest` fails when a key or a `%1$s` placeholder is missing. The language picker lists the new entry automatically.
+- **Add a language:** (1) add an entry to `AppLanguage` (tag + native name); (2) create `res/values-<qualifier>/strings.xml` (`es` -> `values-es`, `pt-BR` -> `values-pt-rBR`) with every key of the default file. `StringResourcesTest` fails when a key or a `%1$s` placeholder is missing. The language picker lists the new entry automatically. (3) Write its legal pages in `docs/<legalPath>` and its section in `PLAY_LISTING.md`.
+- **Add a currency:** add an entry to `PriceCurrency` and its name in `CurrencySection.kt`. Check how Binance quotes it: `LiveMarket` needs `USDT` + code, or the other way around as with the euro (`EURUSDT`).
+
+## Checking a version
+`node scripts/qa.mjs` runs the repeated steps with short output: `build` (tests, lint, APK and bundle), `start`, `install`, `tap`, `tabs`, `narrow` and others, listed at the top of the file. It only talks to the emulator.
 
 ## Architecture rules
 - One-way data flow: `Repository/Store -> ViewModel (StateFlow) -> Composable`. Screens render state and forward events; they never touch SharedPreferences, repositories or the notification manager.
@@ -105,7 +109,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 
 ## Before release checklist
 - [x] AdMob: production IDs are set per build type in `app/build.gradle.kts` (debug keeps the sample IDs).
-- [ ] Publish `docs/` on GitHub Pages: repo Settings > Pages > Deploy from a branch, branch `main`, folder `/docs` (URL `https://ziugod.github.io/crypto-tracker/`; it must match `AppConfig.Legal`; the repo must stay public). The pages in `docs/` (English and `docs/pt-br/`) are written for `AppConfig.Account.LOGIN_ENABLED = false`; if login is turned on, add the account data back to the privacy policy first. They have not had a legal review.
+- [ ] Publish `docs/` on GitHub Pages: repo Settings > Pages > Deploy from a branch, branch `main`, folder `/docs` (URL `https://ziugod.github.io/crypto-tracker/`; it must match `AppConfig.Legal`; the repo must stay public). The pages in `docs/` (English, `docs/pt-br/` and `docs/es/`) are written for `AppConfig.Account.LOGIN_ENABLED = false`; if login is turned on, add the account data back to the privacy policy first. They have not had a legal review.
 - [x] Fallback price provider is CoinPaprika (CoinCap v2 was retired). Request limits live in `AppConfig.RateLimit`; behavior is in `CryptoRepository` / `ProviderGuard`.
-- [x] User-facing strings live in `strings.xml` (English + pt-BR).
+- [x] User-facing strings live in `strings.xml` (English + pt-BR + es).
 - [ ] Visual pass on a real device: Auto/Light/Dark/OLED, wallpaper colors on and off, small screens, font scale 1.3x, Android 11 (fallback colors).

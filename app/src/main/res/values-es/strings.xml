@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Español, neutro para España y Latinoamérica. Las mismas claves que values/strings.xml. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_portfolio">Cartera</string>
+    <string name="nav_news">Noticias</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Account badge -->
+    <string name="account_guest">Invitado</string>
+
+    <!-- Home -->
+    <string name="home_status_saved">Datos guardados · %1$s</string>
+    <string name="home_loading">Cargando el mercado...</string>
+    <string name="home_error_no_connection_title">Sin conexión a internet</string>
+    <string name="home_error_unavailable_title">Datos del mercado no disponibles</string>
+    <string name="home_try_again">Reintentar</string>
+    <string name="home_pin_limit_reached">Puedes fijar hasta %1$d monedas. Desactiva una para fijar otra.</string>
+    <string name="home_search">Buscar %1$d monedas</string>
+    <string name="home_search_clear">Borrar búsqueda</string>
+    <string name="home_only_pinned">Mostrar solo las monedas fijadas</string>
+    <string name="home_only_favorites">Mostrar solo las monedas favoritas</string>
+    <string name="home_search_empty">Ninguna moneda encontrada entre las %1$d mayores</string>
+
+    <!-- Coin card -->
+    <string name="coin_expand_details">Mostrar detalles</string>
+    <string name="coin_collapse_details">Ocultar detalles</string>
+    <string name="coin_chart_title">Últimas 24 horas</string>
+    <string name="coin_chart_title_7d">Últimos 7 días</string>
+    <string name="coin_chart_title_30d">Últimos 30 días</string>
+    <string name="coin_chart_start">24 h antes</string>
+    <string name="coin_chart_start_7d">7 días antes</string>
+    <string name="coin_chart_start_30d">30 días antes</string>
+    <string name="coin_chart_end">Más reciente</string>
+    <string name="coin_chart_24h">24 h</string>
+    <string name="coin_chart_7d">7 d</string>
+    <string name="coin_chart_30d">30 d</string>
+    <string name="coin_chart_unavailable">Gráfico no disponible en este momento</string>
+    <string name="coin_chart_too_new">Esta moneda es demasiado nueva para este periodo</string>
+    <string name="coin_chart_description">Gráfico del precio de %1$s. %2$s</string>
+    <string name="coin_stat_high_24h">Máx. 24 h</string>
+    <string name="coin_stat_low_24h">Mín. 24 h</string>
+    <string name="coin_stat_market_cap">Cap. de mercado</string>
+    <string name="coin_stat_volume_24h">Volumen 24 h</string>
+    <string name="coin_stat_not_available">N/D</string>
+    <string name="coin_price_saved">Guardado · %1$s</string>
+    <string name="coin_view_details_web">Ver detalles en la web ↗</string>
+    <string name="coin_pin_notification">Mostrar %1$s en las notificaciones</string>
+    <string name="coin_favorite">Favorita</string>
+    <string name="share_coin">Compartir</string>
+    <string name="share_message">%1$s: %2$s\n\nVisto en Crypto Tracker: %3$s</string>
+    <string name="share_change">%1$s en 24 h</string>
+    <string name="share_failed">No se pudo crear la imagen. Libera espacio e inténtalo de nuevo.</string>
+    <!-- In Spanish a billion is a million millions, so 1.000.000.000 is "mil M". -->
+    <string name="compact_suffix_trillion">&#160;B</string>
+    <string name="compact_suffix_billion">&#160;mil&#160;M</string>
+    <string name="compact_suffix_million">&#160;M</string>
+
+    <!-- Portfolio -->
+    <string name="portfolio_title">Mi cartera</string>
+    <string name="portfolio_chip">Cartera</string>
+    <string name="portfolio_edit">Editar en la cartera</string>
+    <string name="portfolio_remove">Quitar de la cartera</string>
+    <string name="portfolio_empty">Anota las monedas que tienes y mira cuánto valen ahora. Abre una moneda y toca Cartera.</string>
+    <string name="portfolio_choose_coin">Elegir una moneda</string>
+    <string name="portfolio_total">Valor total</string>
+    <string name="portfolio_day_change">Últimas 24 horas</string>
+    <string name="portfolio_gain">Ganancia o pérdida</string>
+    <string name="portfolio_gain_partial">Ganancia o pérdida de las monedas con precio de compra en %1$s</string>
+    <string name="portfolio_without_price">Fuera del total, sin precio ahora: %1$s</string>
+    <string name="portfolio_note">Solo lo que escribes aquí, para tu referencia. Se queda en este teléfono y en su copia de seguridad de Android.</string>
+    <string name="portfolio_amount">Cantidad de %1$s</string>
+    <string name="portfolio_worth">Vale %1$s ahora</string>
+    <string name="portfolio_average_price">Precio medio pagado, en %1$s</string>
+    <string name="portfolio_average_price_hint">Opcional: por moneda, para ver tu ganancia</string>
+    <string name="portfolio_invalid">Escribe un número válido</string>
+
+    <!-- Coin summaries -->
+    <string name="coin_desc_bitcoin">Bitcoin (BTC) es la primera moneda digital descentralizada entre pares del mundo, creada para servir como reserva de valor y oro digital.</string>
+    <string name="coin_desc_ethereum">Ethereum (ETH) es una plataforma descentralizada de contratos inteligentes que da soporte a aplicaciones descentralizadas (dApps), DeFi y ecosistemas Web3.</string>
+    <string name="coin_desc_tether">Tether (USDt) es una stablecoin pionera, respaldada por moneda fiduciaria y vinculada 1:1 al dólar estadounidense, para dar estabilidad a los mercados de criptomonedas.</string>
+    <string name="coin_desc_binancecoin">BNB impulsa el ecosistema de BNB Chain, con utilidad en descuentos en comisiones, protocolos DeFi y contratos inteligentes.</string>
+    <string name="coin_desc_solana">Solana (SOL) es una blockchain de alto rendimiento creada para ofrecer velocidad y transacciones de bajo coste, compatible con NFT, DeFi y Web3.</string>
+    <string name="coin_desc_ripple">XRP está diseñado para pagos internacionales rápidos y de bajo coste y para remesas de instituciones financieras.</string>
+    <string name="coin_desc_usd_coin">USDC es una stablecoin del dólar estadounidense totalmente respaldada, que ofrece liquidez en dólares y liquidación inmediata en toda la Web3.</string>
+    <string name="coin_desc_cardano">Cardano (ADA) es una plataforma blockchain de prueba de participación (proof-of-stake), diseñada para la seguridad, la sostenibilidad y los contratos inteligentes revisados por pares.</string>
+    <string name="coin_desc_dogecoin">Dogecoin (DOGE) es una criptomoneda entre pares de código abierto, nacida de la cultura de los memes de internet y con una comunidad muy activa.</string>
+    <string name="coin_desc_avalanche">Avalanche (AVAX) es una plataforma de contratos inteligentes ultrarrápida, diseñada para aplicaciones empresariales y DeFi escalables.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Precios de criptomonedas en vivo</string>
+    <string name="notification_channel_description">Notificaciones permanentes que te mantienen al día con los precios de las criptomonedas en vivo</string>
+    <string name="notification_group_prices">Precios</string>
+    <string name="notification_group_alerts">Alertas</string>
+    <string name="notification_group_news">Noticias</string>
+    <string name="notification_action_refresh">Actualizar</string>
+    <string name="notification_loading">Actualizando precios…</string>
+    <string name="battery_alert_title">La notificación puede dejar de actualizarse</string>
+    <string name="battery_alert_body">Android está optimizando el uso de batería de esta app y puede detenerla en segundo plano. Para que la notificación fija siga actualizándose cada %1$d min, desactiva esto: en los ajustes que se abren, toca “Permitir uso en segundo plano”, si aparece, y elige “Sin restricciones”.</string>
+    <string name="battery_open_settings">Abrir ajustes</string>
+    <string name="notifications_off_title">Notificaciones desactivadas</string>
+    <string name="notifications_off_body">Actívalas para ver los precios fijados en la barra de estado y recibir tus alertas de precio.</string>
+    <string name="notifications_enable">Activar notificaciones</string>
+    <string name="notifications_enable_short">Activar</string>
+    <string name="notifications_not_now">Ahora no</string>
+
+    <!-- Price alerts -->
+    <string name="alert_channel_name">Alertas de precio</string>
+    <string name="alert_channel_description">Te avisa cuando una moneda llega al precio que elegiste</string>
+    <string name="alert_notification_rose">%1$s subió a %2$s</string>
+    <string name="alert_notification_fell">%1$s bajó a %2$s</string>
+    <string name="alert_notification_text">Ahora: %1$s. Esta alerta quedó desactivada.</string>
+    <string name="converter_title">Conversor</string>
+    <string name="converter_saved_price">Con el último precio guardado</string>
+    <string name="alert_create">Crear alerta de precio</string>
+    <string name="alert_dialog_title">Alerta de precio: %1$s</string>
+    <string name="alert_price_label">Precio en %1$s</string>
+    <string name="alert_price_now">Precio ahora: %1$s</string>
+    <string name="alert_price_saved">Último precio guardado: %1$s</string>
+    <string name="alert_percent">%1$+d%%</string>
+    <string name="alert_price_invalid">Escribe un precio válido</string>
+    <string name="alert_price_same">Elige un precio distinto del actual</string>
+    <string name="alert_preview">Recibirás un solo aviso: %1$s</string>
+    <string name="alert_check_note">Se comprueba más o menos cada %1$d min, también con la app cerrada. Monedas fijadas: normalmente cada %2$d min con la notificación fija activa y la pantalla encendida. Un pico rápido entre dos comprobaciones puede pasar sin aviso.</string>
+    <string name="alert_save">Crear</string>
+    <string name="alert_rises_to">Sube a %1$s</string>
+    <string name="alert_falls_to">Baja a %1$s</string>
+    <string name="alert_reaches">Llega a %1$s</string>
+    <string name="alert_switch">Alerta de %1$s: %2$s</string>
+    <string name="alert_delete">Eliminar alerta de %1$s: %2$s</string>
+    <string name="alert_limit_reached">Tienes %1$d alertas, el máximo. Elimina una para crear otra.</string>
+    <string name="alerts_title">Alertas de precio</string>
+    <string name="alerts_empty">Abre una moneda en la pantalla Inicio y toca Crear alerta de precio</string>
+    <string name="alerts_count">%1$d de %2$d · se comprueban más o menos cada %3$d min</string>
+
+    <!-- Daily summary -->
+    <string name="summary_title">Resumen diario</string>
+    <string name="summary_description">Una notificación silenciosa al día con tus monedas fijadas</string>
+    <string name="summary_channel_description">Tus monedas fijadas, con su precio y variación en 24 h, una vez al día</string>
+    <string name="summary_time_title">Hora del resumen</string>
+    <string name="summary_time_description">Todos los días, hacia las %1$s</string>
+
+    <!-- Alert of big moves -->
+    <string name="move_channel_name">Grandes variaciones</string>
+    <string name="move_channel_description">Te avisa cuando una moneda fijada varía mucho en 24 horas</string>
+    <string name="move_notification_title">%1$s: %2$s en 24 h</string>
+    <string name="move_notification_text">Ahora: %1$s</string>
+    <string name="move_title">Alerta por variación</string>
+    <string name="move_description">Cuando una moneda fijada suba o baje %1$s o más en 24 h, como máximo una vez al día cada una</string>
+    <string name="move_percent_title">Variación que activa el aviso</string>
+    <string name="move_percent_description">Cuanto menor, más notificaciones</string>
+    <string name="move_percent_other">Otra</string>
+    <string name="move_percent_range">De %1$s a %2$s</string>
+    <string name="dialog_save">Guardar</string>
+
+    <!-- News -->
+    <string name="news_title">Noticias del mercado</string>
+    <string name="news_subtitle">Titulares del mercado cripto, en inglés</string>
+    <string name="news_status_updating">Actualizando noticias...</string>
+    <string name="news_status_updated">Actualizado: %1$s</string>
+    <string name="news_status_saved">Noticias guardadas de %1$s</string>
+    <string name="news_loading">Cargando los últimos titulares...</string>
+    <string name="news_error_no_connection_title">Sin conexión a internet</string>
+    <string name="news_error_no_connection_hint">Conéctate a internet para cargar las noticias.</string>
+    <string name="news_error_unavailable_title">Noticias no disponibles</string>
+    <string name="news_error_unavailable_hint">No se pudieron cargar los titulares. Inténtalo de nuevo en un momento.</string>
+    <string name="news_expand_article">Mostrar el resumen de la noticia</string>
+    <string name="news_read_in_app">Leer en la app</string>
+    <string name="news_open_in_browser">Abrir en el navegador (%1$s) ↗</string>
+    <string name="news_footer">Titulares de %1$s, en inglés. Toca uno para leerlo; el artículo completo se abre en su sitio web.</string>
+    <string name="news_age_now">Ahora mismo</string>
+    <string name="news_age_minutes">hace %1$d min</string>
+    <string name="news_age_hours">hace %1$d h</string>
+    <string name="news_age_days">hace %1$d d</string>
+    <string name="news_channel_name">Noticias</string>
+    <string name="news_channel_description">Nuevos titulares sobre los temas que sigues</string>
+    <string name="news_notification_title">%1$d titulares nuevos</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_display">Pantalla</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_notifications">Notificaciones</string>
+    <string name="settings_prices_note">Precios de CoinGecko o CoinPaprika, cada %1$d min con la app abierta. La notificación fija se actualiza cada %2$d min con la pantalla encendida, con precios de Binance para las monedas que se negocian allí.</string>
+    <string name="settings_section_battery">Batería</string>
+    <string name="settings_section_alerts">Alertas y noticias</string>
+    <string name="battery_title">Sin optimización de batería</string>
+    <string name="battery_optimized">Android puede detener la notificación fija. Toca, abre “Permitir uso en segundo plano” y elige “Sin restricciones”.</string>
+    <string name="battery_unrestricted">La notificación fija puede seguir actualizándose en segundo plano</string>
+
+    <string name="notification_mode_title">Notificación de precios</string>
+    <string name="notification_mode_fixed">Fija</string>
+    <string name="notification_mode_periodic">Periódica</string>
+    <string name="notification_mode_fixed_description">Permanece en la barra de notificaciones y mantiene al día los precios fijados</string>
+    <string name="notification_mode_periodic_description">Se actualiza y te avisa de vez en cuando, con el intervalo que elijas</string>
+    <string name="notification_interval_title">Tiempo entre notificaciones</string>
+    <string name="notification_interval_description">Android puede retrasar una notificación unos minutos para ahorrar batería</string>
+    <string name="notification_interval_minutes">%1$d min</string>
+    <string name="notification_interval_hours">%1$d h</string>
+    <string name="news_notifications_title">Notificaciones de noticias</string>
+    <string name="news_notifications_description">Nuevos titulares, en inglés, comprobados más o menos cada %1$d h</string>
+    <string name="news_topics_title">Temas que seguir</string>
+    <string name="news_topics_none">Elige al menos uno para recibir avisos</string>
+
+    <string name="theme_title">Tema</string>
+    <string name="theme_description">OLED usa negro puro, que ahorra energía en pantallas OLED</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="dynamic_color_title">Colores del fondo de pantalla</string>
+    <string name="dynamic_color_description">Usa los colores del fondo de pantalla de tu teléfono</string>
+    <string name="dialog_cancel">Cancelar</string>
+
+    <string name="choice_automatic_current">Automático · %1$s</string>
+    <string name="language_title">Idioma</string>
+    <string name="language_automatic">Automático (idioma del teléfono)</string>
+    <string name="currency_title">Moneda de los precios</string>
+    <string name="currency_usd">Dólar estadounidense (US$)</string>
+    <string name="currency_brl">Real brasileño (R$)</string>
+    <string name="currency_eur">Euro (€)</string>
+    <string name="currency_automatic">Automática (región del teléfono)</string>
+
+    <string name="account_title">Cuenta</string>
+    <string name="account_sign_out">Cerrar sesión</string>
+    <string name="account_sign_in_google">Iniciar sesión con Google</string>
+    <string name="account_signing_in">Iniciando sesión...</string>
+    <string name="account_sync_description">Inicia sesión para guardar y sincronizar de forma segura las preferencias de tu cartera entre dispositivos.</string>
+    <string name="account_google_logo">Logotipo de Google</string>
+
+    <string name="privacy_title">Privacidad y protección de datos</string>
+    <string name="privacy_body">Usamos tu nombre y correo solo para autenticar tu cuenta y sincronizar tus preferencias. No vendemos tus datos personales.</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="terms_of_use">Términos de uso</string>
+    <string name="project_title">Sobre el proyecto</string>
+    <string name="project_version">Versión</string>
+    <string name="project_version_copy">Copiar versión</string>
+    <string name="project_version_copied">Versión copiada</string>
+    <string name="project_version_up_to_date">Actualizada</string>
+    <string name="project_version_update">Nueva versión disponible</string>
+    <string name="project_version_open_store">Actualizar en Google Play</string>
+    <string name="project_licenses">Licencias y créditos</string>
+    <string name="ad_choices">Privacidad de los anuncios</string>
+    <string name="ad_choices_failed">No se pudieron abrir las opciones de anuncios. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="project_source_code">Código fuente</string>
+    <string name="project_rate">Valorar en Google Play</string>
+    <string name="rating_card_title">¿Te gusta la app?</string>
+    <string name="rating_card_text">Una valoración en Google Play ayuda a otras personas a encontrarla.</string>
+    <string name="rating_card_dismiss">Descartar</string>
+    <string name="project_contact">Contactar con el desarrollador</string>
+    <string name="project_signature">Hecho con ☕ por ZIUGOD</string>
+    <string name="project_tribute">Para mis personas de luz ✨</string>
+    <string name="privacy_accept">Acepto la Política de privacidad y los Términos de uso.</string>
+
+    <string name="toast_welcome">¡Hola, %1$s!</string>
+    <string name="sign_in_failed">No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo.</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_title">Te damos la bienvenida a Crypto Tracker</string>
+    <string name="welcome_thanks">¡Gracias por elegir la app! Así funciona, en pocas líneas.</string>
+    <string name="welcome_reopen">Cómo funciona la app</string>
+    <string name="welcome_prices_title">De dónde vienen los precios</string>
+    <string name="welcome_prices_text">De CoinGecko, con CoinPaprika como reserva. Con la app abierta, se actualizan solos cada %1$d min.</string>
+    <string name="welcome_data_title">Dónde se quedan tus datos</string>
+    <string name="welcome_data_text">En tu teléfono y en su copia de seguridad de Android: sin cuenta y sin servidor nuestro. Los últimos precios se guardan, así que la app también funciona sin conexión.</string>
+    <string name="welcome_notifications_title">Notificaciones</string>
+    <string name="welcome_notifications_text">Fija tus monedas en la barra de estado y crea alertas de precio.</string>
+    <string name="welcome_news_title">Noticias</string>
+    <string name="welcome_news_text">Titulares de %1$s por tema, en inglés, dentro de la app.</string>
+    <string name="welcome_start">¡Entendido!</string>
+    <string name="welcome_start_waiting">Entendido, disponible en un momento</string>
+    <string name="welcome_close">Cerrar</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_name">Monedas fijadas</string>
+    <string name="widget_description">Precios de las monedas que fijaste, con la variación de las últimas 24 horas</string>
+    <string name="widget_empty">Abre la app y fija una moneda para ver su precio aquí</string>
+    <string name="widget_time_description">Precios de %1$s</string>
+</resources>

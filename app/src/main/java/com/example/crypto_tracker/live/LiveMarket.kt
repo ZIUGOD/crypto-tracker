@@ -9,7 +9,10 @@ import org.json.JSONObject
 private const val DOLLAR = "USDT"
 
 /** Price now and 24 hours ago, and when it arrived. */
-internal data class Ticker(val price: Double, val price24hAgo: Double, val atMillis: Long)
+internal data class Ticker(val price: Double, val price24hAgo: Double, val atMillis: Long) {
+    /** 1.1 after a rise of 10%. */
+    val growth: Double get() = price / price24hAgo
+}
 
 /**
  * What the stream has told so far, by symbol ("BTCUSDT").
@@ -29,7 +32,9 @@ internal data class LiveMarket(val tickers: Map<String, Ticker> = emptyMap(), va
     fun priceOf(coin: CryptoCoin, nowMillis: Long, usdRate: Double): Pair<CryptoCoin, Long>? {
         val used = symbolsFor(coin).ifEmpty { return null }.map { tickers[it] ?: return null }
         val price = used.first().price * usdRate
-        val change = used.fold(1.0) { product, ticker -> product * ticker.price / ticker.price24hAgo }
+        val inDollars = used.first().growth
+        val ofCurrency = used.getOrNull(1)?.growth ?: 1.0
+        val change = if (coin.currency.isQuotedInDollars) inDollars / ofCurrency else inDollars * ofCurrency
         val at = used.minOf { if (isCurrent(it)) nowMillis else it.atMillis }
         if (nowMillis - at !in 0..AppConfig.LivePrices.MAX_AGE_MS) return null
         return coin.copy(currentPrice = price, priceChangePercentage24h = (change - 1) * 100, priceAtMillis = null) to at
@@ -47,8 +52,16 @@ private fun symbolsFor(coin: CryptoCoin): List<String> = symbolsFor(coin.id, coi
 
 private fun symbolsFor(coinId: String, currency: PriceCurrency): List<String> {
     val symbol = binanceSymbolByCoinId[coinId] ?: return emptyList()
-    return listOfNotNull(symbol + DOLLAR, if (currency == PriceCurrency.USD) null else DOLLAR + currency.code)
+    val ofCurrency = when {
+        currency == PriceCurrency.USD -> null
+        currency.isQuotedInDollars -> currency.code + DOLLAR
+        else -> DOLLAR + currency.code
+    }
+    return listOfNotNull(symbol + DOLLAR, ofCurrency)
 }
+
+/** Binance tells how many dollars a euro is worth (EURUSDT), but how many reais a dollar is worth (USDTBRL). */
+private val PriceCurrency.isQuotedInDollars: Boolean get() = this == PriceCurrency.EUR
 
 /** Every symbol needed for the prices of [coinIds] in [currency]. */
 internal fun symbolsFor(coinIds: Set<String>, currency: PriceCurrency): Set<String> =
