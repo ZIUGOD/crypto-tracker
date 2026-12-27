@@ -29,6 +29,7 @@
 - **A notification your way.** Keep it fixed in the status bar (default, refreshed every minute while the
   screen is on), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
   only while a coin is pinned.
+- **Home-screen widget** with the pinned coins, their price and 24 h change.
 - **Price alerts.** Choose a price for a coin and get one notification, with sound, when it is reached. Checked
   about every 15 minutes, also with the app closed; pinned coins, usually every minute while the fixed
   notification is on and the screen is lit.
@@ -37,6 +38,7 @@
 - **Daily summary.** One silent notification a day with your pinned coins, at the time you choose. Off by default.
 - **Favorites.** Mark any number of coins with a star and list only those.
 - **24 h price chart** and market stats in each coin's details, with text you can select and copy.
+- **Converter** in each coin's details, from coins to money and back.
 - **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
   English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.
 - **Works offline** by showing the last prices it received.
