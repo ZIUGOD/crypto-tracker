@@ -8,6 +8,7 @@ import com.example.crypto_tracker.data.cache.InMemoryUsdRateStore
 import com.example.crypto_tracker.data.cache.UsdRate
 import com.example.crypto_tracker.data.cache.UsdRateStore
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.sortedByRank
 import kotlinx.coroutines.CancellationException
@@ -39,6 +40,9 @@ interface ICryptoRepository {
      */
     suspend fun fetchHistories(coins: List<CryptoCoin>): Map<String, List<Double>> = emptyMap()
 
+    /** Prices of the last weeks of [coin], in its currency, or null when they could not be had now. */
+    suspend fun fetchLongHistory(coin: CryptoCoin): LongHistory? = null
+
     /**
      * What a dollar is worth in [currency] for the provider of the prices, or null when no recent rate is known. A
      * price converted with it can be compared with the others.
@@ -69,6 +73,9 @@ class FetchState(val clock: () -> Long) {
 
     /** Histories by coin id, in dollars whatever the currency of the prices. */
     internal val historyOf = HashMap<String, FetchedHistory>()
+
+    /** Long histories by coin id and currency, with the moment they came. */
+    internal val longHistoryOf = HashMap<Pair<String, PriceCurrency>, Pair<LongHistory, Long>>()
 
     companion object {
         /** This clock also counts while the phone sleeps; one that stops would take hours-old prices for new ones. */
@@ -157,6 +164,20 @@ class CryptoRepository(
                 // Known in dollars but not convertible now: missing, not without a history.
                 .filter { it.priceHistory24h.isNotEmpty() || state.historyOf.getValue(it.id).usdPrices.isEmpty() }
                 .associate { it.id to it.priceHistory24h }
+        }
+    }
+
+    override suspend fun fetchLongHistory(coin: CryptoCoin): LongHistory? = withContext(Dispatchers.IO) {
+        state.mutex.withLock {
+            val key = coin.id to coin.currency
+            fun known(ageMs: Long) = state.longHistoryOf[key]?.takeIf { state.clock() - it.second in 0 until ageMs }?.first
+            known(AppConfig.Market.PRICE_HISTORY_INTERVAL_MS)?.let { return@withLock it }
+            if (state.histories.canRequest()) {
+                guarded(state.histories, "Long history") {
+                    CoinParser.longHistory(http.get(AppConfig.Network.coinGeckoLongHistoryUrl(coin.id, coin.currency)), coin.currency)
+                }.onSuccess { state.longHistoryOf[key] = it to state.clock() }
+            }
+            known(AppConfig.Market.PRICE_HISTORY_MAX_AGE_MS)
         }
     }
 

@@ -5,7 +5,10 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.portfolio.Holding
+import com.example.crypto_tracker.portfolio.PortfolioStore
 import com.example.crypto_tracker.data.preferences.InMemoryFavorites
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.notification.NotificationPromptStore
@@ -57,6 +60,9 @@ class HomeViewModelTest {
 
         var refusals = 0
         var history: List<Double> = emptyList()
+
+        var longHistory: LongHistory? = null
+        override suspend fun fetchLongHistory(coin: CryptoCoin) = longHistory
     }
 
     /** [initial] null means the user never chose (first launch); the default is "chose nothing". */
@@ -121,6 +127,45 @@ class HomeViewModelTest {
         vm.settle()
 
         assertEquals(coins, (vm.uiState.value as HomeUiState.Success).coins)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun coinsOfThePortfolioAreListedAndPricedWhateverTheirRank() = runTest(dispatcher) {
+        val portfolio = PortfolioStore()
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, portfolio = portfolio)
+        portfolio.put(Holding("far", "FAR", "Far", 1.0))
+        portfolio.put(Holding("coin1", "COIN1", "coin1", 1.0))
+        vm.settle()
+        assertEquals(setOf("far", "coin1"), vm.ownCoinIds.value)
+
+        vm.refresh()
+        vm.settle()
+        assertEquals(setOf("far"), repository.focuses.last()) // The other one comes with the ranking.
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun theLongChartCanFailAndThenArrive() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.settle()
+
+        vm.loadLongChart(coins[0])
+        assertEquals(LongChart.Loading, vm.longCharts.value["coin1"])
+        vm.settle()
+        assertEquals(LongChart.Failed, vm.longCharts.value["coin1"])
+
+        val history = LongHistory(listOf(1L), listOf(1.0), PriceCurrency.USD)
+        repository.longHistory = history
+        vm.loadLongChart(coins[0])
+        vm.settle()
+        assertEquals(LongChart.Ready(history), vm.longCharts.value["coin1"])
+
+        // One that is known is not lost when it cannot be renewed.
+        repository.longHistory = null
+        vm.loadLongChart(coins[0])
+        vm.settle()
+        assertEquals(LongChart.Ready(history), vm.longCharts.value["coin1"])
         vm.viewModelScope.cancel()
     }
 

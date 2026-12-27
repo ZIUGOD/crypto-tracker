@@ -62,6 +62,9 @@ class CoinListActions(
     val onTogglePinned: (String) -> Unit = {},
     val onSearch: (String) -> Unit = {},
     val onToggleFavorite: (String) -> Unit = {},
+    val onEditHolding: (CryptoCoin) -> Unit = {},
+    val onShare: (CryptoCoin) -> Unit = {},
+    val onLoadLongChart: (CryptoCoin) -> Unit = {},
     val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
     val onCoinsShown: (List<String>) -> Unit = {}
@@ -74,12 +77,15 @@ internal fun CoinList(
     filter: CoinFilter,
     pinnedCoinIds: Set<String>,
     favoriteCoinIds: Set<String>,
+    ownCoinIds: Set<String>,
+    heldCoinIds: Set<String>,
     expandedCoinId: String?,
     loadingChartId: String?,
+    longCharts: Map<String, LongChart>,
     actions: CoinListActions,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
-    val coins = remember(state.coins, filter) { filter.applyTo(state.coins) }
+    val coins = remember(state.coins, filter, ownCoinIds) { filter.applyTo(state.coins, ownCoinIds) }
     val focus = LocalFocusManager.current
     val listState = rememberLazyListState()
     val bar = remember { HidingBar() }
@@ -131,15 +137,22 @@ internal fun CoinList(
                     coin = coin,
                     isNotified = coin.id in pinnedCoinIds,
                     isFavorite = coin.id in favoriteCoinIds,
+                    isHeld = coin.id in heldCoinIds,
                     isExpanded = coin.id == expandedCoinId,
                     isChartLoading = coin.id == loadingChartId,
+                    longChart = longCharts[coin.id],
                     isPriceRecent = isPriceRecent,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
                     },
                     onToggleNotification = { actions.onTogglePinned(coin.id) },
-                    onToggleFavorite = { actions.onToggleFavorite(coin.id) },
+                    actions = CoinCardActions(
+                        onToggleFavorite = { actions.onToggleFavorite(coin.id) },
+                        onEditHolding = { actions.onEditHolding(coin) },
+                        onShare = { actions.onShare(coin) },
+                        onLoadLongChart = { actions.onLoadLongChart(coin) }
+                    ),
                     shape = groupedShape(index, coins.size),
                     alerts = { coinAlerts(coin, isPriceRecent) }
                 )

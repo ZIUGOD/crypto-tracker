@@ -97,6 +97,9 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * @param isPriceRecent False when the price is a saved one, which the converter then tells.
  * @param isNotified Whether the coin is pinned to the notification bar.
  * @param isFavorite Whether the coin has a star, shown beside its symbol and set among the details.
+ * @param isHeld Whether the coin is in the user's portfolio.
+ * @param longChart Its 7 and 30 day history, or null while it was not asked for.
+ * @param actions What can be done from the details.
  * @param onToggleExpand Called when the header (everything the closed card shows) is tapped, to open or close
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
@@ -112,8 +115,10 @@ fun CryptoRankCard(
     onToggleNotification: () -> Unit,
     shape: Shape,
     isFavorite: Boolean = false,
-    onToggleFavorite: () -> Unit = {},
+    isHeld: Boolean = false,
+    actions: CoinCardActions = CoinCardActions(),
     isChartLoading: Boolean = false,
+    longChart: LongChart? = null,
     isPriceRecent: Boolean = true,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -135,7 +140,11 @@ fun CryptoRankCard(
                 enter = expandVertically(animationSpec = ExpandSizeSpec) + fadeIn(animationSpec = ExpandFadeSpec),
                 exit = shrinkVertically(animationSpec = CollapseSizeSpec) + fadeOut(animationSpec = CollapseFadeSpec)
             ) {
-                CardDetails(coin, isFavorite, isChartLoading, isPriceRecent, onToggleFavorite, onCollapse = toggleExpand, alerts = alerts)
+                CardDetails(
+                    coin, isFavorite, isHeld, isChartLoading, longChart, isPriceRecent, actions,
+                    onCollapse = toggleExpand,
+                    alerts = alerts
+                )
             }
         }
     }
@@ -251,7 +260,7 @@ private fun CoinTitle(coin: CryptoCoin, isFavorite: Boolean, isExpanded: Boolean
         if (isFavorite) {
             Icon(
                 imageVector = Icons.Default.Star,
-                contentDescription = stringResource(R.string.coin_favorite_on),
+                contentDescription = stringResource(R.string.coin_favorite),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )

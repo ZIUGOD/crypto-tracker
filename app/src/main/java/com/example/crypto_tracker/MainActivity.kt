@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Scaffold
@@ -56,6 +57,7 @@ import com.example.crypto_tracker.ui.components.BannerAdView
 import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.news.NewsScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
+import com.example.crypto_tracker.ui.portfolio.PortfolioScreen
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 
@@ -239,6 +241,10 @@ fun CryptotrackerApp(
             val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
             when (currentDestination) {
                 AppDestinations.HOME -> HomeScreen(modifier = screenModifier)
+                AppDestinations.PORTFOLIO -> PortfolioScreen(
+                    onChooseCoin = { currentDestination = AppDestinations.HOME },
+                    modifier = screenModifier
+                )
                 AppDestinations.NEWS -> NewsScreen(
                     modifier = screenModifier,
                     topicToOpen = newsTopicToOpen,
@@ -268,6 +274,7 @@ enum class AppDestinations(
     val icon: ImageVector,
 ) {
     HOME(R.string.nav_home, Icons.Outlined.Home),
+    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet),
     NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings),
 }

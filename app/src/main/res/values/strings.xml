@@ -10,6 +10,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
+    <string name="nav_portfolio">Portfolio</string>
     <string name="nav_news">News</string>
     <string name="nav_settings">Settings</string>
 
@@ -23,7 +24,7 @@
     <string name="home_error_unavailable_title">Market data is unavailable</string>
     <string name="home_try_again">Try Again</string>
     <string name="home_pin_limit_reached">You can pin up to %1$d coins. Turn one off to pin another.</string>
-    <string name="home_search">Search</string>
+    <string name="home_search">Search the top %1$d</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_only_pinned">Show only pinned coins</string>
     <string name="home_only_favorites">Show only favorite coins</string>
@@ -33,9 +34,19 @@
     <string name="coin_expand_details">Expand details</string>
     <string name="coin_collapse_details">Collapse details</string>
     <string name="coin_chart_title">Last 24 hours</string>
+    <string name="coin_chart_title_7d">Last 7 days</string>
+    <string name="coin_chart_title_30d">Last 30 days</string>
     <string name="coin_chart_start">24h earlier</string>
+    <string name="coin_chart_start_7d">7 days earlier</string>
+    <string name="coin_chart_start_30d">30 days earlier</string>
     <string name="coin_chart_end">Latest</string>
-    <string name="coin_chart_description">%1$s price chart for the last 24 hours</string>
+    <string name="coin_chart_24h">24h</string>
+    <string name="coin_chart_7d">7d</string>
+    <string name="coin_chart_30d">30d</string>
+    <string name="coin_chart_unavailable">Chart unavailable right now</string>
+    <string name="coin_chart_too_new">This coin is too new for this period</string>
+    <!-- 2: the period, such as "Last 7 days" -->
+    <string name="coin_chart_description">%1$s price chart. %2$s</string>
     <string name="coin_stat_high_24h">24h High</string>
     <string name="coin_stat_low_24h">24h Low</string>
     <string name="coin_stat_market_cap">Market Cap</string>
@@ -46,11 +57,35 @@
     <string name="coin_price_saved">Saved · %1$s</string>
     <string name="coin_view_details_web">View details on web ↗</string>
     <string name="coin_pin_notification">Show %1$s in notifications</string>
-    <string name="coin_favorite_on">Favorite</string>
-    <string name="coin_favorite_off">Add to favorites</string>
+    <string name="coin_favorite">Favorite</string>
+    <string name="share_coin">Share</string>
+    <!-- 1: name, 2: price, 3: link to the app -->
+    <string name="share_message">%1$s: %2$s\n\nSeen on Crypto Tracker: %3$s</string>
+    <!-- On the picture; 1: change with its arrow -->
+    <string name="share_change">%1$s in 24h</string>
+    <string name="share_failed">The picture could not be created. Free some space and try again.</string>
     <string name="compact_suffix_trillion">T</string>
     <string name="compact_suffix_billion">B</string>
     <string name="compact_suffix_million">M</string>
+
+    <!-- Portfolio -->
+    <string name="portfolio_title">My portfolio</string>
+    <string name="portfolio_chip">Portfolio</string>
+    <string name="portfolio_edit">Edit in portfolio</string>
+    <string name="portfolio_remove">Remove from portfolio</string>
+    <string name="portfolio_empty">Note down the coins you have and see what they are worth now. Open a coin and tap Portfolio.</string>
+    <string name="portfolio_choose_coin">Choose a coin</string>
+    <string name="portfolio_total">Total value</string>
+    <string name="portfolio_day_change">Last 24 hours</string>
+    <string name="portfolio_gain">Profit or loss</string>
+    <string name="portfolio_gain_partial">Profit or loss of the coins with a purchase price in %1$s</string>
+    <string name="portfolio_without_price">Not in the total, no price now: %1$s</string>
+    <string name="portfolio_note">Only what you type here, for your own reference. It stays on this phone and in its Android backup.</string>
+    <string name="portfolio_amount">Amount of %1$s</string>
+    <string name="portfolio_worth">Worth %1$s now</string>
+    <string name="portfolio_average_price">Average price paid, in %1$s</string>
+    <string name="portfolio_average_price_hint">Optional: per coin, to see your profit</string>
+    <string name="portfolio_invalid">Enter a valid number</string>
 
     <!-- Coin summaries (keyed by provider coin id, see CoinDescriptions) -->
     <string name="coin_desc_bitcoin">Bitcoin (BTC) is the world\'s first decentralized peer-to-peer digital currency, designed to act as a store of value and digital gold.</string>

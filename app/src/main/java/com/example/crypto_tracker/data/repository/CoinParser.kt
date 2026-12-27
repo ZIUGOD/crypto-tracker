@@ -2,6 +2,7 @@ package com.example.crypto_tracker.data.repository
 
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.sortedByRank
 import org.json.JSONArray
@@ -28,6 +29,21 @@ object CoinParser {
         val rate = bitcoin.getDouble(currency.code.lowercase()) / bitcoin.getDouble("usd")
         require(rate.isFinite() && rate > 0.0) { "Invalid dollar rate" }
         return rate
+    }
+
+    /** The prices of CoinGecko's `market_chart`, in the [currency] it was asked in. Points without a usable price are left out. */
+    fun longHistory(json: String, currency: PriceCurrency): LongHistory {
+        val points = JSONObject(json).getJSONArray("prices")
+        val times = ArrayList<Long>(points.length())
+        val prices = ArrayList<Double>(points.length())
+        for (index in 0 until points.length()) {
+            val point = points.optJSONArray(index) ?: continue
+            val price = point.optDouble(1)
+            if (!price.isFinite() || price <= 0.0) continue
+            times += point.getLong(0)
+            prices += price
+        }
+        return LongHistory(times, prices, currency)
     }
 
     /** Price of each coin id in each currency. Coins or currencies without a usable price are left out. */

@@ -21,9 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,9 +45,14 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.share.shareCoin
 import com.example.crypto_tracker.ui.components.UserAccountHeader
+import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
+import com.example.crypto_tracker.ui.portfolio.HoldingDialog
+import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.portfolio.newHolding
 import kotlinx.coroutines.launch
 
 /**
@@ -53,17 +64,23 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
-    alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
+    alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
+    portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory)
 ) {
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
     val favoriteCoinIds by viewModel.favoriteCoinIds.collectAsStateWithLifecycle()
+    val ownCoinIds by viewModel.ownCoinIds.collectAsStateWithLifecycle()
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
+    val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
+    val holdings by portfolioViewModel.holdings.collectAsStateWithLifecycle()
+    val heldCoinIds = remember(holdings) { holdings.mapTo(HashSet()) { it.coinId } }
+    var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val enableNotifications = rememberNotificationEnabler(
         prompt = notifications.prompt,
@@ -95,12 +112,25 @@ fun HomeScreen(
         }
     }
 
+    val context = LocalContext.current
+    val locale = appLocale()
+    val scope = rememberCoroutineScope()
+    val shareFailed = stringResource(R.string.share_failed)
+    val share: (CryptoCoin) -> Unit = { coin ->
+        val pricesAt = (uiState as? HomeUiState.Success)?.fetchedAtMillis ?: 0L
+        scope.launch { if (!shareCoin(context, coin, pricesAt, locale)) snackbar.showSnackbar(shareFailed) }
+    }
+    val onShare by rememberUpdatedState(share)
+
     val listActions = remember(viewModel) {
         CoinListActions(
             onToggleExpanded = viewModel::toggleExpanded,
             onTogglePinned = viewModel::togglePinned,
             onSearch = viewModel::search,
             onToggleFavorite = viewModel::toggleFavorite,
+            onEditHolding = { editedCoinId = it.id },
+            onShare = { onShare(it) },
+            onLoadLongChart = viewModel::loadLongChart,
             onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
             onCoinsShown = viewModel::onCoinsShown
@@ -113,8 +143,11 @@ fun HomeScreen(
             filter = filter,
             pinnedCoinIds = pinnedCoinIds,
             favoriteCoinIds = favoriteCoinIds,
+            ownCoinIds = ownCoinIds,
+            heldCoinIds = heldCoinIds,
             expandedCoinId = expandedCoinId,
             loadingChartId = loadingChartId,
+            longCharts = longCharts,
             listActions = listActions,
             onRetry = viewModel::refresh,
             showNotificationWarning = notifications.showCard,
@@ -134,6 +167,22 @@ fun HomeScreen(
         }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
+
+    (uiState as? HomeUiState.Success)?.coins?.find { it.id == editedCoinId }?.let { coin ->
+        HoldingDialog(
+            holding = holdings.find { it.coinId == coin.id } ?: newHolding(coin),
+            coin = coin,
+            onSave = {
+                portfolioViewModel.save(it)
+                editedCoinId = null
+            },
+            onRemove = {
+                portfolioViewModel.remove(coin.id)
+                editedCoinId = null
+            },
+            onDismiss = { editedCoinId = null }
+        )
+    }
 }
 
 /** Stateless Home layout: the list with its search and nothing else, unless something needs the user (blocked notifications, old prices). */
@@ -143,8 +192,11 @@ fun HomeContent(
     filter: CoinFilter,
     pinnedCoinIds: Set<String>,
     favoriteCoinIds: Set<String>,
+    ownCoinIds: Set<String>,
+    heldCoinIds: Set<String>,
     expandedCoinId: String?,
     loadingChartId: String?,
+    longCharts: Map<String, LongChart>,
     listActions: CoinListActions,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -171,8 +223,11 @@ fun HomeContent(
                 filter = filter,
                 pinnedCoinIds = pinnedCoinIds,
                 favoriteCoinIds = favoriteCoinIds,
+                ownCoinIds = ownCoinIds,
+                heldCoinIds = heldCoinIds,
                 expandedCoinId = expandedCoinId,
                 loadingChartId = loadingChartId,
+                longCharts = longCharts,
                 actions = listActions,
                 coinAlerts = coinAlerts
             )

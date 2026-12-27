@@ -3,6 +3,7 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_home">Início</string>
+    <string name="nav_portfolio">Carteira</string>
     <string name="nav_news">Notícias</string>
     <string name="nav_settings">Ajustes</string>
 
@@ -16,7 +17,7 @@
     <string name="home_error_unavailable_title">Dados de mercado indisponíveis</string>
     <string name="home_try_again">Tentar novamente</string>
     <string name="home_pin_limit_reached">Você pode fixar até %1$d moedas. Desligue uma para fixar outra.</string>
-    <string name="home_search">Buscar</string>
+    <string name="home_search">Buscar entre as %1$d maiores</string>
     <string name="home_search_clear">Limpar busca</string>
     <string name="home_only_pinned">Mostrar só as moedas fixadas</string>
     <string name="home_only_favorites">Mostrar só as moedas favoritas</string>
@@ -26,9 +27,18 @@
     <string name="coin_expand_details">Expandir detalhes</string>
     <string name="coin_collapse_details">Recolher detalhes</string>
     <string name="coin_chart_title">Últimas 24 horas</string>
+    <string name="coin_chart_title_7d">Últimos 7 dias</string>
+    <string name="coin_chart_title_30d">Últimos 30 dias</string>
     <string name="coin_chart_start">24h antes</string>
+    <string name="coin_chart_start_7d">7 dias antes</string>
+    <string name="coin_chart_start_30d">30 dias antes</string>
     <string name="coin_chart_end">Mais recente</string>
-    <string name="coin_chart_description">Gráfico de preço de %1$s nas últimas 24 horas</string>
+    <string name="coin_chart_24h">24h</string>
+    <string name="coin_chart_7d">7d</string>
+    <string name="coin_chart_30d">30d</string>
+    <string name="coin_chart_unavailable">Gráfico indisponível no momento</string>
+    <string name="coin_chart_too_new">Esta moeda é nova demais para este período</string>
+    <string name="coin_chart_description">Gráfico de preço de %1$s. %2$s</string>
     <string name="coin_stat_high_24h">Máx. 24h</string>
     <string name="coin_stat_low_24h">Mín. 24h</string>
     <string name="coin_stat_market_cap">Cap. de Mercado</string>
@@ -37,11 +47,33 @@
     <string name="coin_price_saved">Salvo · %1$s</string>
     <string name="coin_view_details_web">Ver detalhes na web ↗</string>
     <string name="coin_pin_notification">Mostrar %1$s nas notificações</string>
-    <string name="coin_favorite_on">Favorita</string>
-    <string name="coin_favorite_off">Adicionar às favoritas</string>
+    <string name="coin_favorite">Favorita</string>
+    <string name="share_coin">Compartilhar</string>
+    <string name="share_message">%1$s: %2$s\n\nVisto no Crypto Tracker: %3$s</string>
+    <string name="share_change">%1$s em 24h</string>
+    <string name="share_failed">Não foi possível criar a imagem. Libere espaço e tente de novo.</string>
     <string name="compact_suffix_trillion">&#160;tri</string>
     <string name="compact_suffix_billion">&#160;bi</string>
     <string name="compact_suffix_million">&#160;mi</string>
+
+    <!-- Portfolio -->
+    <string name="portfolio_title">Minha carteira</string>
+    <string name="portfolio_chip">Carteira</string>
+    <string name="portfolio_edit">Editar na carteira</string>
+    <string name="portfolio_remove">Remover da carteira</string>
+    <string name="portfolio_empty">Anote as moedas que você tem e veja quanto elas valem agora. Abra uma moeda e toque em Carteira.</string>
+    <string name="portfolio_choose_coin">Escolher uma moeda</string>
+    <string name="portfolio_total">Valor total</string>
+    <string name="portfolio_day_change">Últimas 24 horas</string>
+    <string name="portfolio_gain">Lucro ou prejuízo</string>
+    <string name="portfolio_gain_partial">Lucro ou prejuízo das moedas com preço de compra em %1$s</string>
+    <string name="portfolio_without_price">Fora do total, sem preço agora: %1$s</string>
+    <string name="portfolio_note">Só o que você digita aqui, para sua referência. Fica neste aparelho e no backup do Android.</string>
+    <string name="portfolio_amount">Quantidade de %1$s</string>
+    <string name="portfolio_worth">Vale %1$s agora</string>
+    <string name="portfolio_average_price">Preço médio pago, em %1$s</string>
+    <string name="portfolio_average_price_hint">Opcional: por moeda, para ver o lucro</string>
+    <string name="portfolio_invalid">Digite um número válido</string>
 
     <!-- Coin summaries -->
     <string name="coin_desc_bitcoin">O Bitcoin (BTC) é a primeira moeda digital descentralizada ponto a ponto do mundo, criada para funcionar como reserva de valor e ouro digital.</string>

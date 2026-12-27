@@ -3,6 +3,7 @@ package com.example.crypto_tracker.format
 import com.example.crypto_tracker.data.model.PriceCurrency
 import java.math.BigDecimal
 import java.math.MathContext
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -81,6 +82,19 @@ fun formatShortPrice(value: Double, currency: PriceCurrency = PriceCurrency.Defa
     return format.format(value).replace(NBSP, "")
 }
 
+/** Money won or lost, with its sign: "+$1,250.00", "-$3.20". */
+fun formatGain(value: Double, currency: PriceCurrency = PriceCurrency.Default, locale: Locale = Locale.US): String =
+    (if (value < 0) "-" else "+") + formatPrice(Math.abs(value), currency, locale)
+
+/** How many coins, with every decimal the user typed: "1,250.5", "0.00012345". */
+fun formatAmount(value: Double, locale: Locale = Locale.US): String =
+    NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = MAX_AMOUNT_DECIMALS }.format(BigDecimal.valueOf(value))
+
+/** [value] as it is typed in a field: every digit, without thousands separators. */
+fun inputText(value: Double, locale: Locale = Locale.US): String =
+    BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
+
+private const val MAX_AMOUNT_DECIMALS = 18
 private const val NO_CENTS_FROM = 10_000.0
 private const val MAX_PRICE_DECIMALS = 12
 

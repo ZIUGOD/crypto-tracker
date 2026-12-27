@@ -7,6 +7,16 @@ import java.util.Locale
 
 class CoinFormattersTest {
 
+    @Test
+    fun aGainHasItsSignAndAnAmountEveryDigit() {
+        assertEquals("+$1,250.00", formatGain(1250.0))
+        assertEquals("-$3.20", formatGain(-3.2))
+        assertEquals("1,250.5", formatAmount(1250.5))
+        assertEquals("0.00012345", formatAmount(0.00012345))
+        assertEquals("0,00012345", inputText(0.00012345, Locale.forLanguageTag("pt-BR")))
+        assertEquals("1000000000000", inputText(1e12))
+    }
+
     private val ptBr = Locale.forLanguageTag("pt-BR")
 
     @Test

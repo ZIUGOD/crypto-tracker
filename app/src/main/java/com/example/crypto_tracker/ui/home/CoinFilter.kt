@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import java.text.Normalizer
 import java.util.Locale
@@ -15,11 +16,16 @@ enum class CoinGroup { FAVORITES, PINNED }
 data class CoinFilter(val query: String = "", val onlyIds: Set<String>? = null, val group: CoinGroup? = null) {
     val isActive: Boolean get() = query.isNotBlank() || onlyIds != null
 
-    /** The best matches first: the symbol itself, then what starts with the text, then what contains it; each by rank. */
-    fun applyTo(coins: List<CryptoCoin>): List<CryptoCoin> {
+    /**
+     * Without a search, the top of the ranking and the coins of [ownIds] (pinned, favorite, open...) wherever they are
+     * in it. A search looks at all of them, the best matches first: the symbol itself, then what starts with the text,
+     * then what contains it; each by rank.
+     */
+    fun applyTo(coins: List<CryptoCoin>, ownIds: Set<String> = emptySet()): List<CryptoCoin> {
         val candidates = if (onlyIds == null) coins else coins.filter { it.id in onlyIds }
         val text = query.searchable()
-        if (text.isEmpty()) return candidates
+        if (text.isEmpty() && onlyIds != null) return candidates
+        if (text.isEmpty()) return candidates.filter { it.rank in 1..AppConfig.Market.LISTED_COINS_COUNT || it.id in ownIds }
         return candidates.mapNotNull { coin -> matchOf(coin, text)?.let { it to coin } }
             .sortedBy { (match, _) -> match } // Stable: equal matches keep the order of the ranking.
             .map { (_, coin) -> coin }

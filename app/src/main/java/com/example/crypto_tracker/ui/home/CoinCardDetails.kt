@@ -2,15 +2,21 @@ package com.example.crypto_tracker.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -24,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -41,14 +48,16 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
 
-/** Expanded content: the favorite star, 24h chart, summary, four market stats, the converter, the coin's price alerts and the web-details link. */
+/** Expanded content: what can be done with the coin, its chart, summary, four market stats, the converter, its price alerts and the web-details link. */
 @Composable
 internal fun CardDetails(
     coin: CryptoCoin,
     isFavorite: Boolean,
+    isHeld: Boolean,
     isChartLoading: Boolean,
+    longChart: LongChart?,
     isPriceRecent: Boolean,
-    onToggleFavorite: () -> Unit,
+    actions: CoinCardActions,
     onCollapse: () -> Unit,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -60,8 +69,20 @@ internal fun CardDetails(
     ) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        FavoriteChip(isFavorite, onToggleFavorite)
-        PriceChart(coin, isChartLoading)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FavoriteChip(isFavorite, actions.onToggleFavorite)
+            AssistChip(
+                onClick = actions.onEditHolding,
+                label = { Text(stringResource(R.string.portfolio_chip)) },
+                leadingIcon = { ChipIcon(if (isHeld) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet) }
+            )
+            AssistChip(
+                onClick = actions.onShare,
+                label = { Text(stringResource(R.string.share_coin)) },
+                leadingIcon = { ChipIcon(Icons.Outlined.Share) }
+            )
+        }
+        PriceChart(coin, isChartLoading, longChart, actions.onLoadLongChart)
 
         // Long-press to select and copy the description and the stats; the buttons stay out of it.
         SelectionContainer {
@@ -78,6 +99,19 @@ internal fun CardDetails(
     }
 }
 
+/** What an open coin card can ask for. */
+class CoinCardActions(
+    val onToggleFavorite: () -> Unit = {},
+    val onEditHolding: () -> Unit = {},
+    val onShare: () -> Unit = {},
+    val onLoadLongChart: () -> Unit = {}
+)
+
+@Composable
+private fun ChipIcon(icon: ImageVector) {
+    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+}
+
 @Composable
 private fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
     val haptics = rememberHaptics()
@@ -87,7 +121,7 @@ private fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
             haptics.perform(switchHaptic(!isFavorite))
             onToggle()
         },
-        label = { Text(stringResource(if (isFavorite) R.string.coin_favorite_on else R.string.coin_favorite_off)) },
+        label = { Text(stringResource(R.string.coin_favorite)) },
         leadingIcon = {
             Icon(
                 imageVector = if (isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,

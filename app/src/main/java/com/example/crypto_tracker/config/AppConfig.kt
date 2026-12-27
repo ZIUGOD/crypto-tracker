@@ -126,8 +126,11 @@ object AppConfig {
 
     // Market data
     object Market {
-        /** How many top-ranked coins are requested and displayed. 250 is the most CoinGecko sends in one request. */
+        /** How many top-ranked coins are requested and can be searched. 250 is the most CoinGecko sends in one request. */
         const val TOP_COINS_COUNT = 250
+
+        /** How many of them the list shows before any search. The user's own coins are listed whatever their rank. */
+        const val LISTED_COINS_COUNT = 100
 
         /** Coins ranked up to here get the highlighted position badge, however long the list is. */
         const val HIGHLIGHTED_TOP_COUNT = 10
@@ -164,6 +167,33 @@ object AppConfig {
 
         /** With fewer valid prices than this there is no chart, rather than a misleading one. */
         const val PRICE_HISTORY_MIN_POINTS = 12
+
+        /** Days of the long history, asked for only when the user picks a longer chart. One request serves them all. */
+        const val LONG_HISTORY_DAYS = 30
+
+        /** Most points drawn of a long chart: more than the screen can show would only cost time. */
+        const val LONG_CHART_MAX_POINTS = 120
+
+        /** A coin younger than this part of a period has no chart of it, which would say it goes back further. */
+        const val LONG_CHART_MIN_COVERAGE = 0.95
+    }
+
+    /** The picture of a coin the user sends to others. Colors are in res/values/colors.xml (share_*). */
+    object Share {
+        const val WIDTH_PX = 1080
+        const val HEIGHT_PX = 1080
+
+        /** Without a chart to show there is less to fill. */
+        const val HEIGHT_WITHOUT_CHART_PX = 620
+
+        /** Folder in the app's cache; the same one is in res/xml/shared_files.xml. */
+        const val FOLDER = "shared"
+
+        /** Pictures older than this are deleted when a new one is made: by then the other app has read them. */
+        const val KEEP_MS = 3_600_000L
+
+        /** Added to the application id; the same one is in the manifest. */
+        const val AUTHORITY_SUFFIX = ".share"
     }
 
     // Network & API Endpoints
@@ -211,6 +241,17 @@ object AppConfig {
                 "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,${currency.code.lowercase()}",
                 apiKey
             )
+
+        /** Hourly prices of the last days of one coin, already in [currency]. */
+        fun coinGeckoLongHistoryUrl(
+            coinId: String,
+            currency: PriceCurrency,
+            apiKey: String = BuildConfig.COINGECKO_API_KEY
+        ): String = withCoinGeckoKey(
+            "https://api.coingecko.com/api/v3/coins/${java.net.URLEncoder.encode(coinId, "UTF-8")}/market_chart" +
+                "?vs_currency=${currency.code.lowercase()}&days=${Market.LONG_HISTORY_DAYS}",
+            apiKey
+        )
 
         /** Prices of any coins by CoinGecko id, listed on screen or not, in every currency at once. */
         fun coinGeckoPricesUrl(
@@ -525,6 +566,7 @@ object AppConfig {
          */
         fun bannerUnitId(screen: AppDestinations): String = when (screen) {
             AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
+            AppDestinations.PORTFOLIO -> BuildConfig.ADMOB_BANNER_UNIT_PORTFOLIO
             AppDestinations.NEWS -> BuildConfig.ADMOB_BANNER_UNIT_NEWS
             AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
         }
@@ -576,6 +618,7 @@ object AppConfig {
         const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_FAVORITES = "favorite_prefs"
+        const val PREF_NAME_PORTFOLIO = "portfolio_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_DAILY_SUMMARY = "daily_summary_prefs"
         const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"

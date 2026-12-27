@@ -23,7 +23,10 @@
 
 ## What it does
 
-- **Top 250 ranking** with price and 24 h change, refreshed every minute while the app is open, with search by name or symbol.
+- **Top 100 ranking** with price and 24 h change, refreshed every minute while the app is open, and search by name or
+  symbol among the top 250. Your own coins are always listed.
+- **Portfolio.** Note down how much you have of each coin, and what you paid if you like, to see its value, the change
+  of the day and your profit. It stays on the phone.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
   top coin comes pinned by default; unpin it any time.
 - **A notification your way.** Keep it fixed in the status bar (default, refreshed every minute while the
@@ -37,7 +40,8 @@
   default, at most once a day per coin.
 - **Daily summary.** One silent notification a day with your pinned coins, at the time you choose. Off by default.
 - **Favorites.** Mark any number of coins with a star and list only those.
-- **24 h price chart** and market stats in each coin's details, with text you can select and copy.
+- **Share a coin** as a picture with its price and chart.
+- **Price charts of 24 hours, 7 and 30 days** and market stats in each coin's details, with text you can select and copy.
 - **Converter** in each coin's details, from coins to money and back.
 - **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
   English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.

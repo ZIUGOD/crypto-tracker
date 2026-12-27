@@ -12,6 +12,7 @@ import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.sortedByRank
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
@@ -21,6 +22,7 @@ import com.example.crypto_tracker.data.preferences.InMemoryFavorites
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.connectionState
+import com.example.crypto_tracker.portfolio.PortfolioStore
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationPromptStore
@@ -43,7 +45,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
@@ -87,6 +92,13 @@ internal fun Throwable.toHomeError(): HomeError = when (this) {
     is UnknownHostException, is ConnectException, is SocketTimeoutException, is NoRouteToHostException ->
         HomeError.NO_CONNECTION
     else -> HomeError.UNAVAILABLE
+}
+
+/** The 7 and 30 day chart of a coin. */
+sealed interface LongChart {
+    data object Loading : LongChart
+    data class Ready(val history: LongHistory) : LongChart
+    data object Failed : LongChart
 }
 
 /** One-off messages for the UI (shown once, never re-delivered on recomposition). */
@@ -147,6 +159,8 @@ class HomeViewModel(
     /** Shows the pinned coins from the saved prices, so it is told when either changes. */
     private val widget: PriceWidget = PriceWidget.None,
     private val favoriteStore: FavoriteCoinsStore = InMemoryFavorites(),
+    /** The coins the user has: listed and priced whatever their rank. */
+    private val portfolio: PortfolioStore = PortfolioStore(),
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
@@ -185,6 +199,17 @@ class HomeViewModel(
 
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
+
+    /** Coins listed whatever their rank: those the user chose, and the open one, so its card never vanishes under a tap. */
+    val ownCoinIds: StateFlow<Set<String>> =
+        combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings) { pinned, favorites, open, _ ->
+            pinned + favorites + heldCoinIds() + setOfNotNull(open)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, _pinnedCoinIds.value + _favoriteCoinIds.value + heldCoinIds())
+
+    private val _longCharts = MutableStateFlow<Map<String, LongChart>>(emptyMap())
+
+    /** The longer charts asked for in this session, by coin id. */
+    val longCharts: StateFlow<Map<String, LongChart>> = _longCharts.asStateFlow()
 
     private val fetchMutex = Mutex()
 
@@ -277,7 +302,8 @@ class HomeViewModel(
     /** [coinId] and the coins after it in the list, those without a chart only. */
     private fun pageFrom(coinId: String): List<CryptoCoin> {
         val state = _uiState.value as? HomeUiState.Success ?: return emptyList()
-        return _filter.value.applyTo(state.coins).dropWhile { it.id != coinId }.ifEmpty { listOfNotNull(listedCoin(coinId)) }
+        return _filter.value.applyTo(state.coins, ownCoinIds.value).dropWhile { it.id != coinId }
+            .ifEmpty { listOfNotNull(listedCoin(coinId)) }
             .filter { isMissingChart(it.id) }
             .take(AppConfig.Market.PRICE_HISTORY_PAGE_SIZE)
     }
@@ -290,6 +316,20 @@ class HomeViewModel(
         addHistories(coins.first().currency, histories.filterValues { it.isNotEmpty() })
         return needed in histories
     }
+
+    /** Call when the user wants to see more than a day of [coin]. What is known stays on screen while it is renewed. */
+    fun loadLongChart(coin: CryptoCoin) {
+        val shown = _longCharts.value[coin.id]
+        if (shown == LongChart.Loading) return
+        val known = (shown as? LongChart.Ready)?.takeIf { it.history.currency == coin.currency }
+        if (known == null) _longCharts.update { it + (coin.id to LongChart.Loading) }
+        viewModelScope.launch {
+            val history = repository.fetchLongHistory(coin)
+            _longCharts.update { it + (coin.id to (history?.let(LongChart::Ready) ?: known ?: LongChart.Failed)) }
+        }
+    }
+
+    private fun heldCoinIds(): Set<String> = portfolio.holdings.value.mapTo(HashSet()) { it.coinId }
 
     /** The same for a coin that was just pinned, whose notification shows a chart. */
     private fun loadPinnedChart(coinId: String) {
@@ -342,7 +382,7 @@ class HomeViewModel(
         favoriteStore.load() ?: pinnedStore.getSelectedCoinIds().also(favoriteStore::save)
 
     /** The ranking does not bring these, so they are asked for by id. The others come with it, without a chart. */
-    private fun favoritesOutsideTheRanking(): Set<String> = _favoriteCoinIds.value.filterTo(HashSet()) {
+    private fun ownCoinsOutsideTheRanking(): Set<String> = (_favoriteCoinIds.value + heldCoinIds()).filterTo(HashSet()) {
         (listedCoin(it)?.rank ?: 0) !in 1..AppConfig.Market.TOP_COINS_COUNT
     }
 
@@ -488,7 +528,7 @@ class HomeViewModel(
             _uiState.update { HomeUiState.Loading }
         }
 
-        repository.fetchTopCryptos(_pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value) + favoritesOutsideTheRanking())
+        repository.fetchTopCryptos(_pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value) + ownCoinsOutsideTheRanking())
             .onSuccess(::onMarketDataLoaded)
             .onFailure(::onMarketDataFailed)
     }
@@ -564,7 +604,8 @@ class HomeViewModel(
                     currency = CurrencyPreferences(app)::getCurrency,
                     isOnline = connectionState(app),
                     widget = AndroidPriceWidget(app),
-                    favoriteStore = FavoritePreferences(app)
+                    favoriteStore = FavoritePreferences(app),
+                    portfolio = PortfolioStore.shared(app)
                 )
             }
         }

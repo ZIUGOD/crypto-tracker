@@ -5,17 +5,18 @@ As imagens (ícone 512, imagem de destaque 1024×500, capturas de tela) ficam em
 
 ## English (default language)
 
-**App name:** Crypto Tracker
+**App name:** Crypto Tracker: Price Alerts
 
-**Short description (62):**
-Live crypto prices in your notification bar, plus price alerts
+**Short description (77):**
+Live Bitcoin and crypto prices, price alerts, widget and portfolio. No login.
 
 **Full description:**
-Crypto Tracker shows the live prices of the top 250 cryptocurrencies by market cap in one clean, fast screen - and lets you pin the ones you care about to your notification bar.
+Crypto Tracker shows the live prices of Bitcoin, Ethereum and the biggest cryptocurrencies in one clean, fast screen - and lets you pin the ones you care about to your notification bar.
 
 KEY FEATURES
-• Top 250 ranking: Bitcoin, Ethereum, Tether, BNB, XRP and many more, with price and 24h change.
-• Search: find a coin by its name or symbol, or show only your favorites or the ones you pinned.
+• Top 100 ranking: Bitcoin, Ethereum, Tether, BNB, XRP and many more, with price and 24h change.
+• Search: find any of the top 250 coins by its name or symbol, or show only your favorites or the ones you pinned.
+• Portfolio: note down how much you have of each coin and see the total value, the change of the day and, if you add what you paid, your profit or loss. It stays on your phone and in its Android backup.
 • Favorites: mark as many coins as you like with a star.
 • Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small ₿ icon appears in the status bar while a coin is pinned.
 • Your kind of notification: keep it fixed in the status bar, or switch to a periodic one every 30 minutes to 12 hours.
@@ -23,7 +24,8 @@ KEY FEATURES
 • Price alerts: choose a price for a coin and get one notification, with sound, when it is reached. Prices are checked about every 15 minutes, also with the app closed, so an alert can take a while to arrive; those of pinned coins are usually faster while the screen is on and the notification is fixed.
 • Alert of big moves: know when a pinned coin rises or falls 5% in 24 hours, or any percentage you choose.
 • Daily summary: one silent notification a day with your pinned coins, at the time you choose.
-• Coin details: tap a coin for a 24h price chart, 24h high and low, market cap and 24h volume. You can select and copy the text.
+• Coin details: tap a coin for price charts of 24 hours, 7 and 30 days, 24h high and low, market cap and 24h volume. You can select and copy the text.
+• Share: send a coin to your friends as a picture with its price and chart.
 • Converter: type an amount in an open coin to see what it is worth, or how many coins your money buys.
 • News: a few fresh headlines about Bitcoin, with other coins one tap away. Read them in the app or in your browser. News are in English.
 • Auto-refresh: prices update every minute while the app is open and in the fixed notification while the screen is on.
@@ -47,17 +49,18 @@ Contact: ziugod.sh@gmail.com
 
 ## Português (Brasil)
 
-**Nome do app:** Crypto Tracker
+**Nome do app:** Crypto Tracker: Preço Bitcoin
 
-**Descrição curta (74):**
-Preços de criptomoedas ao vivo na barra de notificações e alertas de preço
+**Descrição curta (78):**
+Preço do Bitcoin e criptomoedas ao vivo, alertas, widget e carteira. Sem conta
 
 **Descrição completa:**
-O Crypto Tracker mostra os preços ao vivo das 250 maiores criptomoedas por valor de mercado em uma tela limpa e rápida, e deixa você fixar as que mais importam na barra de notificações.
+O Crypto Tracker mostra os preços ao vivo do Bitcoin, do Ethereum e das maiores criptomoedas em uma tela limpa e rápida, e deixa você fixar as que mais importam na barra de notificações.
 
 PRINCIPAIS RECURSOS
-• Ranking Top 250: Bitcoin, Ethereum, Tether, BNB, XRP e muitas outras, com preço e variação em 24h.
-• Busca: encontre uma moeda pelo nome ou pela sigla, ou veja só as favoritas ou as que você fixou.
+• Ranking Top 100: Bitcoin, Ethereum, Tether, BNB, XRP e muitas outras, com preço e variação em 24h.
+• Busca: encontre qualquer uma das 250 maiores moedas pelo nome ou pela sigla, ou veja só as favoritas ou as que você fixou.
+• Carteira: anote quanto você tem de cada moeda e veja o valor total, a variação do dia e, se informar quanto pagou, o lucro ou prejuízo. Fica no seu aparelho e no backup do Android.
 • Favoritas: marque com uma estrela quantas moedas quiser.
 • Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone ₿ aparece na barra de status enquanto uma moeda estiver fixada.
 • Do seu jeito: mantenha a notificação fixa na barra de status ou use uma periódica, a cada 30 minutos até 12 horas.
@@ -65,7 +68,8 @@ PRINCIPAIS RECURSOS
 • Alertas de preço: escolha um valor para uma moeda e receba uma notificação, com som, quando ele for atingido. Os preços são verificados a cada 15 minutos, aproximadamente, mesmo com o app fechado, então o aviso pode demorar um pouco; os das moedas fixadas costumam chegar antes com a tela ligada e a notificação fixa.
 • Alerta por variação: saiba quando uma moeda fixada subir ou cair 5% em 24 horas, ou a porcentagem que você escolher.
 • Resumo diário: uma notificação silenciosa por dia com suas moedas fixadas, no horário que você escolher.
-• Detalhes da moeda: toque em uma moeda para ver o gráfico de preço de 24h, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
+• Detalhes da moeda: toque em uma moeda para ver gráficos de preço de 24 horas, 7 e 30 dias, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
+• Compartilhar: envie uma moeda para os amigos como imagem, com preço e gráfico.
 • Conversor: digite uma quantia em uma moeda aberta e veja quanto ela vale, ou quantas moedas o seu dinheiro compra.
 • Notícias: algumas manchetes recentes sobre o Bitcoin, com as outras moedas a um toque. Leia no app ou no navegador. As notícias estão em inglês.
 • Atualização automática: os preços são atualizados a cada minuto com o app aberto e, com a tela ligada, também na notificação fixa.
