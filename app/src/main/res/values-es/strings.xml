@@ -21,6 +21,13 @@
     <string name="home_search_clear">Borrar búsqueda</string>
     <string name="home_only_pinned">Mostrar solo las monedas fijadas</string>
     <string name="home_only_favorites">Mostrar solo las monedas favoritas</string>
+    <string name="home_favorites_hint">Las monedas con estrella aparecen en el widget de la pantalla de inicio</string>
+    <string name="fear_greed_line">Miedo y Codicia %1$d · %2$s</string>
+    <string name="fear_greed_extreme_fear">Miedo extremo</string>
+    <string name="fear_greed_fear">Miedo</string>
+    <string name="fear_greed_neutral">Neutral</string>
+    <string name="fear_greed_greed">Codicia</string>
+    <string name="fear_greed_extreme_greed">Codicia extrema</string>
     <string name="home_search_empty">Ninguna moneda encontrada entre las %1$d mayores</string>
 
     <!-- Coin card -->
@@ -30,6 +37,7 @@
     <string name="coin_chart_title_7d">Últimos 7 días</string>
     <string name="coin_chart_title_30d">Últimos 30 días</string>
     <string name="coin_chart_start">24 h antes</string>
+    <string name="coin_chart_hours_earlier">≈ %1$d h antes</string>
     <string name="coin_chart_start_7d">7 días antes</string>
     <string name="coin_chart_start_30d">30 días antes</string>
     <string name="coin_chart_end">Más reciente</string>
@@ -96,7 +104,7 @@
     <string name="notification_group_news">Noticias</string>
     <string name="notification_action_refresh">Actualizar</string>
     <string name="notification_loading">Actualizando precios…</string>
-    <string name="battery_alert_title">La notificación puede dejar de actualizarse</string>
+    <string name="battery_alert_title">La notificación dejó de actualizarse</string>
     <string name="battery_alert_body">Android está optimizando el uso de batería de esta app y puede detenerla en segundo plano. Para que la notificación fija siga actualizándose cada %1$d min, desactiva esto: en los ajustes que se abren, toca “Permitir uso en segundo plano”, si aparece, y elige “Sin restricciones”.</string>
     <string name="battery_open_settings">Abrir ajustes</string>
     <string name="notifications_off_title">Notificaciones desactivadas</string>
@@ -272,8 +280,8 @@
     <string name="welcome_close">Cerrar</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_name">Monedas fijadas</string>
-    <string name="widget_description">Precios de las monedas que fijaste, con la variación de las últimas 24 horas</string>
-    <string name="widget_empty">Abre la app y fija una moneda para ver su precio aquí</string>
+    <string name="widget_name">Monedas favoritas</string>
+    <string name="widget_description">Precios de las monedas con estrella, con la variación de las últimas 24 horas</string>
+    <string name="widget_empty">Abre la app y marca una moneda con estrella para ver su precio aquí</string>
     <string name="widget_time_description">Precios de %1$s</string>
 </resources>

@@ -42,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.Haptic
@@ -59,14 +60,19 @@ import kotlinx.coroutines.launch
  * Home screen: top coins ranked by market cap, with expandable cards and per-coin notification pins.
  * Stateful entry point - collects [HomeViewModel] state and shows one-off events. All rendering
  * lives in the stateless [HomeContent].
+ *
+ * @param topRequests Goes up each time the user asks for the start of the list.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    topRequests: Int = 0,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
-    portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory)
+    portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
+    fearGreedViewModel: FearGreedViewModel = viewModel(factory = FearGreedViewModel.Factory)
 ) {
+    val fearGreed by fearGreedViewModel.index.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
@@ -88,11 +94,13 @@ fun HomeScreen(
         onBatteryChecked = viewModel::onBatteryChecked,
         onPermissionRequested = viewModel::onPermissionRequested,
         onPermissionAnswered = viewModel::onPermissionAnswered,
-        onDismissPrompt = viewModel::dismissNotificationPrompt
+        onDismissPrompt = viewModel::dismissNotificationPrompt,
+        onBatteryRefused = viewModel::refuseBatteryPrompt
     )
 
     LifecycleResumeEffect(viewModel) {
         viewModel.onScreenShown()
+        fearGreedViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -108,6 +116,7 @@ fun HomeScreen(
                     snackbar.currentSnackbarData?.dismiss()
                     launch { snackbar.showSnackbar(resources.getString(R.string.home_pin_limit_reached, event.max)) }
                 }
+                HomeEvent.FirstFavorite -> launch { snackbar.showSnackbar(resources.getString(R.string.home_favorites_hint)) }
             }
         }
     }
@@ -151,7 +160,9 @@ fun HomeScreen(
             listActions = listActions,
             onRetry = viewModel::refresh,
             showNotificationWarning = notifications.showCard,
-            onEnableNotifications = enableNotifications
+            onEnableNotifications = enableNotifications,
+            topRequests = topRequests,
+            fearGreed = fearGreed
         ) { coin, isPriceRecent ->
             CoinAlerts(
                 coin = coin,
@@ -202,6 +213,8 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     showNotificationWarning: Boolean = false,
     onEnableNotifications: () -> Unit = {},
+    topRequests: Int = 0,
+    fearGreed: FearGreed? = null,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -229,6 +242,8 @@ fun HomeContent(
                 loadingChartId = loadingChartId,
                 longCharts = longCharts,
                 actions = listActions,
+                topRequests = topRequests,
+                fearGreed = fearGreed,
                 coinAlerts = coinAlerts
             )
         }

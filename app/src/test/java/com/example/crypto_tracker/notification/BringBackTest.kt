@@ -105,7 +105,7 @@ class BringBackTest {
         bringBack(listOf(Cache(old)), Store(setOf("bitcoin")), notifier) { false }
 
         assertEquals(listOf(setOf("bitcoin") to 7L), notifier.shown)
-        assertEquals(7L, pinnedPrices(setOf("bitcoin"), listOf(old))!!.savedAtMillis)
-        assertEquals(101.0, pinnedPrices(setOf("bitcoin"), listOf(old, newer))!!.coins.single().currentPrice, 0.0)
+        assertEquals(7L, savedPricesOf(setOf("bitcoin"), listOf(old))!!.savedAtMillis)
+        assertEquals(101.0, savedPricesOf(setOf("bitcoin"), listOf(old, newer))!!.coins.single().currentPrice, 0.0)
     }
 }

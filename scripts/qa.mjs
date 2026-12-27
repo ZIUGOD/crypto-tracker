@@ -5,6 +5,8 @@
 //   node scripts/qa.mjs open              the app from a cold start
 //   node scripts/qa.mjs dump              every text on screen with its bounds
 //   node scripts/qa.mjs tap TEXT...       taps each text in turn
+//   node scripts/qa.mjs hold TEXT|X,Y DX NAME   long press, slide by DX pixels, screenshot, release
+//   node scripts/qa.mjs swipe up | down   scrolls the list
 //   node scripts/qa.mjs shot NAME         a screenshot in app/build/qa
 //   node scripts/qa.mjs tabs NAME         a screenshot of each tab, in any language
 //   node scripts/qa.mjs narrow | normal   320 dp with 130% text, or back
@@ -75,19 +77,20 @@ const commands = {
     const output = openSync(log, "w");
     const wanted = tasks.length ? tasks : DEFAULT_TASKS;
     const started = Date.now();
-    const gradle = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
-    const { status } = spawnSync(gradle, [...wanted.map((t) => `:app:${t}`), "--parallel", "--continue", "--console=plain", "-q"],
-      { stdio: ["ignore", output, output], shell: process.platform === "win32" });
+    const gradle = process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew";
+    const { status } = spawnSync([gradle, ...wanted.map((t) => `:app:${t}`), "--parallel --continue --console=plain -q"].join(" "),
+      { stdio: ["ignore", output, output], shell: true });
     console.log(`Gradle: exit ${status}, ${Math.round((Date.now() - started) / 1000)} s, log in ${log}`);
     if (status !== 0) console.log(readFileSync(log, "utf8").split("\n").filter((l) => /^e: |FAILED|went wrong|error:/.test(l)).slice(0, 15).join("\n"));
+    // Gradle keeps reports that are still right, but after a failure an old one would pass for the result of this build.
+    const isOfThisBuild = (file) => existsSync(file) && (status === 0 || statSync(file).mtimeMs >= started);
     if (wanted.includes("testDebugUnitTest") && existsSync(TESTS)) {
-      const reports = readdirSync(TESTS).filter((f) => f.endsWith(".xml")).map((f) => readFileSync(join(TESTS, f), "utf8"));
+      const reports = readdirSync(TESTS).filter((f) => f.endsWith(".xml") && isOfThisBuild(join(TESTS, f))).map((f) => readFileSync(join(TESTS, f), "utf8"));
       const { total, failures } = testSummary(reports);
       console.log(`Tests: ${total}, ${failures.length} failed${failures.map((f) => `\n  ${f}`).join("")}`);
     }
-    if (wanted.includes("lintDebug") && existsSync(LINT)) console.log(`Lint errors: ${(readFileSync(LINT, "utf8").match(/severity="(Error|Fatal)"/g) ?? []).length}`);
-    // An old file would pass for the result of this build.
-    for (const file of [APK, BUNDLE]) if (existsSync(file) && statSync(file).mtimeMs >= started) console.log(`${file}: ${(statSync(file).size / 1024 / 1024).toFixed(1)} MB`);
+    if (wanted.includes("lintDebug") && isOfThisBuild(LINT)) console.log(`Lint errors: ${(readFileSync(LINT, "utf8").match(/severity="(Error|Fatal)"/g) ?? []).length}`);
+    for (const [task, file] of [["assembleRelease", APK], ["bundleRelease", BUNDLE]]) if (wanted.includes(task) && isOfThisBuild(file)) console.log(`${file}: ${(statSync(file).size / 1024 / 1024).toFixed(1)} MB`);
     process.exitCode = status ?? 1;
   },
   async start() {
@@ -115,6 +118,19 @@ const commands = {
       shell(`input tap ${centerOf(node.bounds).join(" ")}`);
       await wait(1500);
     }
+  },
+  /** Holds a finger on [text] or at x,y, moves it sideways and takes a screenshot before letting go. */
+  async hold([target, dx = "0", name = "hold"]) {
+    const [x, y] = /^\d+,\d+$/.test(target) ? target.split(",").map(Number) : centerOf(findText(screen(), target).bounds);
+    shell(`input motionevent DOWN ${x} ${y}`);
+    await wait(900);
+    if (Number(dx)) shell(`input motionevent MOVE ${x + Number(dx)} ${y}`);
+    await wait(400);
+    shot(name);
+    shell(`input motionevent UP ${x + Number(dx)} ${y}`);
+  },
+  swipe([direction = "up"]) {
+    shell(`input swipe 540 ${direction === "up" ? "1700 540 700" : "700 540 1700"} 300`);
   },
   shot: ([name]) => shot(name),
   async tabs([name]) {

@@ -8,7 +8,7 @@ import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.notification.PinnedCoinsStore
 import com.example.crypto_tracker.notification.PriceNotifier
-import com.example.crypto_tracker.notification.pinnedPrices
+import com.example.crypto_tracker.notification.savedPricesOf
 import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -102,7 +102,7 @@ internal class LivePriceUpdater(
     }
 
     private fun prices(): CachedCoins? =
-        pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() }, ::livePriceOf)
+        savedPricesOf(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() }, live = ::livePriceOf)
 
     private fun livePriceOf(coin: CryptoCoin): Pair<CryptoCoin, Long>? {
         val rate = if (coin.currency == PriceCurrency.USD) 1.0 else usdRate?.takeIf { it.first == coin.currency }?.second

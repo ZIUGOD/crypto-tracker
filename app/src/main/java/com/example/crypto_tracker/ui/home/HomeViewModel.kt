@@ -23,6 +23,8 @@ import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.connectionState
 import com.example.crypto_tracker.portfolio.PortfolioStore
+import com.example.crypto_tracker.notification.BatteryReminder
+import com.example.crypto_tracker.notification.BatteryReminderStore
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.NotificationPromptStore
@@ -105,6 +107,9 @@ sealed interface LongChart {
 sealed interface HomeEvent {
     data class PinLimitReached(val max: Int) : HomeEvent
     data class PinChanged(val pinned: Boolean) : HomeEvent
+
+    /** The user just gave a star for the first time: say what it is for. */
+    data object FirstFavorite : HomeEvent
 }
 
 /** What the Home screen has to ask the user about notifications right now. */
@@ -156,8 +161,9 @@ class HomeViewModel(
     private val currency: () -> PriceCurrency = { PriceCurrency.Default },
     /** The state of the connection now, then its changes. */
     private val isOnline: Flow<Boolean> = emptyFlow(),
-    /** Shows the pinned coins from the saved prices, so it is told when either changes. */
+    /** Shows the favorite coins from the saved prices, so it is told when either changes. */
     private val widget: PriceWidget = PriceWidget.None,
+    private val batteryReminder: BatteryReminderStore = BatteryReminderStore.None,
     private val favoriteStore: FavoriteCoinsStore = InMemoryFavorites(),
     /** The coins the user has: listed and priced whatever their rank. */
     private val portfolio: PortfolioStore = PortfolioStore(),
@@ -375,11 +381,16 @@ class HomeViewModel(
         val changed = if (coinId in current) current - coinId else current + coinId
         _favoriteCoinIds.value = changed
         favoriteStore.save(changed)
+        widget.onCoinsChanged()
+        if (coinId in changed && favoriteStore.takeHint()) _events.tryEmit(HomeEvent.FirstFavorite)
     }
 
-    /** Up to version 1.11 there were only pinned coins; the first start after it makes them favorites too, once. */
-    private fun storedFavorites(): Set<String> =
-        favoriteStore.load() ?: pinnedStore.getSelectedCoinIds().also(favoriteStore::save)
+    /**
+     * Up to version 1.11 there were only pinned coins; the first start after it makes them favorites too, once. On a
+     * new installation nothing is saved yet, and [chooseDefaultCoins] does it.
+     */
+    private fun storedFavorites(): Set<String> = favoriteStore.load()
+        ?: if (pinnedStore.hasSelection()) pinnedStore.getSelectedCoinIds().also(favoriteStore::save) else emptySet()
 
     /** The ranking does not bring these, so they are asked for by id. The others come with it, without a chart. */
     private fun ownCoinsOutsideTheRanking(): Set<String> = (_favoriteCoinIds.value + heldCoinIds()).filterTo(HashSet()) {
@@ -455,11 +466,17 @@ class HomeViewModel(
     /** Once per session, and only when there is a fixed notification to lose. */
     private fun warnAboutBattery() {
         val shown = _notifications.value
-        if (!AppConfig.Notifications.REMIND_BATTERY_ON_LAUNCH || batteryPromptHandled || !isBatteryOptimized) return
+        if (batteryPromptHandled || !isBatteryOptimized || !batteryReminder.isDue()) return
         if (shown.blocked || shown.prompt != NotificationPrompt.NONE || _pinnedCoinIds.value.isEmpty()) return
         if (notificationSettings.getMode() != NotificationMode.FIXED) return
         batteryPromptHandled = true
+        batteryReminder.markShown()
         _notifications.update { it.copy(prompt = NotificationPrompt.BATTERY) }
+    }
+
+    fun refuseBatteryPrompt() {
+        batteryReminder.markRefused()
+        dismissNotificationPrompt()
     }
 
     /** The system permission dialog is about to be opened. */
@@ -503,8 +520,6 @@ class HomeViewModel(
         pinnedStore.setSelectedCoinIds(coinIds)
         priceSync.setEnabled(coinIds.isNotEmpty())
         (_uiState.value as? HomeUiState.Success)?.let { updateNotification(it, coinIds) }
-        widget.update()
-        warnAboutBattery()
     }
 
     /**
@@ -538,17 +553,27 @@ class HomeViewModel(
         val loaded = HomeUiState.Success(coins, timeLabel(fetchedAt), fetchedAtMillis = fetchedAt)
         _uiState.value = loaded
         if (!pinnedStore.hasSelection() && coins.isNotEmpty()) {
-            pinDefaultCoins(coins)
+            chooseDefaultCoins(coins)
         } else {
             updateNotification(loaded, _pinnedCoinIds.value)
-            widget.update()
         }
+        widget.update()
     }
 
-    /** First launch: starts with the top-ranked coin(s) pinned; the user is free to unpin them. */
-    private fun pinDefaultCoins(coins: List<CryptoCoin>) {
+    /**
+     * First launch: starts with the top-ranked coin(s) pinned and starred, so the notification and the widget have
+     * something to show; the user is free to change either.
+     */
+    private fun chooseDefaultCoins(coins: List<CryptoCoin>) {
         val top = coins.sortedByRank().take(AppConfig.Notifications.DEFAULT_PINNED_TOP_COINS)
-        savePinned(top.mapTo(LinkedHashSet()) { it.id })
+        val ids = top.mapTo(LinkedHashSet()) { it.id }
+        // Before the pins: a star the user gave while the first list loaded stays.
+        if (favoriteStore.load() == null) {
+            _favoriteCoinIds.value = ids
+            favoriteStore.save(ids)
+            widget.onCoinsChanged()
+        }
+        savePinned(ids)
         top.forEach { loadPinnedChart(it.id) }
     }
 
@@ -604,6 +629,7 @@ class HomeViewModel(
                     currency = CurrencyPreferences(app)::getCurrency,
                     isOnline = connectionState(app),
                     widget = AndroidPriceWidget(app),
+                    batteryReminder = BatteryReminder(app),
                     favoriteStore = FavoritePreferences(app),
                     portfolio = PortfolioStore.shared(app)
                 )

@@ -32,14 +32,16 @@
 - **A notification your way.** Keep it fixed in the status bar (default, refreshed every minute while the
   screen is on), or switch to a periodic one every 30 minutes to 12 hours. The background check runs
   only while a coin is pinned.
-- **Home-screen widget** with the pinned coins, their price and 24 h change.
+- **Home-screen widget** with your favorite coins, their price and 24 h change. It updates by itself about every 15
+  minutes, with or without the notification.
 - **Price alerts.** Choose a price for a coin and get one notification, with sound, when it is reached. Checked
   about every 15 minutes, also with the app closed; pinned coins, usually every minute while the fixed
   notification is on and the screen is lit.
 - **Alert of big moves.** Know when a pinned coin rises or falls 5% in 24 hours, or any percentage you choose. Off by
   default, at most once a day per coin.
 - **Daily summary.** One silent notification a day with your pinned coins, at the time you choose. Off by default.
-- **Favorites.** Mark any number of coins with a star and list only those.
+- **Favorites.** Mark any number of coins with a star to list only those and see them in the widget.
+- **Fear & Greed index** of the market, by alternative.me.
 - **Share a coin** as a picture with its price and chart.
 - **Price charts of 24 hours, 7 and 30 days** and market stats in each coin's details, with text you can select and copy.
 - **Converter** in each coin's details, from coins to money and back.

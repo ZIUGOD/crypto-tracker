@@ -9,8 +9,12 @@ import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.portfolio.PortfolioStore
+import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
+import com.example.crypto_tracker.data.preferences.FavoritePreferences
 import com.example.crypto_tracker.data.preferences.InMemoryFavorites
+import com.example.crypto_tracker.widget.PriceWidget
 import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.notification.BatteryReminderStore
 import com.example.crypto_tracker.notification.NotificationPromptStore
 import com.example.crypto_tracker.notification.PinnedCoinsStore
 import com.example.crypto_tracker.notification.InMemoryNotificationSettings
@@ -316,7 +320,7 @@ class HomeViewModelTest {
 
     @Test
     fun optimizedBattery_isExplainedOncePerSession_andSurvivesARotation() {
-        val vm = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        val vm = viewModelWithBattery()
         fun resume(optimized: Boolean) {
             vm.onNotificationAccessChecked(blocked = false, canRequestPermission = false)
             vm.onBatteryChecked(optimized)
@@ -333,22 +337,57 @@ class HomeViewModelTest {
         vm.viewModelScope.cancel()
     }
 
+    private class FakeBatteryReminder(var due: Boolean = true) : BatteryReminderStore {
+        var shown = 0
+        var refused = 0
+        override fun isDue() = due
+        override fun markShown() { shown++ }
+        override fun markRefused() { refused++ }
+    }
+
+    private fun viewModelWithBattery(
+        reminder: BatteryReminderStore = FakeBatteryReminder(),
+        pinned: Set<String> = setOf("coin1"),
+        mode: NotificationMode = NotificationMode.FIXED
+    ) = HomeViewModel(
+        repository, FakeStore(pinned), notifier, appActive,
+        promptStore = FakePromptStore(requested = true),
+        notificationSettings = InMemoryNotificationSettings(mode),
+        batteryReminder = reminder
+    )
+
+    @Test
+    fun optimizedBattery_isNotMentionedWhileTheNotificationNeverStopped() {
+        val reminder = FakeBatteryReminder(due = false)
+        val vm = viewModelWithBattery(reminder)
+        vm.onNotificationAccessChecked(blocked = false, canRequestPermission = false)
+        vm.onBatteryChecked(optimized = true)
+
+        assertEquals(NotificationPrompt.NONE, vm.notifications.value.prompt)
+        assertEquals(0, reminder.shown)
+
+        reminder.due = true
+        vm.onBatteryChecked(optimized = true)
+        assertEquals(NotificationPrompt.BATTERY, vm.notifications.value.prompt)
+        vm.refuseBatteryPrompt()
+        assertEquals(NotificationPrompt.NONE, vm.notifications.value.prompt)
+        assertEquals(1 to 1, reminder.shown to reminder.refused)
+        vm.viewModelScope.cancel()
+    }
+
     @Test
     fun optimizedBattery_isNotMentionedWithoutAFixedNotificationToLose() {
-        val nothingPinned = viewModelWithPrompts(FakePromptStore())
+        val nothingPinned = viewModelWithBattery(pinned = emptySet())
         nothingPinned.onBatteryChecked(optimized = true)
         assertEquals(NotificationPrompt.NONE, nothingPinned.notifications.value.prompt)
         nothingPinned.viewModelScope.cancel()
 
-        val periodic = HomeViewModel(
-            repository, FakeStore(setOf("coin1")), notifier, appActive,
-            notificationSettings = InMemoryNotificationSettings(NotificationMode.PERIODIC)
-        )
+        val periodic = viewModelWithBattery(mode = NotificationMode.PERIODIC)
         periodic.onBatteryChecked(optimized = true)
         assertEquals(NotificationPrompt.NONE, periodic.notifications.value.prompt)
         periodic.viewModelScope.cancel()
 
-        val blocked = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        val blocked = viewModelWithBattery()
         blocked.onNotificationAccessChecked(blocked = true, canRequestPermission = false)
         blocked.onBatteryChecked(optimized = true)
         assertEquals("one question at a time", NotificationPrompt.REMINDER, blocked.notifications.value.prompt)
@@ -357,7 +396,7 @@ class HomeViewModelTest {
 
     @Test
     fun optimizationTurnedOff_closesTheExplanation() {
-        val vm = viewModelWithPrompts(FakePromptStore(requested = true), pinned = setOf("coin1"))
+        val vm = viewModelWithBattery()
         vm.onBatteryChecked(optimized = true)
         vm.onBatteryChecked(optimized = false)
 
@@ -979,12 +1018,45 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun theCoinPinnedOnTheFirstLaunch_isNotMadeAFavorite() = runTest(dispatcher) {
-        val vm = HomeViewModel(repository, FakeStore(initial = null), notifier, appActive)
+    fun theFirstLaunch_pinsAndStarsTheTopCoin_andEachGoesItsOwnWay() = runTest(dispatcher) {
+        val favorites = InMemoryFavorites()
+        val vm = HomeViewModel(repository, FakeStore(initial = null), notifier, appActive, favoriteStore = favorites)
         vm.settle()
 
         assertEquals(setOf("coin1"), vm.pinnedCoinIds.value)
-        assertTrue(vm.favoriteCoinIds.value.isEmpty())
+        assertEquals(setOf("coin1"), vm.favoriteCoinIds.value)
+        assertEquals(setOf("coin1"), favorites.load())
+
+        vm.togglePinned("coin1")
+        assertEquals("the star stays without the bell", setOf("coin1"), vm.favoriteCoinIds.value)
+        vm.togglePinned("coin2")
+        assertEquals("a bell gives no star", setOf("coin1"), vm.favoriteCoinIds.value)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun aStarTellsTheWidget_andExplainsItselfOnce() = runTest(dispatcher) {
+        var changes = 0
+        val widget = object : PriceWidget {
+            override fun isPlaced() = true
+            override fun update() = Unit
+            override fun onCoinsChanged() { changes++ }
+        }
+        val vm = HomeViewModel(
+            repository, FakeStore(), notifier, appActive, favoriteStore = FavoritePreferences(FakeSharedPreferences()), widget = widget
+        )
+        val events = mutableListOf<HomeEvent>()
+        val collecting = launch { vm.events.collect { events += it } }
+        vm.settle()
+
+        vm.toggleFavorite("coin1")
+        vm.toggleFavorite("coin2")
+        vm.toggleFavorite("coin2")
+        vm.settle()
+
+        assertEquals(3, changes)
+        assertEquals(listOf<HomeEvent>(HomeEvent.FirstFavorite), events)
+        collecting.cancel()
         vm.viewModelScope.cancel()
     }
 

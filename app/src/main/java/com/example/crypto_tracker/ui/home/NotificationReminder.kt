@@ -58,7 +58,8 @@ internal fun rememberNotificationEnabler(
     onBatteryChecked: (optimized: Boolean) -> Unit,
     onPermissionRequested: () -> Unit,
     onPermissionAnswered: () -> Unit,
-    onDismissPrompt: () -> Unit
+    onDismissPrompt: () -> Unit,
+    onBatteryRefused: () -> Unit
 ): () -> Unit {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -113,7 +114,7 @@ internal fun rememberNotificationEnabler(
                 onDismissPrompt()
                 openBatterySettings(context)
             },
-            onDismiss = onDismissPrompt
+            onDismiss = onBatteryRefused
         )
     }
 

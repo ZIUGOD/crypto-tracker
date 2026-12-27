@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.live.LivePriceService
+import com.example.crypto_tracker.widget.WidgetSync
 import java.util.concurrent.TimeUnit
 
 /**
@@ -67,6 +68,7 @@ class WorkManagerPriceSync(
 
     /** Runs the sync once, as soon as there is a network. Takes the place of one that failed and is waiting to retry. */
     override fun refreshNow() {
+        if (NotificationPreferences(app).getSelectedCoinIds().isEmpty()) return
         if (LivePriceService.update(app)) return
         val request = OneTimeWorkRequestBuilder<CryptoPriceWorker>().setConstraints(needsNetwork).build()
         workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
@@ -80,9 +82,10 @@ class WorkManagerPriceSync(
 internal fun CoroutineWorker.retryOrWaitForNextRun(): ListenableWorker.Result =
     if (runAttemptCount < AppConfig.Timing.MAX_SYNC_RETRIES) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
 
-/** Receives the notification's Refresh action. */
+/** Receives the Refresh action of the notification and of the widget. */
 class PriceRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        WidgetSync(context).refreshNow()
         WorkManagerPriceSync(context).refreshNow()
     }
 }

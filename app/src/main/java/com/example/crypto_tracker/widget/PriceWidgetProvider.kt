@@ -9,10 +9,11 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.data.preferences.FavoritePreferences
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
+import com.example.crypto_tracker.data.repository.widgetCoinCache
 import com.example.crypto_tracker.notification.CoinLogos
-import com.example.crypto_tracker.notification.NotificationPreferences
-import com.example.crypto_tracker.notification.pinnedPrices
+import com.example.crypto_tracker.notification.savedPricesOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +25,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Told by Android when a widget is placed or resized, the phone restarts or the app is updated. */
 class PriceWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = redraw(context)
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        // The saved prices may be hours old by now, and the schedule may not exist yet.
+        WidgetSync(context).apply {
+            update()
+            refreshNow()
+        }
+        redraw(context)
+    }
+
+    override fun onDisabled(context: Context) = WidgetSync(context).update()
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         redraw(context)
@@ -47,13 +57,22 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
 
     /** Null on devices without widgets. */
     private val manager: AppWidgetManager? = AppWidgetManager.getInstance(app)
-    private val pinnedStore = NotificationPreferences(app)
-    private val caches = listOf(CoinCachePreferences(app), pinnedCoinCache(app))
+    private val favorites = FavoritePreferences(app)
+
+    // Also the prices of the pinned coins: those that have a star too may be newer there.
+    private val caches = listOf(CoinCachePreferences(app), widgetCoinCache(app), pinnedCoinCache(app))
 
     override fun isPlaced(): Boolean = placedIds().isNotEmpty()
 
     override fun update() {
         scope.launch { updateAndWait() }
+    }
+
+    override fun refreshPrices() = WidgetSync(app).refreshNow()
+
+    override fun onCoinsChanged() {
+        WidgetSync(app).update()
+        update()
     }
 
     override suspend fun updateAndWait() = withContext(Dispatchers.Default) {
@@ -74,7 +93,7 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
         manager?.getAppWidgetIds(ComponentName(app, PriceWidgetProvider::class.java)) ?: IntArray(0)
 
     private fun savedPrices(): CachedCoins? =
-        pinnedPrices(pinnedStore.getSelectedCoinIds(), caches.mapNotNull { it.load() })
+        savedPricesOf(favorites.load().orEmpty(), caches.mapNotNull { it.load() }, AppConfig.Widget.MAX_COINS)
 
     private companion object {
         // Shared by every instance (screens, worker and provider), as they all draw the same widgets.

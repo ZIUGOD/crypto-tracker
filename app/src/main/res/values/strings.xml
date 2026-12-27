@@ -28,6 +28,13 @@
     <string name="home_search_clear">Clear search</string>
     <string name="home_only_pinned">Show only pinned coins</string>
     <string name="home_only_favorites">Show only favorite coins</string>
+    <string name="home_favorites_hint">Coins with a star appear in the home-screen widget</string>
+    <string name="fear_greed_line">Fear &amp; Greed %1$d · %2$s</string>
+    <string name="fear_greed_extreme_fear">Extreme fear</string>
+    <string name="fear_greed_fear">Fear</string>
+    <string name="fear_greed_neutral">Neutral</string>
+    <string name="fear_greed_greed">Greed</string>
+    <string name="fear_greed_extreme_greed">Extreme greed</string>
     <string name="home_search_empty">No coin found among the top %1$d</string>
 
     <!-- Coin card -->
@@ -37,6 +44,7 @@
     <string name="coin_chart_title_7d">Last 7 days</string>
     <string name="coin_chart_title_30d">Last 30 days</string>
     <string name="coin_chart_start">24h earlier</string>
+    <string name="coin_chart_hours_earlier">≈ %1$dh earlier</string>
     <string name="coin_chart_start_7d">7 days earlier</string>
     <string name="coin_chart_start_30d">30 days earlier</string>
     <string name="coin_chart_end">Latest</string>
@@ -107,7 +115,7 @@
     <string name="notification_group_news">News</string>
     <string name="notification_action_refresh">Refresh</string>
     <string name="notification_loading">Updating prices…</string>
-    <string name="battery_alert_title">The notification may stop updating</string>
+    <string name="battery_alert_title">The notification stopped updating</string>
     <string name="battery_alert_body">Android is optimizing this app\'s battery use and may stop it in the background. For the fixed notification to keep updating every %1$d min, turn this off: in the settings that open, tap “Allow background usage”, if it is there, and choose “Unrestricted”.</string>
     <string name="battery_open_settings">Open settings</string>
     <string name="notifications_off_title">Notifications are off</string>
@@ -284,9 +292,9 @@
     <string name="welcome_close">Close</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_name">Pinned coins</string>
-    <string name="widget_description">Prices of the coins you pinned, with the change of the last 24 hours</string>
-    <string name="widget_empty">Open the app and pin a coin to see its price here</string>
+    <string name="widget_name">Favorite coins</string>
+    <string name="widget_description">Prices of the coins with a star, with the change of the last 24 hours</string>
+    <string name="widget_empty">Open the app and give a coin a star to see its price here</string>
     <string name="widget_time_description">Prices from %1$s</string>
     <!-- Made-up figures of the preview in the widget picker -->
     <string name="widget_sample_symbol_1" translatable="false">BTC</string>

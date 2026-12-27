@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
 import kotlin.math.roundToInt
 
@@ -83,6 +85,8 @@ internal fun CoinList(
     loadingChartId: String?,
     longCharts: Map<String, LongChart>,
     actions: CoinListActions,
+    topRequests: Int,
+    fearGreed: FearGreed?,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
     val coins = remember(state.coins, filter, ownCoinIds) { filter.applyTo(state.coins, ownCoinIds) }
@@ -107,6 +111,15 @@ internal fun CoinList(
         shownFilter = filter
         bar.show()
         listState.scrollToItem(0)
+    }
+
+    // Those made before this list was on screen are not for it.
+    var handledTopRequests by remember { mutableIntStateOf(topRequests) }
+    LaunchedEffect(topRequests) {
+        if (topRequests == handledTopRequests) return@LaunchedEffect
+        handledTopRequests = topRequests
+        bar.show()
+        listState.animateScrollToItem(0)
     }
 
     // Only at rest: nothing is worked out while the list moves.
@@ -159,22 +172,26 @@ internal fun CoinList(
             }
         }
         if (coins.isEmpty()) NothingFound(Modifier.padding(top = barHeight))
-        CoinSearchBar(
-            filter = filter,
-            groups = CoinGroup.entries.filter {
-                when (it) {
-                    CoinGroup.FAVORITES -> favoriteCoinIds.isNotEmpty()
-                    CoinGroup.PINNED -> pinnedCoinIds.isNotEmpty()
-                }
-            },
-            onSearch = actions.onSearch,
-            onToggleOnly = actions.onToggleOnly,
+        Column(
             modifier = Modifier
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }
                 .background(MaterialTheme.colorScheme.background)
-                .padding(vertical = 8.dp)
-        )
+        ) {
+            if (fearGreed != null) FearGreedLine(fearGreed)
+            CoinSearchBar(
+                filter = filter,
+                groups = CoinGroup.entries.filter {
+                    when (it) {
+                        CoinGroup.FAVORITES -> favoriteCoinIds.isNotEmpty()
+                        CoinGroup.PINNED -> pinnedCoinIds.isNotEmpty()
+                    }
+                },
+                onSearch = actions.onSearch,
+                onToggleOnly = actions.onToggleOnly,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
         AnimatedVisibility(
             visible = state.isStale,
             modifier = Modifier
