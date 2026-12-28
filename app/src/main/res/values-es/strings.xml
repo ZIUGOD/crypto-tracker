@@ -82,13 +82,44 @@
     <string name="portfolio_gain">Variación desde la compra</string>
     <string name="portfolio_gain_partial">Variación desde la compra, de las monedas con precio de compra en %1$s</string>
     <string name="portfolio_without_price">Fuera del total, sin precio ahora: %1$s</string>
-    <string name="portfolio_note">Solo lo que escribes aquí, para tu referencia. Se queda en este teléfono y en su copia de seguridad de Android.</string>
+    <string name="portfolio_note">Solo lo que escribes o importas aquí, para tu referencia. Se queda en este teléfono y en su copia de seguridad de Android.</string>
     <string name="portfolio_amount">Cantidad de %1$s</string>
     <string name="portfolio_worth">Vale %1$s ahora</string>
+    <string name="portfolio_average">Precio medio: %1$s</string>
     <string name="portfolio_average_price">Precio medio pagado, en %1$s</string>
     <string name="portfolio_average_price_hint">Opcional: por moneda, para ver la variación</string>
     <string name="portfolio_invalid">Escribe un número válido</string>
 
+    <!-- Bitcoin history imported from the Phoenix wallet -->
+    <string name="wallet_share_label">Importar a la cartera</string>
+    <string name="wallet_title">Historial de Phoenix</string>
+    <string name="wallet_import">Importar de Phoenix</string>
+    <string name="wallet_pick_file">Importar un archivo más nuevo</string>
+    <string name="wallet_back">Volver</string>
+    <string name="wallet_balance">Bitcoin</string>
+    <string name="wallet_average">Precio medio pagado, en %1$s</string>
+    <string name="wallet_without_price">Compras sin precio conocido, fuera de la media: %1$d</string>
+    <string name="wallet_incomplete">Salió más de lo que entró. En Phoenix, exporta el historial desde el primer pago.</string>
+    <string name="wallet_check_balance">Compruébalo: el saldo en Phoenix debe ser %1$s BTC.</string>
+    <string name="wallet_purchase">Compra</string>
+    <string name="wallet_transfer">Entre mis carteras</string>
+    <string name="wallet_sent">Enviado</string>
+    <string name="wallet_edit">Editar pago</string>
+    <string name="wallet_price_missing">Sin precio: toca para escribirlo</string>
+    <string name="wallet_note">Lo que recibiste cuenta como compra, al precio que Phoenix anotó ese día. Toca una para escribir lo que pagaste de verdad. Todo se queda en este teléfono y en su copia de seguridad de Android.</string>
+    <string name="wallet_remove">Quitar historial</string>
+    <string name="wallet_remove_body">Esto quita los pagos importados, lo que anotaste en ellos y el bitcoin de esta cartera. Phoenix no se ve afectada.</string>
+    <string name="wallet_remove_confirm">Quitar</string>
+    <string name="wallet_error_format">Este archivo no es un historial de pagos de Phoenix. En Phoenix, abre los ajustes, exporta los pagos en CSV y comparte el archivo con esta app.</string>
+    <string name="wallet_error_empty">Este archivo no tiene pagos.</string>
+    <string name="wallet_error_unreadable">No se pudo abrir el archivo. Prueba a exportarlo de nuevo.</string>
+    <string name="wallet_new_payments">Pagos nuevos: %1$d</string>
+    <string name="wallet_replaces">Esto sustituye el bitcoin que escribiste a mano.</string>
+    <string name="wallet_ok">OK</string>
+    <string name="wallet_is_transfer">Movido entre mis propias carteras</string>
+    <string name="wallet_paid">Total pagado, en %1$s</string>
+    <string name="wallet_paid_hint">Déjalo vacío para usar %1$s</string>
+    <string name="wallet_edit_in_portfolio">Esta cantidad viene de tu historial de Phoenix. Puedes cambiarla en la pestaña Cartera.</string>
 
     <!-- Coin summaries -->
     <string name="coin_desc_bitcoin">Bitcoin (BTC) es la primera moneda digital descentralizada entre pares del mundo, creada para servir como reserva de valor y oro digital.</string>

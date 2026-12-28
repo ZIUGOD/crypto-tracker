@@ -46,6 +46,15 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The payment history the Phoenix wallet shares, for the portfolio (ui/wallet). -->
+            <intent-filter android:label="@string/wallet_share_label">
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+            </intent-filter>
         </activity>
 
         <!-- Target of the notification's Refresh action; only this app can send to it. -->

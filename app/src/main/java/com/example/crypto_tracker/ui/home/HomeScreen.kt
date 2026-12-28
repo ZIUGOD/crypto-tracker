@@ -53,6 +53,8 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.wallet.FromWalletDialog
+import com.example.crypto_tracker.ui.wallet.WalletViewModel
 import com.example.crypto_tracker.ui.portfolio.newHolding
 import kotlinx.coroutines.launch
 
@@ -70,7 +72,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
-    summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory)
+    summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory),
+    walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
     val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
     val fearGreed by summaryViewModel.index.collectAsStateWithLifecycle()
@@ -85,6 +88,7 @@ fun HomeScreen(
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
     val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
+    val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
     val holdings by portfolioViewModel.holdings.collectAsStateWithLifecycle()
     val heldCoinIds = remember(holdings) { holdings.mapTo(HashSet()) { it.coinId } }
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -182,7 +186,8 @@ fun HomeScreen(
     }
 
     (uiState as? HomeUiState.Success)?.coins?.find { it.id == editedCoinId }?.let { coin ->
-        HoldingDialog(
+        if (coin.id == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) FromWalletDialog(onDismiss = { editedCoinId = null })
+        else HoldingDialog(
             holding = holdings.find { it.coinId == coin.id } ?: newHolding(coin),
             coin = coin,
             onSave = {

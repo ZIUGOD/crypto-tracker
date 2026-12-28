@@ -1,5 +1,7 @@
 package com.example.crypto_tracker.ui.portfolio
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,31 +61,82 @@ import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.wallet.WalletImportDialog
+import com.example.crypto_tracker.ui.wallet.WalletScreen
+import com.example.crypto_tracker.ui.wallet.WalletViewModel
 
-/** What the user has, at the prices of the Home screen, which [homeViewModel] keeps up to date on this tab too. */
+/**
+ * What the user has, at the prices of the Home screen, which [homeViewModel] keeps up to date on this tab too.
+ *
+ * @param sharedFile Address of a wallet history to import right away, or null.
+ */
 @Composable
 fun PortfolioScreen(
     onChooseCoin: () -> Unit,
     modifier: Modifier = Modifier,
+    sharedFile: String? = null,
+    onSharedFileRead: () -> Unit = {},
     homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
-    viewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory)
+    viewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
+    walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
     val holdings by viewModel.holdings.collectAsStateWithLifecycle()
     val market by homeViewModel.uiState.collectAsStateWithLifecycle()
     val prices = market as? HomeUiState.Success
     val summary = remember(holdings, prices?.coins) { summaryOf(holdings, prices?.coins.orEmpty()) }
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
+    val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
+    val walletImport by walletViewModel.import.collectAsStateWithLifecycle()
+    var showWallet by rememberSaveable { mutableStateOf(false) }
+    // Any type: file managers do not agree on the one of a CSV. The content decides.
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) walletViewModel.read(uri.toString())
+    }
+    val pickFile = { filePicker.launch(arrayOf("*/*")) }
+
+    LaunchedEffect(sharedFile) {
+        if (sharedFile != null) {
+            walletViewModel.read(sharedFile)
+            onSharedFileRead()
+        }
+    }
 
     // After a change of currency in Settings, the same as on the Home screen.
     LifecycleResumeEffect(homeViewModel) {
         homeViewModel.onScreenShown()
+        walletViewModel.refresh()
         onPauseOrDispose {}
     }
 
-    Column(modifier = modifier.fillMaxSize().padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)) {
+    WalletImportDialog(walletImport, onAccept = walletViewModel::accept, onDismiss = walletViewModel::dismissImport)
+
+    val screenModifier = modifier.fillMaxSize().padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+    if (showWallet && walletEntries.isNotEmpty()) {
+        WalletScreen(
+            entries = walletEntries,
+            currency = holdings.find { it.coinId == WalletViewModel.BITCOIN_ID }?.currency ?: summary.currency,
+            onBack = { showWallet = false },
+            onPickFile = pickFile,
+            onUpdate = walletViewModel::update,
+            onRemoveAll = {
+                showWallet = false
+                walletViewModel.removeAll()
+            },
+            modifier = screenModifier
+        )
+        return
+    }
+
+    val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = pickFile)
+    Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
-        if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin)
-        else PortfolioContent(summary, savedAt = prices?.takeIf { it.isStale }?.lastUpdated, onEdit = { editedCoinId = it })
+        if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin, walletAction)
+        else PortfolioContent(
+            summary,
+            savedAt = prices?.takeIf { it.isStale }?.lastUpdated,
+            walletAction = walletAction,
+            onEdit = { if (it == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) showWallet = true else editedCoinId = it }
+        )
     }
 
     summary.items.find { it.holding.coinId == editedCoinId }?.let { item ->
@@ -101,9 +156,19 @@ fun PortfolioScreen(
     }
 }
 
+private class WalletAction(val hasHistory: Boolean, val onOpen: () -> Unit, val onImport: () -> Unit)
+
+/** Opens the imported history or, without one, imports it. */
+@Composable
+private fun WalletButton(action: WalletAction) {
+    TextButton(onClick = if (action.hasHistory) action.onOpen else action.onImport) {
+        Text(stringResource(if (action.hasHistory) R.string.wallet_title else R.string.wallet_import))
+    }
+}
+
 /** @param savedAt Time of the prices when they are old ones. */
 @Composable
-private fun PortfolioContent(summary: PortfolioSummary, savedAt: String?, onEdit: (String) -> Unit) {
+private fun PortfolioContent(summary: PortfolioSummary, savedAt: String?, walletAction: WalletAction, onEdit: (String) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
@@ -113,6 +178,7 @@ private fun PortfolioContent(summary: PortfolioSummary, savedAt: String?, onEdit
         itemsIndexed(summary.items, key = { _, item -> item.holding.coinId }) { index, item ->
             GroupCard(shape = groupedShape(index, summary.items.size)) { HoldingRow(item, onClick = { onEdit(item.holding.coinId) }) }
         }
+        item(key = "wallet") { WalletButton(walletAction) }
         item(key = "note") { Footnote(stringResource(R.string.portfolio_note)) }
     }
 }
@@ -198,6 +264,7 @@ private fun HoldingRow(item: HoldingValue, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            holding.averagePrice?.let { Note(stringResource(R.string.portfolio_average, formatSmartPrice(it, holding.currency, locale))) }
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
@@ -213,7 +280,7 @@ private fun HoldingRow(item: HoldingValue, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EmptyPortfolio(onChooseCoin: () -> Unit) {
+private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -235,5 +302,6 @@ private fun EmptyPortfolio(onChooseCoin: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Button(onClick = onChooseCoin) { Text(stringResource(R.string.portfolio_choose_coin)) }
+        WalletButton(walletAction)
     }
 }

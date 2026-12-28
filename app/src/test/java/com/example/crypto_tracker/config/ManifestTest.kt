@@ -25,6 +25,15 @@ class ManifestTest {
     }
 
     @Test
+    fun aWalletHistoryCanBeSharedWithTheApp() {
+        // Android's own name for the type of a .csv differs from the one the Phoenix wallet uses.
+        val manifest = File("src/main/AndroidManifest.xml").readText()
+        assertTrue(manifest.contains("""<action android:name="android.intent.action.SEND" />"""))
+        assertTrue(manifest.contains("""<data android:mimeType="text/csv" />"""))
+        assertTrue(manifest.contains("""<data android:mimeType="text/comma-separated-values" />"""))
+    }
+
+    @Test
     fun adConsentIsLeftOutOfEveryBackup() {
         val files = listOf("com.cryptotrackerapp_preferences.xml", "__GOOGLE_FUNDING_CHOICE_SDK_INTERNAL__.xml")
         for (file in files) {

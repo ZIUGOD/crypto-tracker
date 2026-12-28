@@ -697,6 +697,18 @@ object AppConfig {
         const val FALL_SECONDS = 14f
     }
 
+    // Bitcoin history imported from the Phoenix wallet
+    object Wallet {
+        /** Largest file accepted: tens of thousands of payments. */
+        const val MAX_FILE_CHARS = 10_000_000
+
+        /** Bitcoin at the end of each day from [fromMillis] on, 1,000 days at most per request. */
+        fun dayPricesUrl(currency: PriceCurrency, fromMillis: Long): String {
+            val quote = if (currency == PriceCurrency.USD) "USDT" else currency.code
+            return "https://data-api.binance.vision/api/v3/klines?symbol=BTC$quote&interval=1d&startTime=$fromMillis&limit=1000"
+        }
+    }
+
     // SharedPreferences Keys
     object Storage {
         const val PREF_NAME_THEME = "theme_prefs"
@@ -706,6 +718,7 @@ object AppConfig {
         const val PREF_NAME_FAVORITES = "favorite_prefs"
         const val PREF_NAME_PORTFOLIO = "portfolio_prefs"
         const val PREF_NAME_AD_FREE = "ad_free_prefs"
+        const val PREF_NAME_WALLET = "wallet_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_DAILY_SUMMARY = "daily_summary_prefs"
         const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"

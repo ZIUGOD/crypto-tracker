@@ -3,6 +3,7 @@ package com.example.crypto_tracker
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
@@ -85,6 +86,7 @@ import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.news.NewsScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
 import com.example.crypto_tracker.ui.portfolio.PortfolioScreen
+import androidx.core.content.IntentCompat
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 
@@ -125,12 +127,23 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+        sharedFile = sharedFileOf(intent)
     }
+
+    /** Address of the wallet history another app just shared, until the Portfolio tab reads it. */
+    private var sharedFile by mutableStateOf<String?>(null)
+
+    private fun sharedFileOf(intent: Intent): String? =
+        if (intent.action != Intent.ACTION_SEND) null
+        else IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.toString()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A recreated screen already dealt with the intent that first opened it.
-        if (savedInstanceState == null) newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+        if (savedInstanceState == null) {
+            newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+            sharedFile = sharedFileOf(intent)
+        }
         enableEdgeToEdge()
         if (AppConfig.Design.REQUEST_HIGH_REFRESH_RATE) preferHighestRefreshRate()
 
@@ -187,7 +200,9 @@ class MainActivity : ComponentActivity() {
                             adFree = adFree,
                             onChangeAdChoice = if (adConsent.canChangeChoice) adConsent::changeChoice else null,
                             newsTopicToOpen = newsTopicToOpen,
-                            onNewsTopicOpened = { newsTopicToOpen = null }
+                            onNewsTopicOpened = { newsTopicToOpen = null },
+                            sharedFile = sharedFile,
+                            onSharedFileRead = { sharedFile = null }
                         )
                     }
                 }
@@ -216,6 +231,8 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param newsTopicToOpen Topic the News tab should open on right away, or null to leave the user where they are.
  * @param onNewsTopicOpened Callback invoked once [newsTopicToOpen] is on screen.
+ * @param sharedFile Address of a wallet history to import in the Portfolio tab right away, or null.
+ * @param onSharedFileRead Callback invoked once the import of [sharedFile] started.
  */
 @PreviewScreenSizes
 @Composable
@@ -228,7 +245,9 @@ fun CryptotrackerApp(
     adFree: AdFreeOffer? = null,
     onChangeAdChoice: (() -> Unit)? = null,
     newsTopicToOpen: String? = null,
-    onNewsTopicOpened: () -> Unit = {}
+    onNewsTopicOpened: () -> Unit = {},
+    sharedFile: String? = null,
+    onSharedFileRead: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val effects = remember(context) { EffectsState(EffectsPreferences(context)) }
@@ -249,6 +268,9 @@ fun CryptotrackerApp(
 
     LaunchedEffect(newsTopicToOpen) {
         if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
+    }
+    LaunchedEffect(sharedFile) {
+        if (sharedFile != null) currentDestination = AppDestinations.PORTFOLIO
     }
 
     if (adFree != null) {
@@ -312,6 +334,8 @@ fun CryptotrackerApp(
                         AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
                         AppDestinations.PORTFOLIO -> PortfolioScreen(
                             onChooseCoin = { currentDestination = AppDestinations.HOME },
+                            sharedFile = sharedFile,
+                            onSharedFileRead = onSharedFileRead,
                             modifier = screenModifier
                         )
                         AppDestinations.NEWS -> NewsScreen(
