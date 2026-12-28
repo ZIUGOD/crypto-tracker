@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.EffectsPreferences
 import com.example.crypto_tracker.data.preferences.deviceLocales
 import com.example.crypto_tracker.ui.effects.EffectsState
@@ -61,7 +63,14 @@ import com.example.crypto_tracker.ui.effects.MarketBackground
 import com.example.crypto_tracker.ui.effects.Season
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
+import com.example.crypto_tracker.ui.home.CoinDescriptions
+import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
+import com.example.crypto_tracker.ui.onboarding.StartHereScreen
+import com.example.crypto_tracker.ui.tour.LocalTourTargets
+import com.example.crypto_tracker.ui.tour.TourOverlay
+import com.example.crypto_tracker.ui.tour.TourStep
+import com.example.crypto_tracker.ui.tour.TourTargets
 import java.time.LocalDate
 import com.example.crypto_tracker.ads.AdFreeOffer
 import com.example.crypto_tracker.ui.components.AdFreeStrip
@@ -165,9 +174,10 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(themePrefs.getThemeMode()) }
             var dynamicColor by remember { mutableStateOf(themePrefs.getDynamicColor()) }
 
-            var welcome by rememberSaveable {
-                mutableStateOf(if (onboarding.shouldShowWelcome()) Welcome.FIRST_START else Welcome.HIDDEN)
+            var cover by rememberSaveable {
+                mutableStateOf(if (onboarding.shouldShowWelcome()) Cover.FIRST_START else Cover.NONE)
             }
+            var tourStep by rememberSaveable { mutableStateOf<TourStep?>(null) }
             val appState = rememberSaveableStateHolder()
 
             val dark = themeMode.isDark(isSystemInDarkTheme())
@@ -177,25 +187,40 @@ class MainActivity : ComponentActivity() {
             }
 
             CryptotrackerTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
-                if (welcome != Welcome.HIDDEN) {
-                    val firstTime = welcome == Welcome.FIRST_START
-                    // On the first start Back leaves the app and the welcome comes again next time.
-                    BackHandler(enabled = !firstTime) { welcome = Welcome.HIDDEN }
-                    WelcomeScreen(firstTime = firstTime, onDone = {
+                if (cover == Cover.START_HERE) {
+                    BackHandler { cover = Cover.NONE }
+                    val market by viewModel<HomeViewModel>(factory = HomeViewModel.Factory).uiState.collectAsStateWithLifecycle()
+                    StartHereScreen(bitcoin = bitcoinWithRecentPrice(market), onDone = { cover = Cover.NONE })
+                } else if (cover != Cover.NONE) {
+                    val firstTime = cover == Cover.FIRST_START
+                    val close = {
                         onboarding.markWelcomeSeen()
-                        welcome = Welcome.HIDDEN
-                    })
+                        cover = Cover.NONE
+                    }
+                    // On the first start Back leaves the app and the welcome comes again next time.
+                    BackHandler(enabled = !firstTime) { cover = Cover.NONE }
+                    WelcomeScreen(
+                        firstTime = firstTime,
+                        onTour = {
+                            tourStep = TourStep.entries.first()
+                            close()
+                        },
+                        onDone = close
+                    )
                 } else {
-                    // Only now, so the form never covers the welcome of the first start.
-                    LaunchedEffect(Unit) { adConsent.gather() }
-                    // Keeps the chosen tab while the welcome, opened from Settings, takes the app's place.
+                    // Only now, so the form never covers the welcome of the first start nor the tour.
+                    LaunchedEffect(tourStep == null) { if (tourStep == null) adConsent.gather() }
+                    // Keeps the chosen tab while a screen opened from Settings takes the app's place.
                     appState.SaveableStateProvider("app") {
                         CryptotrackerApp(
                             onThemeChanged = { themeMode = it },
                             onDynamicColorChanged = { dynamicColor = it },
                             // Strings are resolved when the Activity is created, so recreate it to apply the new language.
                             onLanguageChanged = { recreate() },
-                            onShowWelcome = { welcome = Welcome.REOPENED },
+                            onShowWelcome = { cover = Cover.REOPENED },
+                            onStartHere = { cover = Cover.START_HERE },
+                            tourStep = tourStep,
+                            onTourStep = { tourStep = it },
                             canShowAds = adConsent.canShowAds,
                             adFree = adFree,
                             onChangeAdChoice = if (adConsent.canChangeChoice) adConsent::changeChoice else null,
@@ -216,8 +241,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Whether the welcome screen takes the place of the app, and why. */
-private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
+/** What takes the place of the app: the welcome, on the first start or reopened from Settings, or the help for beginners. */
+private enum class Cover { NONE, FIRST_START, REOPENED, START_HERE }
+
+/** Bitcoin, unless its price is an old one: an example with it would be wrong. */
+private fun bitcoinWithRecentPrice(market: HomeUiState): CryptoCoin? =
+    (market as? HomeUiState.Success)?.takeIf { !it.isStale }?.coins
+        ?.find { it.id == CoinDescriptions.BITCOIN_ID && it.priceAtMillis == null }
 
 /**
  * Top-level application composable managing the bottom navigation scaffold and destination screens.
@@ -226,6 +256,9 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onDynamicColorChanged Callback invoked when wallpaper colors are switched on or off.
  * @param onLanguageChanged Callback invoked after the user picks another language.
  * @param onShowWelcome Callback invoked when the user asks how the app works.
+ * @param onStartHere Callback invoked when the user asks for the answers to who is new to crypto.
+ * @param tourStep What the tour is showing, or null when there is no tour. No ad is shown while it runs.
+ * @param onTourStep Callback invoked to go to another step of the tour, or to end it with null.
  * @param canShowAds False until the user's region and consent allow ads.
  * @param adFree Offers a video for hours without ads, during which there are none. Null in previews.
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
@@ -241,6 +274,9 @@ fun CryptotrackerApp(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    onStartHere: () -> Unit = {},
+    tourStep: TourStep? = null,
+    onTourStep: (TourStep?) -> Unit = {},
     canShowAds: Boolean = false,
     adFree: AdFreeOffer? = null,
     onChangeAdChoice: (() -> Unit)? = null,
@@ -273,6 +309,12 @@ fun CryptotrackerApp(
         if (sharedFile != null) currentDestination = AppDestinations.PORTFOLIO
     }
 
+    val isTouring = tourStep != null
+    val tourTargets = remember(isTouring) { if (isTouring) TourTargets() else null }
+    LaunchedEffect(isTouring) {
+        if (isTouring) currentDestination = AppDestinations.HOME
+    }
+
     if (adFree != null) {
         LifecycleResumeEffect(adFree) {
             adFree.refresh()
@@ -292,11 +334,12 @@ fun CryptotrackerApp(
         currentDestination = AppDestinations.HOME
     }
 
-    CompositionLocalProvider(LocalSeeThroughCards provides effects.marketColors) {
+    CompositionLocalProvider(LocalSeeThroughCards provides effects.marketColors, LocalTourTargets provides tourTargets) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (effects.marketColors) MarketBackground(mood)
             Scaffold(
-                modifier = Modifier.fillMaxSize(),
+                // Screen readers get only the tour while it runs, like everyone else.
+                modifier = Modifier.fillMaxSize().then(if (isTouring) Modifier.clearAndSetSemantics {} else Modifier),
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onBackground,
                 topBar = {
@@ -304,7 +347,7 @@ fun CryptotrackerApp(
                     // kept alive so it is not reloaded on every tab switch.
                     BannerAdView(
                         screen = currentDestination,
-                        canShowAds = canShowAds && adFree?.isAdFree != true,
+                        canShowAds = canShowAds && adFree?.isAdFree != true && !isTouring,
                         modifier = Modifier.statusBarsPadding(),
                         below = { if (adFree?.isAvailable == true) AdFreeStrip(adFree) }
                     )
@@ -331,7 +374,7 @@ fun CryptotrackerApp(
                 ) {
                     val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
                     when (currentDestination) {
-                        AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
+                        AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps, onStartHere = onStartHere)
                         AppDestinations.PORTFOLIO -> PortfolioScreen(
                             onChooseCoin = { currentDestination = AppDestinations.HOME },
                             sharedFile = sharedFile,
@@ -349,6 +392,7 @@ fun CryptotrackerApp(
                             onDynamicColorChanged = onDynamicColorChanged,
                             onLanguageChanged = onLanguageChanged,
                             onShowWelcome = onShowWelcome,
+                            onStartHere = onStartHere,
                             onChangeAdChoice = onChangeAdChoice,
                             effects = effects
                         )
@@ -356,6 +400,18 @@ fun CryptotrackerApp(
                     // Here and not over the whole window: nothing may cover the ad above.
                     season?.takeIf { effects.seasonal }?.let { SeasonalEffect(it) }
                 }
+            }
+            if (tourStep != null && tourTargets != null) {
+                TourOverlay(
+                    step = tourStep,
+                    targets = tourTargets,
+                    onNext = { onTourStep(tourStep.next) },
+                    onSkip = { onTourStep(null) },
+                    onStartHere = {
+                        onTourStep(null)
+                        onStartHere()
+                    }
+                )
             }
         }
     }

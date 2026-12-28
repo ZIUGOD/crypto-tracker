@@ -56,6 +56,7 @@ import java.util.concurrent.TimeUnit
  * @param onDynamicColorChanged Same, when wallpaper colors are switched on or off.
  * @param onLanguageChanged Lets the activity reload its resources when the language changes.
  * @param onShowWelcome Opens the screen that explains how the app works.
+ * @param onStartHere Opens the answers for people who are new to crypto.
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param onSignedOut Invoked after the user signs out.
  */
@@ -66,6 +67,7 @@ fun SettingsScreen(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    onStartHere: () -> Unit = {},
     onChangeAdChoice: (() -> Unit)? = null,
     effects: EffectsState,
     onSignedOut: () -> Unit = {},
@@ -117,7 +119,8 @@ fun SettingsScreen(
             .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
             .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
-        ScreenHeader(title = stringResource(R.string.settings_title))
+        ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
+        StartHereCard(onStartHere)
 
         val rate = {
             ratingReminder.markAnswered()

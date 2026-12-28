@@ -72,6 +72,8 @@ import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.effects.cardColor
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.tour.TourStep
+import com.example.crypto_tracker.ui.tour.tourTarget
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -106,6 +108,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
+ * @param isTourExample Whether the tour of the app points at this card.
  * @param alerts The coin's price alerts, shown among the details.
  */
 @Composable
@@ -122,6 +125,7 @@ fun CryptoRankCard(
     isChartLoading: Boolean = false,
     longChart: LongChart? = null,
     isPriceRecent: Boolean = true,
+    isTourExample: Boolean = false,
     modifier: Modifier = Modifier,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -136,7 +140,7 @@ fun CryptoRankCard(
         color = cardColor(if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column {
-            CardSummary(coin, isNotified, isFavorite, isExpanded, toggleExpand, onToggleNotification)
+            CardSummary(coin, isNotified, isFavorite, isExpanded, isTourExample, toggleExpand, onToggleNotification)
             // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
             AnimatedVisibility(
                 visible = isExpanded,
@@ -159,6 +163,7 @@ private fun CardSummary(
     isNotified: Boolean,
     isFavorite: Boolean,
     isExpanded: Boolean,
+    isTourExample: Boolean,
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit
 ) {
@@ -169,7 +174,7 @@ private fun CardSummary(
         windowWidth < AppConfig.Design.COIN_ROW_STACK_BELOW_WIDTH_DP.dp
 
     Row(
-        modifier = Modifier
+        modifier = (if (isTourExample) Modifier.tourTarget(TourStep.COIN) else Modifier)
             .fillMaxWidth()
             .clickable(
                 onClickLabel = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.coin_expand_details),
@@ -187,7 +192,10 @@ private fun CardSummary(
             if (stacked) PriceColumn(coin, Alignment.Start)
         }
         if (!stacked) PriceColumn(coin, Alignment.End)
-        PinSwitch(coin.name, isNotified, onToggleNotification)
+        PinSwitch(
+            coin.name, isNotified, onToggleNotification,
+            modifier = if (isTourExample) Modifier.tourTarget(TourStep.BELL) else Modifier
+        )
     }
 }
 
@@ -320,12 +328,12 @@ private fun ChangePill(percent: Double, locale: Locale) {
 
 /** Pins the coin to the notification bar; the thumb shows a bell when pinned and a crossed-out bell when not. */
 @Composable
-private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit) {
+private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.coin_pin_notification, coinName)
     AppSwitch(
         checked = isNotified,
         onCheckedChange = { onToggle() },
-        modifier = Modifier.shrunk(AppConfig.Design.COIN_SWITCH_SCALE).semantics { contentDescription = description },
+        modifier = modifier.shrunk(AppConfig.Design.COIN_SWITCH_SCALE).semantics { contentDescription = description },
         checkedIcon = Icons.Default.Notifications,
         uncheckedIcon = Icons.Outlined.NotificationsOff,
         hapticOnTap = false // Over the limit the pin is refused; HomeScreen plays the outcome.

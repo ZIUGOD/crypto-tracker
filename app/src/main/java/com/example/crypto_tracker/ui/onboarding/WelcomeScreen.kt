@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,11 +100,12 @@ private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme
 /**
  * A word of thanks and how the app works, in four short blocks told apart by color. Shown on the first start and again from Settings.
  *
- * @param firstTime On the first start the button waits [AppConfig.Onboarding.BUTTON_DELAY_MS], so the screen is not
+ * @param firstTime On the first start the buttons wait [AppConfig.Onboarding.BUTTON_DELAY_MS], so the screen is not
  * dismissed by a stray tap; reopened from Settings it can be closed right away.
+ * @param onTour Closes it and shows the app step by step; [onDone] only closes it.
  */
 @Composable
-fun WelcomeScreen(firstTime: Boolean, onDone: () -> Unit) {
+fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -138,7 +140,7 @@ fun WelcomeScreen(firstTime: Boolean, onDone: () -> Unit) {
                     }
                     welcomeBlocks().forEach { BlockCard(it) }
                 }
-                DoneButton(firstTime, onDone)
+                WelcomeButtons(firstTime, onTour, onDone)
             }
         }
     }
@@ -162,9 +164,12 @@ private fun BlockCard(block: WelcomeBlock) {
     }
 }
 
-/** While the button waits it fills up from side to side, so it is plain when it will work. */
+/**
+ * The tour of the app, or going on without it. While they wait, the first one fills up from side to side, so it is
+ * plain when they will work.
+ */
 @Composable
-private fun DoneButton(firstTime: Boolean, onDone: () -> Unit) {
+private fun WelcomeButtons(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
     var ready by rememberSaveable { mutableStateOf(!firstTime) }
     var progress by remember { mutableFloatStateOf(0f) }
     val haptics = rememberHaptics()
@@ -179,34 +184,38 @@ private fun DoneButton(firstTime: Boolean, onDone: () -> Unit) {
         ready = true
     }
 
-    val label = stringResource(if (firstTime) R.string.welcome_start else R.string.welcome_close)
-    val waiting = stringResource(R.string.welcome_start_waiting)
+    val label = stringResource(R.string.welcome_tour)
+    val waiting = stringResource(R.string.welcome_tour_waiting)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val fill = MaterialTheme.colorScheme.primaryContainer
-    Button(
-        onClick = {
-            haptics.perform(Haptic.CONFIRM)
-            onDone()
-        },
-        enabled = ready,
-        // While it waits, the button itself is see-through: the track and the filling are drawn behind it.
-        colors = ButtonDefaults.buttonColors(
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier
-            .padding(bottom = 16.dp)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(ButtonDefaults.shape)
-            .drawBehind {
-                if (!ready) {
-                    drawRect(track)
-                    drawRect(fill, size = Size(size.width * progress, size.height))
+    Column(modifier = Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Button(
+            onClick = {
+                haptics.perform(Haptic.CONFIRM)
+                onTour()
+            },
+            enabled = ready,
+            // While it waits, the button itself is see-through: the track and the filling are drawn behind it.
+            colors = ButtonDefaults.buttonColors(
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(ButtonDefaults.shape)
+                .drawBehind {
+                    if (!ready) {
+                        drawRect(track)
+                        drawRect(fill, size = Size(size.width * progress, size.height))
+                    }
                 }
-            }
-            .semantics { contentDescription = if (ready) label else waiting }
-    ) {
-        Text(label)
+                .semantics { contentDescription = if (ready) label else waiting }
+        ) {
+            Text(label)
+        }
+        TextButton(onClick = onDone, enabled = ready, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(if (firstTime) R.string.welcome_skip_tour else R.string.welcome_close))
+        }
     }
 }

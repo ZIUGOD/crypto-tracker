@@ -76,6 +76,7 @@ class CoinListActions(
     val onToggleFavorite: (String) -> Unit = {},
     val onEditHolding: (CryptoCoin) -> Unit = {},
     val onShare: (CryptoCoin) -> Unit = {},
+    val onStartHere: () -> Unit = {},
     val onLoadLongChart: (CryptoCoin) -> Unit = {},
     val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
@@ -180,6 +181,7 @@ internal fun CoinList(
                     isChartLoading = coin.id == loadingChartId,
                     longChart = longCharts[coin.id],
                     isPriceRecent = isPriceRecent,
+                    isTourExample = index == 0,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
@@ -189,6 +191,7 @@ internal fun CoinList(
                         onToggleFavorite = { actions.onToggleFavorite(coin.id) },
                         onEditHolding = { actions.onEditHolding(coin) },
                         onShare = { actions.onShare(coin) },
+                        onStartHere = actions.onStartHere,
                         onLoadLongChart = { actions.onLoadLongChart(coin) }
                     ),
                     shape = groupedShape(index, coins.size),

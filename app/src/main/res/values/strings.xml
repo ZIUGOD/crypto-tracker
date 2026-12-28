@@ -65,6 +65,12 @@
     <string name="coin_stat_market_cap">Market Cap</string>
     <string name="coin_stat_volume_24h">24h Volume</string>
     <string name="coin_stat_not_available">N/A</string>
+    <string name="stat_explain">What does it mean?</string>
+    <string name="stat_explain_close">Got it</string>
+    <string name="coin_stat_high_24h_explained">The highest price of this coin in the last 24 hours.</string>
+    <string name="coin_stat_low_24h_explained">The lowest price of this coin in the last 24 hours. The distance to the high shows how much the price moved.</string>
+    <string name="coin_stat_market_cap_explained">The price of one coin multiplied by all the coins in circulation. It shows the size of a cryptocurrency next to the others, not whether it is good or safe.</string>
+    <string name="coin_stat_volume_24h_explained">How much of this coin was bought and sold in the last 24 hours, in money. The higher it is, the more people are trading it.</string>
     <!-- The words CoinGecko's terms ask for -->
     <string name="powered_by_coingecko" translatable="false">Powered by CoinGecko</string>
     <string name="coin_price_saved">Saved · %1$s</string>
@@ -133,16 +139,22 @@
     <string name="wallet_edit_in_portfolio">This amount comes from your Phoenix history. You can change it in the Portfolio tab.</string>
 
     <!-- Coin summaries (keyed by provider coin id, see CoinDescriptions) -->
-    <string name="coin_desc_bitcoin">Bitcoin (BTC) is the world\'s first decentralized peer-to-peer digital currency, designed to act as a store of value and digital gold.</string>
-    <string name="coin_desc_ethereum">Ethereum (ETH) is a decentralized smart contract platform that powers decentralized applications (dApps), DeFi, and Web3 ecosystems.</string>
-    <string name="coin_desc_tether">Tether (USDt) is a pioneer fiat-collateralized stablecoin pegged 1:1 to the US Dollar to provide stability in crypto markets.</string>
-    <string name="coin_desc_binancecoin">BNB powers the BNB Chain ecosystem, offering utility for trading fee discounts, DeFi protocols, and smart contracts.</string>
-    <string name="coin_desc_solana">Solana (SOL) is a high-performance blockchain built for speed and low-cost transactions, supporting NFTs, DeFi, and Web3.</string>
-    <string name="coin_desc_ripple">XRP is designed for fast, low-cost global cross-border payments and financial institution remittances.</string>
-    <string name="coin_desc_usd_coin">USDC is a fully backed US Dollar stablecoin providing dollar liquidity and instant settlement across Web3.</string>
-    <string name="coin_desc_cardano">Cardano (ADA) is a proof-of-stake blockchain platform designed for security, sustainability, and peer-reviewed smart contracts.</string>
-    <string name="coin_desc_dogecoin">Dogecoin (DOGE) is an open-source peer-to-peer cryptocurrency born from internet meme culture with a vibrant community.</string>
-    <string name="coin_desc_avalanche">Avalanche (AVAX) is an ultra-fast smart contract platform designed for scalable enterprise and DeFi applications.</string>
+    <string name="coin_desc_bitcoin">Bitcoin (BTC) is digital money, and the first cryptocurrency, running since 2009. No company or government controls it: computers around the world keep the same record of every payment. There will never be more than 21 million, and you can own a tiny part of one.</string>
+    <string name="coin_desc_ethereum">Ethereum (ETH) is a network where programs run without a company in charge, such as games and exchanges. Its coin, ether, pays for using it.</string>
+    <string name="coin_desc_tether">Tether (USDT) is a coin made to be worth about 1 US dollar. The company that issues it says it keeps reserves for that, and the price can still move away from the dollar.</string>
+    <string name="coin_desc_binancecoin">BNB is the coin of BNB Chain, a network linked to the Binance exchange. It pays the fees of that network.</string>
+    <string name="coin_desc_solana">Solana (SOL) is a network for payments and apps, known for being fast and having low fees. SOL pays for using it.</string>
+    <string name="coin_desc_ripple">XRP is the coin of the XRP Ledger, a network made for sending money quickly, including between countries.</string>
+    <string name="coin_desc_usd_coin">USDC is a coin made to be worth about 1 US dollar. The company Circle issues it and says it keeps reserves for that, and the price can still move away from the dollar.</string>
+    <string name="coin_desc_cardano">Cardano (ADA) is a network for payments and apps, developed from academic research. ADA pays for using it.</string>
+    <string name="coin_desc_dogecoin">Dogecoin (DOGE) began in 2013 as a joke about a dog from an internet meme. It works for payments, and new coins are created every year with no limit.</string>
+    <string name="coin_desc_avalanche">Avalanche (AVAX) is a network where companies and developers create their own apps and networks. AVAX pays for using it.</string>
+    <string name="coin_desc_tron">TRON (TRX) is a network for payments and apps, widely used to send coins that follow the dollar. TRX pays its fees.</string>
+    <string name="coin_desc_litecoin">Litecoin (LTC) was created in 2011 from the code of Bitcoin, with faster confirmations. There will be at most 84 million.</string>
+    <string name="coin_desc_bitcoin_cash">Bitcoin Cash (BCH) split from Bitcoin in 2017 to fit more payments at a time. It is another coin: it is not Bitcoin, and its price is different.</string>
+    <string name="coin_desc_chainlink">Chainlink (LINK) brings outside information, such as prices, to programs that run on crypto networks. LINK pays for that service.</string>
+    <string name="coin_desc_stellar">Stellar (XLM) is a network for sending money between people and countries with low fees. Its coin is called lumen.</string>
+    <string name="coin_desc_shiba_inu">Shiba Inu (SHIB) was born in 2020 from an internet meme, inspired by Dogecoin. One coin costs very little because there are hundreds of trillions of them.</string>
 
     <!-- Notifications -->
     <string name="notification_channel_name">Crypto Live Prices</string>
@@ -334,9 +346,43 @@
     <string name="welcome_notifications_text">Pin your coins to the status bar and create price alerts.</string>
     <string name="welcome_news_title">News</string>
     <string name="welcome_news_text">%1$s headlines by topic, in English, inside the app.</string>
-    <string name="welcome_start">Got it!</string>
-    <string name="welcome_start_waiting">Got it, available in a moment</string>
     <string name="welcome_close">Close</string>
+    <string name="welcome_tour">Take the tour</string>
+    <string name="welcome_tour_waiting">Take the tour, available in a moment</string>
+    <string name="welcome_skip_tour">Skip the tour</string>
+    <string name="tour_progress">%1$d of %2$d</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_end">Finish</string>
+    <string name="tour_open_start_here">Open Start here</string>
+    <string name="tour_coin_title">Tap a coin</string>
+    <string name="tour_coin_text">It opens with its chart, what it is in plain words, and how much it is worth in your currency.</string>
+    <string name="tour_bell_title">The bell</string>
+    <string name="tour_bell_text">While it is on, the price of the coin stays in the notification bar. It costs nothing and buys nothing.</string>
+    <string name="tour_portfolio_title">Your portfolio</string>
+    <string name="tour_portfolio_text">If you ever have a coin, write down how much and see what it is worth. The app does not buy, sell or ask for passwords.</string>
+    <string name="tour_start_here_title">New to crypto?</string>
+    <string name="tour_start_here_text">Start here answers the most common fears. You find it again in Settings and when you open Bitcoin.</string>
+    <string name="start_here_title">Start here</string>
+    <string name="start_here_description">Never bought crypto? Short answers to the most common fears</string>
+    <string name="start_here_intro">Curious but afraid? That makes sense. Tap what worries you.</string>
+    <string name="start_here_note">This is information, not advice to buy. This app only shows prices: it does not buy, sell or keep crypto, and never asks for passwords or recovery words.</string>
+    <string name="start_here_open">Open</string>
+    <string name="start_here_closed">Closed</string>
+    <string name="start_here_from_bitcoin">New to crypto? Start here</string>
+    <string name="fear_understand_title">What if I don\'t understand any of this?</string>
+    <string name="fear_understand_text">You don\'t need to know everything. Bitcoin is money that exists only on the internet. Instead of a bank, thousands of computers keep the same record of who sent what to whom.\n\nYou can follow the price here for as long as you like without buying anything.</string>
+    <string name="fear_losing_title">What if I lose money?</string>
+    <string name="fear_losing_text">It can happen. The price rises and falls a lot, sometimes in a single day, and nobody knows what comes next.\n\nWhoever decides to buy should only use money they could lose without missing it: never the rent, the emergency savings or a loan. Not buying is a good answer too.</string>
+    <string name="fear_scam_title">What if it is a scam?</string>
+    <string name="fear_scam_text">There are many scams, and they look alike. Be suspicious of anyone who:\n\n• promises a sure or quick gain\n• rushes you to decide\n• asks you to send coins to get more back\n• asks for your password or recovery words\n• offers help in a private message without you asking\n\nWhen in doubt, stop and talk to someone you trust.</string>
+    <string name="fear_sending_title">What if I send it to the wrong place?</string>
+    <string name="fear_sending_text">A confirmed payment cannot be undone, and there is no bank to call. That is why it is worth the care:\n\n• copy the address or scan the code, never type it\n• check the first and last characters\n• check that the network is the right one\n• send a small amount first</string>
+    <string name="fear_access_title">What if I lose access?</string>
+    <string name="fear_access_text">Coins can stay with a company, such as an exchange, or in a wallet of your own.\n\nWith a company, you depend on it. With your own wallet, you get 12 or 24 recovery words: whoever has them has the coins, and nobody can give them back if you lose them. Keep them on paper, never in a photo or a message.</string>
+    <string name="fear_expensive_title">Do I need a lot of money?</string>
+    <string name="fear_expensive_text">No. Nobody needs a whole bitcoin: each one splits into 100 million parts, called satoshis. Companies set their own minimum and charge fees, so check both.</string>
+    <string name="fear_expensive_example">Right now, %1$s is about %2$s BTC, without fees.</string>
 
     <!-- Home-screen widget -->
     <string name="widget_name">Favorite coins</string>

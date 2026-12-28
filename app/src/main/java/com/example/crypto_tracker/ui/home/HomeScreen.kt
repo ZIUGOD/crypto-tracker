@@ -53,6 +53,7 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.tour.LocalTourTargets
 import com.example.crypto_tracker.ui.wallet.FromWalletDialog
 import com.example.crypto_tracker.ui.wallet.WalletViewModel
 import com.example.crypto_tracker.ui.portfolio.newHolding
@@ -64,17 +65,20 @@ import kotlinx.coroutines.launch
  * lives in the stateless [HomeContent].
  *
  * @param topRequests Goes up each time the user asks for the start of the list.
+ * @param onStartHere Opens the answers for people who are new to crypto.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     topRequests: Int = 0,
+    onStartHere: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
     summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory),
     walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
+    val isTouring = LocalTourTargets.current != null
     val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
     val fearGreed by summaryViewModel.index.collectAsStateWithLifecycle()
     val resources = LocalResources.current
@@ -94,7 +98,8 @@ fun HomeScreen(
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val enableNotifications = rememberNotificationEnabler(
-        prompt = notifications.prompt,
+        // Android's question about notifications waits for the end of the tour.
+        prompt = if (isTouring) NotificationPrompt.NONE else notifications.prompt,
         onAccessChecked = viewModel::onNotificationAccessChecked,
         onBatteryChecked = viewModel::onBatteryChecked,
         onPermissionRequested = viewModel::onPermissionRequested,
@@ -135,6 +140,7 @@ fun HomeScreen(
         scope.launch { if (!shareCoin(context, coin, pricesAt, locale)) snackbar.showSnackbar(shareFailed) }
     }
     val onShare by rememberUpdatedState(share)
+    val openStartHere by rememberUpdatedState(onStartHere)
 
     val listActions = remember(viewModel) {
         CoinListActions(
@@ -144,6 +150,7 @@ fun HomeScreen(
             onToggleFavorite = viewModel::toggleFavorite,
             onEditHolding = { editedCoinId = it.id },
             onShare = { onShare(it) },
+            onStartHere = { openStartHere() },
             onLoadLongChart = viewModel::loadLongChart,
             onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
@@ -167,7 +174,8 @@ fun HomeScreen(
             showNotificationWarning = notifications.showCard,
             onEnableNotifications = enableNotifications,
             topRequests = topRequests,
-            showSummary = showSummary,
+            // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
+            showSummary = showSummary && !isTouring,
             fearGreed = fearGreed
         ) { coin, isPriceRecent ->
             CoinAlerts(

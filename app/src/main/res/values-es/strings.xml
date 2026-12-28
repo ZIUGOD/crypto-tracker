@@ -57,6 +57,12 @@
     <string name="coin_stat_market_cap">Cap. de mercado</string>
     <string name="coin_stat_volume_24h">Volumen 24 h</string>
     <string name="coin_stat_not_available">N/D</string>
+    <string name="stat_explain">¿Qué significa?</string>
+    <string name="stat_explain_close">Entendido</string>
+    <string name="coin_stat_high_24h_explained">El precio más alto de esta moneda en las últimas 24 horas.</string>
+    <string name="coin_stat_low_24h_explained">El precio más bajo de esta moneda en las últimas 24 horas. La distancia hasta el máximo muestra cuánto se movió el precio.</string>
+    <string name="coin_stat_market_cap_explained">El precio de una moneda multiplicado por todas las monedas en circulación. Muestra el tamaño de una criptomoneda frente a las demás, no si es buena o segura.</string>
+    <string name="coin_stat_volume_24h_explained">Cuánto de esta moneda se compró y vendió en las últimas 24 horas, en dinero. Cuanto mayor es, más se está negociando.</string>
     <string name="coin_price_saved">Guardado · %1$s</string>
     <string name="coin_view_details_web">Ver detalles en la web</string>
     <string name="coin_pin_notification">Mostrar %1$s en las notificaciones</string>
@@ -122,16 +128,22 @@
     <string name="wallet_edit_in_portfolio">Esta cantidad viene de tu historial de Phoenix. Puedes cambiarla en la pestaña Cartera.</string>
 
     <!-- Coin summaries -->
-    <string name="coin_desc_bitcoin">Bitcoin (BTC) es la primera moneda digital descentralizada entre pares del mundo, creada para servir como reserva de valor y oro digital.</string>
-    <string name="coin_desc_ethereum">Ethereum (ETH) es una plataforma descentralizada de contratos inteligentes que da soporte a aplicaciones descentralizadas (dApps), DeFi y ecosistemas Web3.</string>
-    <string name="coin_desc_tether">Tether (USDt) es una stablecoin pionera, respaldada por moneda fiduciaria y vinculada 1:1 al dólar estadounidense, para dar estabilidad a los mercados de criptomonedas.</string>
-    <string name="coin_desc_binancecoin">BNB impulsa el ecosistema de BNB Chain, con utilidad en descuentos en comisiones, protocolos DeFi y contratos inteligentes.</string>
-    <string name="coin_desc_solana">Solana (SOL) es una blockchain de alto rendimiento creada para ofrecer velocidad y transacciones de bajo coste, compatible con NFT, DeFi y Web3.</string>
-    <string name="coin_desc_ripple">XRP está diseñado para pagos internacionales rápidos y de bajo coste y para remesas de instituciones financieras.</string>
-    <string name="coin_desc_usd_coin">USDC es una stablecoin del dólar estadounidense totalmente respaldada, que ofrece liquidez en dólares y liquidación inmediata en toda la Web3.</string>
-    <string name="coin_desc_cardano">Cardano (ADA) es una plataforma blockchain de prueba de participación (proof-of-stake), diseñada para la seguridad, la sostenibilidad y los contratos inteligentes revisados por pares.</string>
-    <string name="coin_desc_dogecoin">Dogecoin (DOGE) es una criptomoneda entre pares de código abierto, nacida de la cultura de los memes de internet y con una comunidad muy activa.</string>
-    <string name="coin_desc_avalanche">Avalanche (AVAX) es una plataforma de contratos inteligentes ultrarrápida, diseñada para aplicaciones empresariales y DeFi escalables.</string>
+    <string name="coin_desc_bitcoin">Bitcoin (BTC) es dinero digital y la primera criptomoneda, en funcionamiento desde 2009. Ninguna empresa ni gobierno lo controla: ordenadores de todo el mundo guardan el mismo registro de los pagos. Nunca habrá más de 21 millones, y puedes tener solo una pequeña parte de uno.</string>
+    <string name="coin_desc_ethereum">Ethereum (ETH) es una red donde los programas funcionan sin una empresa al mando, como juegos y plataformas de intercambio. Su moneda, el ether, paga el uso de la red.</string>
+    <string name="coin_desc_tether">Tether (USDT) es una moneda hecha para valer cerca de 1 dólar. La empresa que la emite dice mantener reservas para ello, y aun así el precio puede alejarse del dólar.</string>
+    <string name="coin_desc_binancecoin">BNB es la moneda de BNB Chain, una red vinculada a la plataforma de intercambio Binance. Paga las comisiones de esa red.</string>
+    <string name="coin_desc_solana">Solana (SOL) es una red para pagos y aplicaciones, conocida por ser rápida y tener comisiones bajas. SOL paga su uso.</string>
+    <string name="coin_desc_ripple">XRP es la moneda de XRP Ledger, una red hecha para enviar dinero rápidamente, también entre países.</string>
+    <string name="coin_desc_usd_coin">USDC es una moneda hecha para valer cerca de 1 dólar. La empresa Circle la emite y dice mantener reservas para ello, y aun así el precio puede alejarse del dólar.</string>
+    <string name="coin_desc_cardano">Cardano (ADA) es una red para pagos y aplicaciones, desarrollada a partir de investigación académica. ADA paga su uso.</string>
+    <string name="coin_desc_dogecoin">Dogecoin (DOGE) empezó en 2013 como una broma con el perro de un meme de internet. Sirve para pagos, y cada año se crean monedas nuevas, sin límite.</string>
+    <string name="coin_desc_avalanche">Avalanche (AVAX) es una red donde empresas y desarrolladores crean sus propias aplicaciones y redes. AVAX paga su uso.</string>
+    <string name="coin_desc_tron">TRON (TRX) es una red para pagos y aplicaciones, muy usada para enviar monedas que siguen al dólar. TRX paga sus comisiones.</string>
+    <string name="coin_desc_litecoin">Litecoin (LTC) se creó en 2011 a partir del código de Bitcoin, con confirmaciones más rápidas. Habrá como máximo 84 millones.</string>
+    <string name="coin_desc_bitcoin_cash">Bitcoin Cash (BCH) se separó de Bitcoin en 2017 para admitir más pagos a la vez. Es otra moneda: no es Bitcoin, y su precio es distinto.</string>
+    <string name="coin_desc_chainlink">Chainlink (LINK) lleva información externa, como precios, a programas que funcionan en redes cripto. LINK paga ese servicio.</string>
+    <string name="coin_desc_stellar">Stellar (XLM) es una red para enviar dinero entre personas y países con comisiones bajas. Su moneda se llama lumen.</string>
+    <string name="coin_desc_shiba_inu">Shiba Inu (SHIB) nació en 2020 de un meme de internet, inspirado en Dogecoin. Una moneda cuesta muy poco porque existen cientos de billones.</string>
 
     <!-- Notifications -->
     <string name="notification_channel_name">Precios de criptomonedas en vivo</string>
@@ -322,9 +334,43 @@
     <string name="welcome_notifications_text">Fija tus monedas en la barra de estado y crea alertas de precio.</string>
     <string name="welcome_news_title">Noticias</string>
     <string name="welcome_news_text">Titulares de %1$s por tema, en inglés, dentro de la app.</string>
-    <string name="welcome_start">¡Entendido!</string>
-    <string name="welcome_start_waiting">Entendido, disponible en un momento</string>
     <string name="welcome_close">Cerrar</string>
+    <string name="welcome_tour">Hacer el recorrido</string>
+    <string name="welcome_tour_waiting">Hacer el recorrido, disponible en un momento</string>
+    <string name="welcome_skip_tour">Saltar el recorrido</string>
+    <string name="tour_progress">%1$d de %2$d</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_end">Terminar</string>
+    <string name="tour_open_start_here">Abrir Empieza aquí</string>
+    <string name="tour_coin_title">Toca una moneda</string>
+    <string name="tour_coin_text">Se abre con su gráfico, qué es en palabras sencillas y cuánto vale en tu moneda.</string>
+    <string name="tour_bell_title">La campana</string>
+    <string name="tour_bell_text">Activada, deja el precio de la moneda en la barra de notificaciones. No cuesta nada y no compra nada.</string>
+    <string name="tour_portfolio_title">Tu cartera</string>
+    <string name="tour_portfolio_text">Si algún día tienes alguna moneda, anota cuánto y mira cuánto vale. La app no compra, no vende y no pide contraseñas.</string>
+    <string name="tour_start_here_title">¿Nunca has tenido cripto?</string>
+    <string name="tour_start_here_text">Empieza aquí responde a los miedos más comunes. Lo encuentras de nuevo en Ajustes y al abrir Bitcoin.</string>
+    <string name="start_here_title">Empieza aquí</string>
+    <string name="start_here_description">¿Nunca has tenido cripto? Respuestas cortas a los miedos más comunes</string>
+    <string name="start_here_intro">¿Tienes ganas, pero también miedo? Tiene sentido. Toca lo que te preocupa.</string>
+    <string name="start_here_note">Esto es información, no una recomendación de compra. Esta app solo muestra precios: no compra, no vende, no guarda cripto y nunca pide contraseñas ni palabras de recuperación.</string>
+    <string name="start_here_open">Abierto</string>
+    <string name="start_here_closed">Cerrado</string>
+    <string name="start_here_from_bitcoin">¿Nunca has tenido cripto? Empieza aquí</string>
+    <string name="fear_understand_title">¿Y si no entiendo nada de esto?</string>
+    <string name="fear_understand_text">No necesitas saberlo todo. Bitcoin es dinero que solo existe en internet. En lugar de un banco, miles de ordenadores guardan el mismo registro de quién envió qué a quién.\n\nPuedes seguir el precio aquí todo el tiempo que quieras, sin comprar nada.</string>
+    <string name="fear_losing_title">¿Y si pierdo dinero?</string>
+    <string name="fear_losing_text">Puede pasar. El precio sube y baja mucho, a veces en un mismo día, y nadie sabe qué vendrá después.\n\nQuien decida comprar debería usar solo dinero que pudiera perder sin que le haga falta: nunca el del alquiler, el de emergencias ni el de un préstamo. No comprar también es una buena respuesta.</string>
+    <string name="fear_scam_title">¿Y si es una estafa?</string>
+    <string name="fear_scam_text">Hay muchas estafas, y se parecen. Desconfía de quien:\n\n• promete una ganancia segura o rápida\n• te mete prisa para decidir\n• te pide enviar monedas para recibir más\n• te pide la contraseña o las palabras de recuperación\n• ofrece ayuda por mensaje privado sin que la pidas\n\nSi tienes dudas, para y habla con alguien de confianza.</string>
+    <string name="fear_sending_title">¿Y si lo envío al lugar equivocado?</string>
+    <string name="fear_sending_text">Un pago confirmado no se puede deshacer, y no hay un banco al que llamar. Por eso vale la pena tener cuidado:\n\n• copia la dirección o escanea el código, nunca la escribas\n• comprueba los primeros y los últimos caracteres\n• comprueba que la red es la correcta\n• envía primero una cantidad pequeña</string>
+    <string name="fear_access_title">¿Y si pierdo el acceso?</string>
+    <string name="fear_access_text">Las monedas pueden estar en una empresa, como una plataforma de intercambio, o en una cartera solo tuya.\n\nCon una empresa, dependes de ella. En tu propia cartera recibes 12 o 24 palabras de recuperación: quien tiene las palabras tiene las monedas, y nadie puede devolvértelas si las pierdes. Guárdalas en papel, nunca en una foto o un mensaje.</string>
+    <string name="fear_expensive_title">¿Necesito mucho dinero?</string>
+    <string name="fear_expensive_text">No. Nadie necesita un bitcoin entero: cada uno se divide en 100 millones de partes, llamadas satoshis. Cada empresa fija un mínimo y cobra comisiones, así que comprueba ambas cosas.</string>
+    <string name="fear_expensive_example">Ahora, %1$s equivalen a unos %2$s BTC, sin contar comisiones.</string>
 
     <!-- Home-screen widget -->
     <string name="widget_name">Monedas favoritas</string>

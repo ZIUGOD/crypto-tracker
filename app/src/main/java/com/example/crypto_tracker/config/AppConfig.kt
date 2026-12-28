@@ -100,6 +100,17 @@ object AppConfig {
 
         /** How long its button takes to fill up before it works, so a stray tap does not skip the screen. */
         const val BUTTON_DELAY_MS = 2_000L
+
+        /** How dark the app gets behind the tour, from 0 to 1. */
+        const val TOUR_SCRIM_ALPHA = 0.72f
+
+        /** Room between what the tour points at and the edge of the light around it. */
+        const val TOUR_HOLE_MARGIN_DP = 4
+        const val TOUR_CARD_MAX_WIDTH_DP = 420
+
+        /** "Start here" tells how much bitcoin this is, in the user's currency, with this many decimals. */
+        const val EXAMPLE_MONEY = 50.0
+        const val EXAMPLE_DECIMALS = 6
     }
 
     /** The card in Settings that asks for a rating on Google Play. It shows until it is answered once, then never again. */

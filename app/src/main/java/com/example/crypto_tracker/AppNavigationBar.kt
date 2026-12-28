@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.Density
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.tour.TourStep
+import com.example.crypto_tracker.ui.tour.tourTarget
 
 /**
  * Material 3 navigation bar listing every [AppDestinations] entry, with the selected one marked by a
@@ -30,6 +32,11 @@ fun AppNavigationBar(
         AppDestinations.entries.forEach { destination ->
             val label = stringResource(destination.labelRes)
             ShortNavigationBarItem(
+                modifier = when (destination) {
+                    AppDestinations.PORTFOLIO -> Modifier.tourTarget(TourStep.PORTFOLIO)
+                    AppDestinations.SETTINGS -> Modifier.tourTarget(TourStep.START_HERE)
+                    else -> Modifier
+                },
                 selected = destination == current,
                 onClick = {
                     if (destination != current) haptics.perform(Haptic.NAVIGATE)

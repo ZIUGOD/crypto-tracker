@@ -27,7 +27,8 @@ ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
 ui/effects/    MarketBackground (colors of the market), SeasonalEffect (snow and others), Season (dates), EffectsState (their switches)
 ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, ProjectSection
-ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its button in `AppConfig.Onboarding`
+ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its buttons in `AppConfig.Onboarding`; StartHereScreen (fears of who never bought crypto, texts `start_here_*` and `fear_*`)
+ui/tour/       The optional tour: steps in `TourStep`, `Modifier.tourTarget` marks what a step points at; ads and the notification question wait for its end
 ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
 ```
 
