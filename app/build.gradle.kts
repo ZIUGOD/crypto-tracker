@@ -102,6 +102,13 @@ android {
             enableSplit = false
         }
     }
+    androidResources {
+        // Only the languages of the app (AppLanguage). Libraries bring texts in about 85, and Play refuses a bundle with
+        // one it cannot translate ("languages are not supported for translation: pt").
+        localeFilters += listOf("en", "pt-rBR", "es")
+        // The filter keeps the plain "pt" of the libraries along with pt-BR; they have both, so nothing is lost.
+        additionalParameters += listOf("--exclude-configs", "pt")
+    }
     buildFeatures {
         compose = true
         resValues = true
