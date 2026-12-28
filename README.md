@@ -25,6 +25,8 @@
 
 - **Top 100 ranking** with price and 24 h change, refreshed every minute while the app is open, and search by name or
   symbol among the top 250. Your own coins are always listed.
+- **For beginners.** An optional tour on the first start, "Start here" with short answers to the most common fears, coins in
+  plain words, and an explanation of each market number at a tap.
 - **Portfolio.** Note down how much you have of each coin, and what you paid if you like, to see its value, the change
   of the day and since you bought. It stays on the phone.
 - **Prices in your notification bar.** Pin up to 5 coins and read them without opening the app. The
