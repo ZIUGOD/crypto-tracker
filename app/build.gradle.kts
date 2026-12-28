@@ -72,8 +72,8 @@ android {
         }
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-9399548772812079~1855065116"
-            // The rewarded video (24 hours without ads) has to be created in AdMob. While this is empty it is not offered.
-            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"\"")
+            // The rewarded video (24 hours without ads). When this is empty it is not offered.
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-9399548772812079/1277731993\"")
             // One banner per screen. They all use the same production unit until dedicated units are
             // created in AdMob (one per screen gives per-screen reports): replace the ID of each screen.
             val bannerUnits = mapOf(
