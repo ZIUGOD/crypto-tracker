@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.ui.home
 
 import com.example.crypto_tracker.format.chartHeights
+import com.example.crypto_tracker.format.chartPointAt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +18,15 @@ class PriceChartTest {
         val heights = chartHeights(listOf(0.9995, 1.0005))
 
         assertTrue(heights.all { it in 0.4f..0.6f })
+    }
+
+    @Test
+    fun theFingerFindsTheNearestPoint_alsoBeyondTheEdges() {
+        fun at(x: Float) = chartPointAt(x, width = 120f, inset = 10f, count = 11)
+
+        assertEquals(listOf(0, 0, 1, 5, 10, 10), listOf(-50f, 10f, 19f, 60f, 110f, 500f).map(::at))
+        assertEquals(0, chartPointAt(5f, width = 10f, inset = 10f, count = 11))
+        assertEquals(0, chartPointAt(5f, width = 120f, inset = 10f, count = 0))
     }
 
     @Test

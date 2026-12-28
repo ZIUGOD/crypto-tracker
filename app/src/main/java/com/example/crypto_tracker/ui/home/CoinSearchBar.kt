@@ -79,6 +79,20 @@ internal fun CoinSearchBar(
     }
 }
 
+/** What the coins of [group] are for: the star and the bell do different things. */
+@Composable
+internal fun GroupHint(group: CoinGroup) {
+    Text(
+        text = when (group) {
+            CoinGroup.FAVORITES -> stringResource(R.string.home_favorites_explained)
+            CoinGroup.PINNED -> stringResource(R.string.home_pinned_explained, AppConfig.Notifications.MAX_NOTIFIED_COINS)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+    )
+}
+
 @Composable
 private fun GroupButton(group: CoinGroup, isShown: Boolean, onToggle: () -> Unit) {
     val haptics = rememberHaptics()

@@ -75,6 +75,17 @@
                 android:value="Shows the live prices of the cryptocurrencies the user pinned in an ongoing notification, updated every minute while the screen is on, until the user unpins them or chooses periodic notifications." />
         </service>
 
+        <!-- Lets the app the user picks read the picture of a coin (share/CoinShare.kt), and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
+
         <!-- Home-screen widget with the pinned coins. Exported because the system's widget service sends to it. -->
         <receiver
             android:name=".widget.PriceWidgetProvider"

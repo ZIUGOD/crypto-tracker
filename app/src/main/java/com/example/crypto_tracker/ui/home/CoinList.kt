@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.model.marketTotalOf
+import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
 import kotlin.math.roundToInt
 
@@ -62,6 +65,9 @@ class CoinListActions(
     val onTogglePinned: (String) -> Unit = {},
     val onSearch: (String) -> Unit = {},
     val onToggleFavorite: (String) -> Unit = {},
+    val onEditHolding: (CryptoCoin) -> Unit = {},
+    val onShare: (CryptoCoin) -> Unit = {},
+    val onLoadLongChart: (CryptoCoin) -> Unit = {},
     val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
     val onCoinsShown: (List<String>) -> Unit = {}
@@ -74,12 +80,18 @@ internal fun CoinList(
     filter: CoinFilter,
     pinnedCoinIds: Set<String>,
     favoriteCoinIds: Set<String>,
+    ownCoinIds: Set<String>,
+    heldCoinIds: Set<String>,
     expandedCoinId: String?,
     loadingChartId: String?,
+    longCharts: Map<String, LongChart>,
     actions: CoinListActions,
+    topRequests: Int,
+    showSummary: Boolean,
+    fearGreed: FearGreed?,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
-    val coins = remember(state.coins, filter) { filter.applyTo(state.coins) }
+    val coins = remember(state.coins, filter, ownCoinIds) { filter.applyTo(state.coins, ownCoinIds) }
     val focus = LocalFocusManager.current
     val listState = rememberLazyListState()
     val bar = remember { HidingBar() }
@@ -101,6 +113,15 @@ internal fun CoinList(
         shownFilter = filter
         bar.show()
         listState.scrollToItem(0)
+    }
+
+    // Those made before this list was on screen are not for it.
+    var handledTopRequests by remember { mutableIntStateOf(topRequests) }
+    LaunchedEffect(topRequests) {
+        if (topRequests == handledTopRequests) return@LaunchedEffect
+        handledTopRequests = topRequests
+        bar.show()
+        listState.animateScrollToItem(0)
     }
 
     // Only at rest: nothing is worked out while the list moves.
@@ -126,41 +147,54 @@ internal fun CoinList(
             )
         ) {
             itemsIndexed(items = coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
+                val isPriceRecent = !state.isStale && coin.priceAtMillis == null
                 CryptoRankCard(
                     coin = coin,
                     isNotified = coin.id in pinnedCoinIds,
                     isFavorite = coin.id in favoriteCoinIds,
+                    isHeld = coin.id in heldCoinIds,
                     isExpanded = coin.id == expandedCoinId,
                     isChartLoading = coin.id == loadingChartId,
-                    isPriceRecent = !state.isStale,
+                    longChart = longCharts[coin.id],
+                    isPriceRecent = isPriceRecent,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
                     },
                     onToggleNotification = { actions.onTogglePinned(coin.id) },
-                    onToggleFavorite = { actions.onToggleFavorite(coin.id) },
+                    actions = CoinCardActions(
+                        onToggleFavorite = { actions.onToggleFavorite(coin.id) },
+                        onEditHolding = { actions.onEditHolding(coin) },
+                        onShare = { actions.onShare(coin) },
+                        onLoadLongChart = { actions.onLoadLongChart(coin) }
+                    ),
                     shape = groupedShape(index, coins.size),
-                    alerts = { coinAlerts(coin, !state.isStale) }
+                    alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
         }
         if (coins.isEmpty()) NothingFound(Modifier.padding(top = barHeight))
-        CoinSearchBar(
-            filter = filter,
-            groups = CoinGroup.entries.filter {
-                when (it) {
-                    CoinGroup.FAVORITES -> favoriteCoinIds.isNotEmpty()
-                    CoinGroup.PINNED -> pinnedCoinIds.isNotEmpty()
-                }
-            },
-            onSearch = actions.onSearch,
-            onToggleOnly = actions.onToggleOnly,
+        Column(
             modifier = Modifier
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }
                 .background(MaterialTheme.colorScheme.background)
-                .padding(vertical = 8.dp)
-        )
+        ) {
+            if (showSummary) MarketSummary(fearGreed, remember(state.coins) { marketTotalOf(state.coins) })
+            CoinSearchBar(
+                filter = filter,
+                groups = CoinGroup.entries.filter {
+                    when (it) {
+                        CoinGroup.FAVORITES -> favoriteCoinIds.isNotEmpty()
+                        CoinGroup.PINNED -> pinnedCoinIds.isNotEmpty()
+                    }
+                },
+                onSearch = actions.onSearch,
+                onToggleOnly = actions.onToggleOnly,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+            filter.group?.let { GroupHint(it) }
+        }
         AnimatedVisibility(
             visible = state.isStale,
             modifier = Modifier

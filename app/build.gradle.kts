@@ -21,8 +21,8 @@ android {
         // only grows) and, for a tag, -PVERSION_NAME. A push to main keeps the default name below, so bump it
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
-        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(12).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.12").get()
+        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(16).get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.15").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -64,7 +64,7 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             // One banner per screen. Google's sample banner unit for all of them.
-            for (screen in listOf("HOME", "NEWS", "SETTINGS")) {
+            for (screen in listOf("HOME", "PORTFOLIO", "NEWS", "SETTINGS")) {
                 buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"ca-app-pub-3940256099942544/6300978111\"")
             }
         }
@@ -74,6 +74,7 @@ android {
             // created in AdMob (one per screen gives per-screen reports): replace the ID of each screen.
             val bannerUnits = mapOf(
                 "HOME" to "ca-app-pub-9399548772812079/3355763327",
+                "PORTFOLIO" to "ca-app-pub-9399548772812079/3355763327",
                 "NEWS" to "ca-app-pub-9399548772812079/3355763327",
                 "SETTINGS" to "ca-app-pub-9399548772812079/3355763327"
             )

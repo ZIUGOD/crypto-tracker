@@ -10,4 +10,12 @@
     <color name="widget_background">#F7FBF1</color>
     <color name="widget_text">#191D17</color>
     <color name="widget_text_secondary">#424940</color>
+
+    <!-- Picture of a coin sent to others (share/CoinPicture.kt). The same in every theme: it is seen outside the app. -->
+    <color name="share_background">#11140F</color>
+    <color name="share_text">#E1E4DA</color>
+    <color name="share_text_secondary">#A9B0A3</color>
+    <color name="share_logo_backing">#FFFFFF</color>
+    <color name="share_rising">#6FDD8B</color>
+    <color name="share_falling">#FF8A80</color>
 </resources>

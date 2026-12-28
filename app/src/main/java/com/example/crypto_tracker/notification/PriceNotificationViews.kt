@@ -20,8 +20,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Layouts of the price notification. Closed: the first coin large (logo, price, change, trend) and a small line with
- * the time and the other coins. Open: a row per coin, or a wide chart with the day's range when there is only one.
+ * Layouts of the price notification. Closed: the first coin large (logo, price, change, trend) and, with more than
+ * one, a small line with the others. Open: a row per coin, or a wide chart with the day's range when there is only one,
+ * and the time of the prices.
  */
 internal class PriceNotificationViews(
     private val context: Context,
@@ -42,17 +43,25 @@ internal class PriceNotificationViews(
         get() = systemContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
-    fun collapsed(coins: List<CryptoCoin>, rows: List<NotificationRow>, fetchedAtMillis: Long): RemoteViews {
+    fun collapsed(coins: List<CryptoCoin>, rows: List<NotificationRow>): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_prices_collapsed)
         views.bindPrice(coins.first(), rows.first())
         views.limitTextSize(R.id.notification_price to 16f, R.id.notification_change to 14f)
-        views.setTextViewText(R.id.notification_details, details(rows, fetchedAtMillis))
+        // The logo stands for the name, which only a screen reader needs.
+        views.setContentDescription(R.id.notification_coin_logo, rows.first().name)
+        views.setTextViewText(R.id.notification_details, others(rows))
+        views.setViewVisibility(R.id.notification_details, if (rows.size > 1) View.VISIBLE else View.GONE)
         views.bindTrend(coins.first(), rows.first(), R.dimen.notification_trend_width, R.dimen.notification_trend_height)
         return views
     }
 
-    fun expanded(coins: List<CryptoCoin>, rows: List<NotificationRow>): RemoteViews {
-        if (coins.size == 1) return expandedSingle(coins.first(), rows.first())
+    fun expanded(coins: List<CryptoCoin>, rows: List<NotificationRow>, fetchedAtMillis: Long): RemoteViews {
+        val views = if (coins.size == 1) expandedSingle(coins.first(), rows.first()) else expandedList(coins, rows)
+        views.setTextViewText(R.id.notification_time, timeOf(fetchedAtMillis))
+        return views
+    }
+
+    private fun expandedList(coins: List<CryptoCoin>, rows: List<NotificationRow>): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_prices_expanded)
         views.removeAllViews(R.id.notification_rows) // A reused layout would otherwise keep the old rows.
         coins.zip(rows).forEach { (coin, row) ->
@@ -135,18 +144,19 @@ internal class PriceNotificationViews(
         setTextViewText(view, value?.let { "${context.getString(label)} ${formatShortPrice(it, coin.currency, locale)}" }.orEmpty())
     }
 
-    /** "Bitcoin · 12:50 PM", or "12:50 PM · ETH +4.15% · SOL -3.20%": the time first, so a long line never cuts it. */
-    private fun details(rows: List<NotificationRow>, fetchedAtMillis: Long): CharSequence {
-        // Prices from another day (offline) also say which one.
+    /** "12:50 PM". Prices from another day (offline) also say which one. */
+    private fun timeOf(fetchedAtMillis: Long): String {
         val clock = DateFormat.getTimeFormat(context).format(Date(fetchedAtMillis))
-        val time = if (DateUtils.isToday(fetchedAtMillis)) clock
-        else "${DateFormat.getDateFormat(context).format(Date(fetchedAtMillis))} $clock"
-        if (rows.size == 1) return "${rows.first().name} · $time"
-        return SpannableStringBuilder(time).apply {
-            rows.drop(1).forEach { row ->
-                append(" · ${row.symbol} ")
-                append(row.change, ForegroundColorSpan(current(colorOf(row))), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
+        if (DateUtils.isToday(fetchedAtMillis)) return clock
+        return "${DateFormat.getDateFormat(context).format(Date(fetchedAtMillis))} $clock"
+    }
+
+    /** "ETH +4.15% · SOL -3.20%": every coin but the first, which has the line above to itself. */
+    private fun others(rows: List<NotificationRow>): CharSequence = SpannableStringBuilder().apply {
+        rows.drop(1).forEach { row ->
+            if (isNotEmpty()) append(" · ")
+            append("${row.symbol} ")
+            append(row.change, ForegroundColorSpan(current(colorOf(row))), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 

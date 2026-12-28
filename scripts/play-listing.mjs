@@ -12,10 +12,11 @@ import { fileURLToPath } from "node:url";
 
 export const LIMITS = { title: 30, shortDescription: 80, fullDescription: 4000 };
 
-/** Heading of each section in PLAY_LISTING.md -> Play language code. */
+/** Heading of each section in PLAY_LISTING.md -> Play language codes that get its text. */
 const LANGUAGES = [
-  { match: /english/i, language: "en-US" },
-  { match: /portugu/i, language: "pt-BR" },
+  { match: /english/i, languages: ["en-US"] },
+  { match: /portugu/i, languages: ["pt-BR"] },
+  { match: /español/i, languages: ["es-ES", "es-419"] },
 ];
 
 /** Reads PLAY_LISTING.md into one listing per language. Throws if anything is missing or too long. */
@@ -28,19 +29,20 @@ export function parseListing(markdown) {
     const entry = LANGUAGES.find((l) => l.match.test(heading));
     if (!entry) continue;
 
-    const title = /\*\*(?:App name|Nome do app):\*\*[ \t]*(.+)/.exec(section)?.[1]?.trim();
-    const shortDescription = /\*\*(?:Short description|Descrição curta)[^*\n]*\*\*[ \t]*\n(.+)/.exec(section)?.[1]?.trim();
-    const full = /\*\*(?:Full description|Descrição completa):\*\*[ \t]*\n([\s\S]*)$/.exec(section)?.[1]?.trim();
-    const listing = { language: entry.language, title, shortDescription, fullDescription: full };
+    const title = /\*\*(?:App name|Nome do app|Nombre de la app):\*\*[ \t]*(.+)/.exec(section)?.[1]?.trim();
+    const shortDescription = /\*\*(?:Short description|Descrição curta|Descripción breve)[^*\n]*\*\*[ \t]*\n(.+)/.exec(section)?.[1]?.trim();
+    const full = /\*\*(?:Full description|Descrição completa|Descripción completa):\*\*[ \t]*\n([\s\S]*)$/.exec(section)?.[1]?.trim();
+    const listing = { title, shortDescription, fullDescription: full };
+    const name = entry.languages.join(", ");
 
     for (const [field, max] of Object.entries(LIMITS)) {
       const value = listing[field];
-      if (!value) throw new Error(`${entry.language}: "${field}" is missing in PLAY_LISTING.md`);
+      if (!value) throw new Error(`${name}: "${field}" is missing in PLAY_LISTING.md`);
       if ([...value].length > max) {
-        throw new Error(`${entry.language}: "${field}" has ${[...value].length} characters; the limit is ${max}`);
+        throw new Error(`${name}: "${field}" has ${[...value].length} characters; the limit is ${max}`);
       }
     }
-    listings.push(listing);
+    listings.push(...entry.languages.map((language) => ({ language, ...listing })));
   }
   if (listings.length === 0) throw new Error("PLAY_LISTING.md has no listing sections");
   return listings;

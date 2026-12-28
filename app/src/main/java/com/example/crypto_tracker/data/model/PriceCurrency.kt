@@ -8,10 +8,12 @@ import java.util.Locale
  * name in `ui/settings/CurrencySection.kt`.
  *
  * @property code ISO 4217 code.
+ * @property symbol Shown when the language of the app has none for this currency.
  */
-enum class PriceCurrency(val code: String) {
-    USD("USD"),
-    BRL("BRL");
+enum class PriceCurrency(val code: String, val symbol: String) {
+    USD("USD", "US$"),
+    BRL("BRL", "R$"),
+    EUR("EUR", "€");
 
     companion object {
         /** Used when the device's own currency is not supported, and for unknown values. */

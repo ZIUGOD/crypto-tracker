@@ -16,7 +16,8 @@ class CoinCacheJsonTest {
             imageUrl = "https://img/btc.png", high24h = 66000.0, low24h = 64000.0,
             marketCap = 1.2e12, totalVolume = 3.4e10,
             priceHistory24h = List(24) { 64000.0 + it },
-            currency = PriceCurrency.BRL
+            currency = PriceCurrency.BRL,
+            priceAtMillis = 1_800_000_000_000L
         )
         val minimal = CryptoCoin("eth", 2, "ETH", "Ethereum", 3000.0, 0.5)
 

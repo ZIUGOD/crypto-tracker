@@ -95,7 +95,7 @@ class CryptoPriceWorkerTest {
     }
 
     @Test
-    fun blockedNotificationsWithAWidget_fetchForTheWidgetOnly() = runTest {
+    fun blockedNotificationsWithAWidget_leaveTheWidgetToItsOwnJob() = runTest {
         val repo = FakeRepository(Result.success(coins))
         val blocked = object : PriceNotifier {
             override fun canNotify() = false
@@ -109,8 +109,8 @@ class CryptoPriceWorkerTest {
         }
 
         assertTrue(syncPinnedPrices(repo, blocked, FakeStore(setOf("bitcoin")), widget))
-        assertEquals(1, repo.calls)
-        assertEquals(1, drawn)
+        assertEquals(0, repo.calls)
+        assertEquals(0, drawn)
     }
 
     @Test

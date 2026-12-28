@@ -18,6 +18,8 @@ package com.example.crypto_tracker.data.model
  * (see AppConfig.Market.SHOW_PRICE_CHART) or when the provider has none.
  * @property currency Currency of every amount in this coin. It travels with them so a value can never be shown
  * with the wrong symbol.
+ * @property priceAtMillis When the price was true, for one older than the list it is in: the provider that answered does
+ * not know the coin. Null for all the others.
  */
 data class CryptoCoin(
     val id: String,
@@ -32,7 +34,8 @@ data class CryptoCoin(
     val marketCap: Double? = null,
     val totalVolume: Double? = null,
     val priceHistory24h: List<Double> = emptyList(),
-    val currency: PriceCurrency = PriceCurrency.Default
+    val currency: PriceCurrency = PriceCurrency.Default,
+    val priceAtMillis: Long? = null
 ) {
     /** [high24h] and [low24h] as shown: the provider updates them later than the price, which may already be past them. */
     val shownHigh24h: Double? get() = high24h?.let { maxOf(it, currentPrice) }

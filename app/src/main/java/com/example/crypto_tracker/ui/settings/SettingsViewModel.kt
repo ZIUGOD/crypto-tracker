@@ -188,7 +188,9 @@ class SettingsViewModel(
         if (currency == null) currencyStore.setAutomatic() else currencyStore.setCurrency(currency)
         val after = currencyStore.getCurrency()
         _uiState.update { it.copy(currency = after, isCurrencyAutomatic = currencyStore.isAutomatic()) }
-        if (after != before) renewFixedNotification()
+        if (after == before) return
+        renewFixedNotification()
+        widget.refreshPrices()
     }
 
     /** The one on screen was written in the old language or currency. */

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Scaffold
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,11 +53,13 @@ import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.WorkManagerNewsSync
+import com.example.crypto_tracker.widget.WidgetSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.ui.components.BannerAdView
 import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.news.NewsScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
+import com.example.crypto_tracker.ui.portfolio.PortfolioScreen
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 
@@ -109,7 +113,8 @@ class MainActivity : ComponentActivity() {
         WorkManagerPriceSync(applicationContext)
             .setEnabled(NotificationPreferences(this).getSelectedCoinIds().isNotEmpty())
 
-        // Same for the price alerts and the news, which are checked on their own schedules.
+        // Same for the widget, the price alerts and the news, which have their own schedules.
+        WidgetSync(applicationContext).update()
         WorkManagerPriceAlertSync(applicationContext).update()
         WorkManagerNewsSync(applicationContext).update()
 
@@ -199,6 +204,9 @@ fun CryptotrackerApp(
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
+    /** Counts the taps on Home while it is already open: each takes the list back to its start. */
+    var homeTaps by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(newsTopicToOpen) {
         if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
     }
@@ -222,7 +230,10 @@ fun CryptotrackerApp(
         bottomBar = {
             AppNavigationBar(
                 current = currentDestination,
-                onSelect = { currentDestination = it }
+                onSelect = {
+                    if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
+                    currentDestination = it
+                }
             )
         }
     ) { innerPadding ->
@@ -238,7 +249,11 @@ fun CryptotrackerApp(
         ) {
             val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
             when (currentDestination) {
-                AppDestinations.HOME -> HomeScreen(modifier = screenModifier)
+                AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
+                AppDestinations.PORTFOLIO -> PortfolioScreen(
+                    onChooseCoin = { currentDestination = AppDestinations.HOME },
+                    modifier = screenModifier
+                )
                 AppDestinations.NEWS -> NewsScreen(
                     modifier = screenModifier,
                     topicToOpen = newsTopicToOpen,
@@ -268,6 +283,7 @@ enum class AppDestinations(
     val icon: ImageVector,
 ) {
     HOME(R.string.nav_home, Icons.Outlined.Home),
+    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet),
     NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings),
 }

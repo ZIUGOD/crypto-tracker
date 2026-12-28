@@ -39,6 +39,12 @@ class AppLanguageDeviceTest {
     }
 
     @Test
+    fun everySpanishVariant_getsSpanish() {
+        assertEquals(AppLanguage.SPANISH, detect("es-ES"))
+        assertEquals(AppLanguage.SPANISH, detect("es-419"))
+    }
+
+    @Test
     fun internationalDevice_getsEnglish() {
         assertEquals(AppLanguage.ENGLISH, detect("en-US"))
         assertEquals(AppLanguage.ENGLISH, detect("ja-JP"))

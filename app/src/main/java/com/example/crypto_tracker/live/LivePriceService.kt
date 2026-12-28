@@ -24,10 +24,12 @@ import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.currentNetwork
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
+import com.example.crypto_tracker.notification.BatteryReminder
 import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.NotificationAccess
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationPreferences
+import com.example.crypto_tracker.notification.isBatteryOptimized
 import com.example.crypto_tracker.notification.notificationAccess
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import kotlinx.coroutines.CoroutineScope
@@ -165,6 +167,7 @@ class LivePriceService : Service() {
             } catch (e: IllegalStateException) {
                 // Android 12+ refuses most starts from the background while it optimizes the app's battery use.
                 Log.w(TAG, "Not allowed to start now", e)
+                if (!isRunning && isBatteryOptimized(context)) BatteryReminder(context).markStopped()
                 isRunning
             }
         }

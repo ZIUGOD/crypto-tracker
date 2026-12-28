@@ -42,10 +42,14 @@ internal object CoinLogos {
     }
 
     private suspend fun loadOne(context: Context, url: String) {
-        val size = context.resources.getDimensionPixelSize(R.dimen.notification_logo)
+        logos[url] = loadRound(context, url, context.resources.getDimensionPixelSize(R.dimen.notification_logo)) ?: return
+    }
+
+    /** The logo at [url], round and [size] pixels wide, or null when it cannot be had. */
+    suspend fun loadRound(context: Context, url: String, size: Int): Bitmap? {
         val request = ImageRequest.Builder(context).data(url).size(size).allowHardware(false).build()
-        val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image ?: return
-        logos[url] = circle(image.toBitmap(), size)
+        val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image ?: return null
+        return circle(image.toBitmap(), size)
     }
 
     private fun circle(source: Bitmap, size: Int): Bitmap {

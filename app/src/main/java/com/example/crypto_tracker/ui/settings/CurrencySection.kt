@@ -34,4 +34,5 @@ private val PriceCurrency.labelRes: Int
     get() = when (this) {
         PriceCurrency.USD -> R.string.currency_usd
         PriceCurrency.BRL -> R.string.currency_brl
+        PriceCurrency.EUR -> R.string.currency_eur
     }

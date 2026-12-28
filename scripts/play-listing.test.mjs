@@ -31,9 +31,9 @@ Curta
 Completa.
 `;
 
-test("the real PLAY_LISTING.md gives both languages inside the Play limits", () => {
+test("the real PLAY_LISTING.md gives every language inside the Play limits", () => {
   const listings = parseListing(real);
-  assert.deepEqual(listings.map((l) => l.language), ["en-US", "pt-BR"]);
+  assert.deepEqual(listings.map((l) => l.language), ["en-US", "pt-BR", "es-ES", "es-419"]);
   for (const l of listings) {
     assert.ok([...l.title].length <= LIMITS.title);
     assert.ok([...l.shortDescription].length <= LIMITS.shortDescription);

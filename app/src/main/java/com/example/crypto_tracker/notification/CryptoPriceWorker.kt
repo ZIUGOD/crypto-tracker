@@ -12,7 +12,7 @@ import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
 
 /**
- * Background worker: refreshes the price notification and the widget for the pinned coins.
+ * Background worker: refreshes the price notification of the pinned coins. The widget has its own (WidgetSync).
  * A failed fetch is tried again a few times, see [retryOrWaitForNextRun].
  */
 class CryptoPriceWorker(
@@ -34,7 +34,7 @@ class CryptoPriceWorker(
 
 /**
  * One sync pass. With nothing pinned, or while nothing would show the prices (notifications blocked, no
- * widget, no alert of big moves), it does no network call at all. The live price service posts what is saved here by itself.
+ * alert of big moves), it does no network call at all. The live price service posts what is saved here by itself.
  * @return false when the fetch failed and should be retried.
  */
 internal suspend fun syncPinnedPrices(
@@ -46,7 +46,7 @@ internal suspend fun syncPinnedPrices(
 ): Boolean {
     val pinned = pinnedStore.getSelectedCoinIds()
     val canNotify = notifier.canNotify()
-    if (pinned.isEmpty() || !(canNotify || widget.isPlaced() || moves.isWanted())) return true
+    if (pinned.isEmpty() || !(canNotify || moves.isWanted())) return true
 
     return repository.fetchCoins(pinned).fold(
         onSuccess = { coins ->
@@ -55,7 +55,7 @@ internal suspend fun syncPinnedPrices(
                 notifier.showAndWait(coins, pinnedStore.getSelectedCoinIds(), System.currentTimeMillis())
             }
             moves.check(coins)
-            widget.updateAndWait() // After the notification, which has already loaded the logos.
+            widget.updateAndWait() // It takes these prices for the favorites that are also pinned.
             true
         },
         onFailure = { false }

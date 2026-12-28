@@ -98,6 +98,34 @@ object AppConfig {
         const val REMINDER_AFTER_DAYS = 5L
     }
 
+    /** The Fear & Greed index above the search. Its source asks for its name right beside the number. */
+    object FearGreed {
+        const val URL = "https://api.alternative.me/fng/?limit=1"
+        const val SOURCE_NAME = "alternative.me"
+
+        /** Width of the half circle and thickness of its band. */
+        const val GAUGE_WIDTH_DP = 88
+        const val GAUGE_THICKNESS_DP = 8
+
+        /** It is of one day; older than this it is not shown. */
+        const val MAX_AGE_HOURS = 48L
+
+        /** Least time between two questions while the source has nothing new or does not answer. */
+        const val RETRY_INTERVAL_MS = 900_000L
+    }
+
+    /** The dialog about battery optimization, shown only after Android stopped the fixed notification. */
+    object BatteryReminder {
+        const val ENABLED = true
+
+        /** The first start already has the welcome and the notification permission. */
+        const val QUIET_HOURS_AFTER_INSTALL = 24L
+        const val DAYS_BETWEEN = 7L
+
+        /** After this many "Not now" it never comes back. */
+        const val MAX_REFUSALS = 2
+    }
+
     /** The converter in an open coin card. */
     object Converter {
         /** Decimals of an amount of money, and of an amount of coins, from 1 up. */
@@ -126,8 +154,11 @@ object AppConfig {
 
     // Market data
     object Market {
-        /** How many top-ranked coins are requested and displayed. 250 is the most CoinGecko sends in one request. */
+        /** How many top-ranked coins are requested and can be searched. 250 is the most CoinGecko sends in one request. */
         const val TOP_COINS_COUNT = 250
+
+        /** How many of them the list shows before any search. The user's own coins are listed whatever their rank. */
+        const val LISTED_COINS_COUNT = 100
 
         /** Coins ranked up to here get the highlighted position badge, however long the list is. */
         const val HIGHLIGHTED_TOP_COUNT = 10
@@ -140,6 +171,13 @@ object AppConfig {
 
         /** Hourly prices kept per coin for the chart. */
         const val PRICE_HISTORY_HOURS = 24
+
+        /** Least share of the market value whose prices of the day must be known to draw its line. */
+        const val TOTAL_TREND_MIN_SHARE = 0.8
+
+        /** Least width of the market value on Home, and height of the line under it. */
+        const val TOTAL_TREND_WIDTH_DP = 124
+        const val TOTAL_TREND_HEIGHT_DP = 24
 
         /** How long a history is reused before it is asked again; the provider adds one price per hour. */
         const val PRICE_HISTORY_INTERVAL_MS = 1_800_000L
@@ -164,6 +202,33 @@ object AppConfig {
 
         /** With fewer valid prices than this there is no chart, rather than a misleading one. */
         const val PRICE_HISTORY_MIN_POINTS = 12
+
+        /** Days of the long history, asked for only when the user picks a longer chart. One request serves them all. */
+        const val LONG_HISTORY_DAYS = 30
+
+        /** Most points drawn of a long chart: more than the screen can show would only cost time. */
+        const val LONG_CHART_MAX_POINTS = 120
+
+        /** A coin younger than this part of a period has no chart of it, which would say it goes back further. */
+        const val LONG_CHART_MIN_COVERAGE = 0.95
+    }
+
+    /** The picture of a coin the user sends to others. Colors are in res/values/colors.xml (share_*). */
+    object Share {
+        const val WIDTH_PX = 1080
+        const val HEIGHT_PX = 1080
+
+        /** Without a chart to show there is less to fill. */
+        const val HEIGHT_WITHOUT_CHART_PX = 620
+
+        /** Folder in the app's cache; the same one is in res/xml/shared_files.xml. */
+        const val FOLDER = "shared"
+
+        /** Pictures older than this are deleted when a new one is made: by then the other app has read them. */
+        const val KEEP_MS = 3_600_000L
+
+        /** Added to the application id; the same one is in the manifest. */
+        const val AUTHORITY_SUFFIX = ".share"
     }
 
     // Network & API Endpoints
@@ -212,6 +277,17 @@ object AppConfig {
                 apiKey
             )
 
+        /** Hourly prices of the last days of one coin, already in [currency]. */
+        fun coinGeckoLongHistoryUrl(
+            coinId: String,
+            currency: PriceCurrency,
+            apiKey: String = BuildConfig.COINGECKO_API_KEY
+        ): String = withCoinGeckoKey(
+            "https://api.coingecko.com/api/v3/coins/${java.net.URLEncoder.encode(coinId, "UTF-8")}/market_chart" +
+                "?vs_currency=${currency.code.lowercase()}&days=${Market.LONG_HISTORY_DAYS}",
+            apiKey
+        )
+
         /** Prices of any coins by CoinGecko id, listed on screen or not, in every currency at once. */
         fun coinGeckoPricesUrl(
             coinIds: Collection<String>,
@@ -235,6 +311,9 @@ object AppConfig {
         /** Public web page of a coin; append the coin id. */
         const val COIN_DETAILS_PAGE_URL = "https://www.coingecko.com/en/coins/"
 
+        /** Where the credit that CoinGecko asks for leads. */
+        const val COINGECKO_API_PAGE_URL = "https://www.coingecko.com/en/api"
+
         fun coinpaprikaIconUrl(paprikaId: String): String =
             "https://static.coinpaprika.com/coin/$paprikaId/logo.png"
     }
@@ -243,6 +322,9 @@ object AppConfig {
     object RateLimit {
         /** A fetch this soon after the last good one returns that result instead of calling a provider. */
         const val MIN_FETCH_INTERVAL_MS = 15_000L
+
+        /** The backup provider does not know every coin: the others stay in the list with their last price until it is this old. */
+        const val MISSING_PRICE_MAX_AGE_MS = 86_400_000L
 
         /** First wait after a provider fails; it doubles on each further failure. Also the minimum wait. */
         const val BACKOFF_INITIAL_MS = 30_000L
@@ -356,8 +438,6 @@ object AppConfig {
          */
         const val REMIND_BLOCKED_ON_LAUNCH = true
 
-        /** While Android optimizes the app's battery use, explain once per app session what that does to the fixed notification. */
-        const val REMIND_BATTERY_ON_LAUNCH = true
 
         /** A channel's importance cannot change after creation, so raising it required a new ID. */
         const val CHANNEL_ID = "crypto_price_status"
@@ -418,8 +498,17 @@ object AppConfig {
         const val RECONNECT_MAX_MS = 60_000L
     }
 
-    // Home-screen widget with the pinned coins (at most Notifications.MAX_NOTIFIED_COINS)
+    // Home-screen widget with the favorite coins
     object Widget {
+        /** Most coins it asks prices for and shows; its size on the screen decides how many of them fit. */
+        const val MAX_COINS = 15
+
+        /** How often it gets new prices by itself, in minutes (WorkManager's minimum is 15). */
+        const val SYNC_INTERVAL_MINUTES = 15L
+
+        const val SYNC_WORK_NAME = "WidgetSyncWork"
+        const val REFRESH_WORK_NAME = "WidgetRefreshWork"
+
         /** From this width on, a row has the price and the change side by side; below it, one under the other. */
         const val WIDE_FROM_DP = 260
 
@@ -519,6 +608,7 @@ object AppConfig {
          */
         fun bannerUnitId(screen: AppDestinations): String = when (screen) {
             AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
+            AppDestinations.PORTFOLIO -> BuildConfig.ADMOB_BANNER_UNIT_PORTFOLIO
             AppDestinations.NEWS -> BuildConfig.ADMOB_BANNER_UNIT_NEWS
             AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
         }
@@ -570,6 +660,7 @@ object AppConfig {
         const val PREF_NAME_CURRENCY = "currency_prefs"
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_FAVORITES = "favorite_prefs"
+        const val PREF_NAME_PORTFOLIO = "portfolio_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_DAILY_SUMMARY = "daily_summary_prefs"
         const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"
@@ -579,6 +670,9 @@ object AppConfig {
 
         /** The pinned coins alone, as the background job last saw them. */
         const val PREF_NAME_PINNED_CACHE = "pinned_cache_prefs"
+
+        /** The favorites alone, as the widget's own job last saw them. */
+        const val PREF_NAME_WIDGET_CACHE = "widget_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
 
         /** Left out of Android's backup (res/xml), so a new installation shows the welcome again. */

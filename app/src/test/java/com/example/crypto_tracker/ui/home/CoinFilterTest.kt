@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,6 +28,19 @@ class CoinFilterTest {
         assertEquals(coins, CoinFilter().applyTo(coins))
         assertEquals(coins, CoinFilter("  ").applyTo(coins))
         assertFalse(CoinFilter("  ").isActive)
+    }
+
+    @Test
+    fun theListEndsAtTheTopButKeepsTheCoinsOfTheUser() {
+        val last = coin(AppConfig.Market.LISTED_COINS_COUNT, "LAST", "Last")
+        val beyond = coin(AppConfig.Market.LISTED_COINS_COUNT + 1, "NEXT", "Next")
+        val unranked = coin(0, "NEW", "New")
+        val all = listOf(last, beyond, unranked)
+
+        assertEquals(listOf(last), CoinFilter().applyTo(all))
+        assertEquals(all, CoinFilter().applyTo(all, ownIds = setOf("next", "new")))
+        assertEquals(listOf(beyond), CoinFilter("next").applyTo(all))
+        assertEquals(listOf(beyond), CoinFilter(onlyIds = setOf("next")).applyTo(all))
     }
 
     @Test

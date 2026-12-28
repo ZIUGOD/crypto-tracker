@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.preferences.RatingReminder
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.notification.isNotificationPermissionMissing
@@ -130,7 +132,7 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.settings_section_display))
         CardGroup {
-            val cards = if (supportsDynamicColor) 2 else 1
+            val cards = if (supportsDynamicColor) 3 else 2
             ThemeSection(
                 selected = uiState.themeMode,
                 onSelected = { mode ->
@@ -153,6 +155,19 @@ fun SettingsScreen(
                     shape = groupedShape(1, cards)
                 )
             }
+            val summary = remember(context) { MarketSummaryPreferences(context) }
+            var showSummary by remember { mutableStateOf(summary.isShown) }
+            SwitchCard(
+                icon = Icons.Outlined.Speed,
+                title = stringResource(R.string.market_summary_title),
+                description = stringResource(R.string.market_summary_description),
+                checked = showSummary,
+                onCheckedChange = {
+                    summary.isShown = it
+                    showSummary = it
+                },
+                shape = groupedShape(cards - 1, cards)
+            )
         }
 
         SectionHeader(stringResource(R.string.settings_section_notifications))

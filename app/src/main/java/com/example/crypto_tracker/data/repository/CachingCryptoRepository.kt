@@ -27,6 +27,8 @@ class CachingCryptoRepository(
 
     override suspend fun fetchHistories(coins: List<CryptoCoin>) = delegate.fetchHistories(coins)
 
+    override suspend fun fetchLongHistory(coin: CryptoCoin) = delegate.fetchLongHistory(coin)
+
     override suspend fun fetchUsdRate(currency: PriceCurrency) = delegate.fetchUsdRate(currency)
 
     /** Off the caller's thread, which is the one that draws the screen: a long list takes a while to encode. */
