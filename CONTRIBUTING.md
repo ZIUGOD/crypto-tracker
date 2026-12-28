@@ -85,10 +85,11 @@ Only pushes that change the app release something; texts, pages, tests and workf
    Raise the default `versionName` in `app/build.gradle.kts` and write the release notes in
    `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500 characters each).
 2. Push to `dev`. The workflow runs tests and lint, builds the signed bundle with a `versionCode`
-   that always grows, and uploads it to the tests.
+   that always grows, and uploads it to the tests. There the app calls itself `1.15-dev`. Tag
+   the commit `v1.15-dev`, and `v1.15-dev.2` and so on if the same version goes to the tests again.
 3. Try that version on a phone, installed from the Play Store.
 4. Merge `dev` into `main` and push. The same code is built again, with a higher `versionCode`, and
-   goes to production for everyone. Watch Android vitals for a day or two. Tag it (`v1.6`) to mark the version; tags do not release anything.
+   goes to production for everyone. Watch Android vitals for a day or two. Tag it with the numbers alone (`v1.15`); tags do not release anything.
 
 The bundle and `mapping.txt` are also kept as a download on the workflow run: copy them to the backup
 folder. To release a branch again without a new commit, use "Run workflow" and tick "publish".

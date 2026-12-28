@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_NOTES_LENGTH, debugSwitchProblems, isNewer, notesProblem, privateFiles, versionProblem } from "./release-check.mjs";
+import { MAX_NOTES_LENGTH, debugSwitchProblems, isNewer, notesProblem, privateFiles, versionName, versionProblem } from "./release-check.mjs";
 
 const gradle = (version) => `versionName = providers.gradleProperty("VERSION_NAME").orElse("${version}").get()`;
 
@@ -32,4 +32,14 @@ test("the version must be newer than the last tag", () => {
   assert.equal(versionProblem(gradle("1.0"), []), null);
   assert.match(versionProblem(gradle("1.7"), ["v1.7", "v1.6"]), /v1\.7/);
   assert.match(versionProblem("nothing", []), /not found/);
+});
+
+test("only production has a version of numbers alone", () => {
+  assert.equal(versionName(gradle("1.15"), "main"), "1.15");
+  assert.equal(versionName(gradle("1.15"), "dev"), "1.15-dev");
+  assert.throws(() => versionName("nothing", "dev"), /not found/);
+});
+
+test("the tag of a test does not stop its production version", () => {
+  assert.equal(versionProblem(gradle("1.15"), ["v1.12", "v1.15-dev", "v1.15-dev.2"]), null);
 });

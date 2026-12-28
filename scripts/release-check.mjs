@@ -1,6 +1,7 @@
 // Checks the parts of RELEASE_CRITERIA.md that a script can check. Any problem fails the release workflow.
 //   node scripts/release-check.mjs                     the repository
 //   node scripts/release-check.mjs --bundle <file>     the size of a built bundle
+//   node scripts/release-check.mjs --version-name <branch> prints the version name of what that branch releases
 //   node scripts/release-check.mjs --same-app-as <ref> the app code equals the one on another branch
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -39,8 +40,17 @@ export function isNewer(version, other) {
   return false;
 }
 
+const defaultVersion = (gradle) => gradle.match(/VERSION_NAME"\)\.orElse\("([\d.]+)"\)/)?.[1];
+
+/** What the app calls itself: only the numbers for production, and "1.15-dev" for every other branch. */
+export function versionName(gradle, branch) {
+  const version = defaultVersion(gradle);
+  if (!version) throw new Error("versionName was not found in app/build.gradle.kts");
+  return branch === "main" ? version : `${version}-dev`;
+}
+
 export function versionProblem(gradle, tags) {
-  const version = gradle.match(/VERSION_NAME"\)\.orElse\("([\d.]+)"\)/)?.[1];
+  const version = defaultVersion(gradle);
   if (!version) return "versionName was not found in app/build.gradle.kts";
   const newest = tags
     .map((tag) => tag.match(/^v(\d+(?:\.\d+)*)$/)?.[1])
@@ -72,6 +82,7 @@ function differentAppProblems(ref) {
 }
 
 function main([option, value]) {
+  if (option === "--version-name") return console.log(versionName(readFileSync("app/build.gradle.kts", "utf8"), value));
   const problems =
     option === "--bundle" ? bundleProblems(value) : option === "--same-app-as" ? differentAppProblems(value) : repositoryProblems();
   for (const problem of problems) console.error(`::error title=Release criteria::${problem}`);
