@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.setMain
 import java.net.UnknownHostException
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -586,6 +587,22 @@ class HomeViewModelTest {
         vm.togglePinned("coin8")
 
         assertEquals((coins.take(max - 1).map { it.id } + "coin8").toSet(), store.getSelectedCoinIds())
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun startChoosing_closesTheOpenCoinAndShowsTheWholeList() {
+        val vm = viewModel()
+
+        vm.toggleExpanded("coin1")
+        vm.search("bit")
+        vm.startChoosing()
+
+        assertNull(vm.expandedCoinId.value)
+        assertFalse(vm.filter.value.isActive)
+
+        vm.startChoosing()
+        assertNull(vm.expandedCoinId.value)
         vm.viewModelScope.cancel()
     }
 

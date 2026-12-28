@@ -130,7 +130,13 @@ fun PortfolioScreen(
     val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = pickFile)
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
-        if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin, walletAction)
+        if (holdings.isEmpty()) EmptyPortfolio(
+            onChooseCoin = {
+                homeViewModel.startChoosing()
+                onChooseCoin()
+            },
+            walletAction = walletAction
+        )
         else PortfolioContent(
             summary,
             savedAt = prices?.takeIf { it.isStale }?.lastUpdated,

@@ -53,6 +53,7 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.tour.HoldingGuideCard
 import com.example.crypto_tracker.ui.tour.LocalTourTargets
 import com.example.crypto_tracker.ui.wallet.FromWalletDialog
 import com.example.crypto_tracker.ui.wallet.WalletViewModel
@@ -66,12 +67,17 @@ import kotlinx.coroutines.launch
  *
  * @param topRequests Goes up each time the user asks for the start of the list.
  * @param onStartHere Opens the answers for people who are new to crypto.
+ * @param isChoosing Whether the user came from the portfolio to choose a coin for it, and is shown how.
+ * @param onChosen The coin is in the portfolio. [onStopChoosing]: the user wants no more help.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     topRequests: Int = 0,
     onStartHere: () -> Unit = {},
+    isChoosing: Boolean = false,
+    onChosen: () -> Unit = {},
+    onStopChoosing: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
@@ -176,7 +182,8 @@ fun HomeScreen(
             topRequests = topRequests,
             // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
             showSummary = showSummary && !isTouring,
-            fearGreed = fearGreed
+            fearGreed = fearGreed,
+            isChoosing = isChoosing
         ) { coin, isPriceRecent ->
             CoinAlerts(
                 coin = coin,
@@ -190,6 +197,9 @@ fun HomeScreen(
                 onDelete = alertsViewModel::delete
             )
         }
+        if (isChoosing && uiState is HomeUiState.Success) {
+            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter))
+        }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
@@ -201,6 +211,7 @@ fun HomeScreen(
             onSave = {
                 portfolioViewModel.save(it)
                 editedCoinId = null
+                if (isChoosing) onChosen()
             },
             onRemove = {
                 portfolioViewModel.remove(coin.id)
@@ -231,6 +242,7 @@ fun HomeContent(
     topRequests: Int = 0,
     showSummary: Boolean = false,
     fearGreed: FearGreed? = null,
+    isChoosing: Boolean = false,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -261,6 +273,7 @@ fun HomeContent(
                 topRequests = topRequests,
                 showSummary = showSummary,
                 fearGreed = fearGreed,
+                isChoosing = isChoosing,
                 coinAlerts = coinAlerts
             )
         }

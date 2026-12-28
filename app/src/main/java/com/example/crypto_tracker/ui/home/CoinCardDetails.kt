@@ -59,6 +59,7 @@ import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.tour.pointedAt
 
 /** Expanded content: what can be done with the coin, its chart, summary, four market stats, the converter, its price alerts and the web-details link. */
 @Composable
@@ -71,6 +72,7 @@ internal fun CardDetails(
     isPriceRecent: Boolean,
     actions: CoinCardActions,
     onCollapse: () -> Unit,
+    isHoldingWanted: Boolean = false,
     alerts: @Composable () -> Unit = {}
 ) {
     Column(
@@ -85,6 +87,7 @@ internal fun CardDetails(
             FavoriteChip(isFavorite, actions.onToggleFavorite)
             AssistChip(
                 onClick = actions.onEditHolding,
+                modifier = if (isHoldingWanted) Modifier.pointedAt(AssistChipDefaults.shape) else Modifier,
                 label = { Text(stringResource(R.string.portfolio_chip)) },
                 leadingIcon = { ChipIcon(if (isHeld) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet) }
             )

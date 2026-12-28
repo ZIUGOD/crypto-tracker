@@ -108,6 +108,9 @@ object AppConfig {
         const val TOUR_HOLE_MARGIN_DP = 4
         const val TOUR_CARD_MAX_WIDTH_DP = 420
 
+        /** Half a beat of the outline around what the portfolio guide points at. */
+        const val POINTER_BEAT_MS = 800
+
         /** "Start here" tells how much bitcoin this is, in the user's currency, with this many decimals. */
         const val EXAMPLE_MONEY = 50.0
         const val EXAMPLE_DECIMALS = 6

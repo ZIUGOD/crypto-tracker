@@ -92,7 +92,9 @@
     <string name="portfolio_chip">Portfolio</string>
     <string name="portfolio_edit">Edit in portfolio</string>
     <string name="portfolio_remove">Remove from portfolio</string>
-    <string name="portfolio_empty">Note down the coins you have and see what they are worth now. Open a coin and tap Portfolio.</string>
+    <string name="portfolio_empty">Write down the coins you have and see what they are worth now. The button below shows you how.</string>
+    <string name="guide_open_coin">Tap the coin you have. You can search for it at the top.</string>
+    <string name="guide_tap_portfolio">Now tap Portfolio, just below the name.</string>
     <string name="portfolio_choose_coin">Choose a coin</string>
     <string name="portfolio_total">Total value</string>
     <string name="portfolio_day_change">Last 24 hours</string>

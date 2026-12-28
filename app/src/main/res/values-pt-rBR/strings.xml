@@ -80,7 +80,9 @@
     <string name="portfolio_chip">Carteira</string>
     <string name="portfolio_edit">Editar na carteira</string>
     <string name="portfolio_remove">Remover da carteira</string>
-    <string name="portfolio_empty">Anote as moedas que você tem e veja quanto elas valem agora. Abra uma moeda e toque em Carteira.</string>
+    <string name="portfolio_empty">Anote as moedas que você tem e veja quanto elas valem agora. O botão abaixo mostra como.</string>
+    <string name="guide_open_coin">Toque na moeda que você tem. Dá para buscar no topo.</string>
+    <string name="guide_tap_portfolio">Agora toque em Carteira, logo abaixo do nome.</string>
     <string name="portfolio_choose_coin">Escolher uma moeda</string>
     <string name="portfolio_total">Valor total</string>
     <string name="portfolio_day_change">Últimas 24 horas</string>

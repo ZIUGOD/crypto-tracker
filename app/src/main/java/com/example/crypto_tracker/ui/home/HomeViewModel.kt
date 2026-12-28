@@ -408,6 +408,12 @@ class HomeViewModel(
         _filter.value = CoinFilter()
     }
 
+    /** The whole list with every card closed, for whoever comes to choose a coin. */
+    fun startChoosing() {
+        clearFilter()
+        _expandedCoinId.value?.let(::toggleExpanded)
+    }
+
     /** Pins or unpins [coinId], enforcing [AppConfig.Notifications.MAX_NOTIFIED_COINS]. */
     fun togglePinned(coinId: String) {
         val pinned = _pinnedCoinIds.value

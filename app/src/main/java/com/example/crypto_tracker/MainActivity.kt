@@ -299,6 +299,12 @@ fun CryptotrackerApp(
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
+    /** From "Choose a coin" in an empty portfolio until a coin is in it, or the user goes elsewhere. */
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(currentDestination) {
+        if (currentDestination != AppDestinations.HOME) isChoosing = false
+    }
+
     /** Counts the taps on Home while it is already open: each takes the list back to its start. */
     var homeTaps by remember { mutableIntStateOf(0) }
 
@@ -329,9 +335,10 @@ fun CryptotrackerApp(
         }
     }
 
-    // Back from News/Settings returns to Home; from Home it falls through and closes the app.
-    BackHandler(enabled = currentDestination != AppDestinations.HOME) {
-        currentDestination = AppDestinations.HOME
+    // Back from News/Settings returns to Home; from Home it falls through and closes the app, unless the user came
+    // from the portfolio to choose a coin.
+    BackHandler(enabled = currentDestination != AppDestinations.HOME || isChoosing) {
+        currentDestination = if (isChoosing) AppDestinations.PORTFOLIO else AppDestinations.HOME
     }
 
     CompositionLocalProvider(LocalSeeThroughCards provides effects.marketColors, LocalTourTargets provides tourTargets) {
@@ -374,9 +381,19 @@ fun CryptotrackerApp(
                 ) {
                     val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
                     when (currentDestination) {
-                        AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps, onStartHere = onStartHere)
+                        AppDestinations.HOME -> HomeScreen(
+                            modifier = screenModifier,
+                            topRequests = homeTaps,
+                            onStartHere = onStartHere,
+                            isChoosing = isChoosing,
+                            onChosen = { currentDestination = AppDestinations.PORTFOLIO },
+                            onStopChoosing = { isChoosing = false }
+                        )
                         AppDestinations.PORTFOLIO -> PortfolioScreen(
-                            onChooseCoin = { currentDestination = AppDestinations.HOME },
+                            onChooseCoin = {
+                                isChoosing = true
+                                currentDestination = AppDestinations.HOME
+                            },
                             sharedFile = sharedFile,
                             onSharedFileRead = onSharedFileRead,
                             modifier = screenModifier

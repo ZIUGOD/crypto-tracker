@@ -109,6 +109,7 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
  * @param isTourExample Whether the tour of the app points at this card.
+ * @param isHoldingWanted Whether the portfolio guide points at the portfolio button among the details.
  * @param alerts The coin's price alerts, shown among the details.
  */
 @Composable
@@ -126,6 +127,7 @@ fun CryptoRankCard(
     longChart: LongChart? = null,
     isPriceRecent: Boolean = true,
     isTourExample: Boolean = false,
+    isHoldingWanted: Boolean = false,
     modifier: Modifier = Modifier,
     alerts: @Composable () -> Unit = {}
 ) {
@@ -150,6 +152,7 @@ fun CryptoRankCard(
                 CardDetails(
                     coin, isFavorite, isHeld, isChartLoading, longChart, isPriceRecent, actions,
                     onCollapse = toggleExpand,
+                    isHoldingWanted = isHoldingWanted,
                     alerts = alerts
                 )
             }

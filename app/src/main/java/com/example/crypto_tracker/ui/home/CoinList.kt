@@ -65,6 +65,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.marketTotalOf
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.tour.pointedAt
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
@@ -99,6 +100,7 @@ internal fun CoinList(
     topRequests: Int,
     showSummary: Boolean,
     fearGreed: FearGreed?,
+    isChoosing: Boolean,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
     val coins = remember(state.coins, filter, ownCoinIds) { filter.applyTo(state.coins, ownCoinIds) }
@@ -182,6 +184,7 @@ internal fun CoinList(
                     longChart = longCharts[coin.id],
                     isPriceRecent = isPriceRecent,
                     isTourExample = index == 0,
+                    isHoldingWanted = isChoosing,
                     onToggleExpand = {
                         focus.clearFocus() // The keyboard would cover the details.
                         actions.onToggleExpanded(coin.id)
@@ -195,7 +198,10 @@ internal fun CoinList(
                         onLoadLongChart = { actions.onLoadLongChart(coin) }
                     ),
                     shape = groupedShape(index, coins.size),
-                    modifier = Modifier.steppedBack(isFocused && coin.id != expandedCoinId),
+                    modifier = Modifier
+                        .steppedBack(isFocused && coin.id != expandedCoinId)
+                        // The first one stands for all of them.
+                        .then(if (isChoosing && expandedCoinId == null && index == 0) Modifier.pointedAt(groupedShape(index, coins.size)) else Modifier),
                     alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
