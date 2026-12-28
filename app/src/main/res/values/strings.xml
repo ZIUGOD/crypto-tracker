@@ -100,6 +100,7 @@
     <string name="portfolio_average_price_hint">Optional: per coin, to see the change since then</string>
     <string name="portfolio_invalid">Enter a valid number</string>
 
+
     <!-- Coin summaries (keyed by provider coin id, see CoinDescriptions) -->
     <string name="coin_desc_bitcoin">Bitcoin (BTC) is the world\'s first decentralized peer-to-peer digital currency, designed to act as a store of value and digital gold.</string>
     <string name="coin_desc_ethereum">Ethereum (ETH) is a decentralized smart contract platform that powers decentralized applications (dApps), DeFi, and Web3 ecosystems.</string>
@@ -235,8 +236,12 @@
     <string name="theme_oled" translatable="false">OLED</string>
     <string name="dynamic_color_title">Wallpaper colors</string>
     <string name="dynamic_color_description">Match the colors of your phone\'s wallpaper</string>
+    <string name="market_colors_title">Market colors</string>
+    <string name="market_colors_description">Soft lights in the background: green when your coins rose in the last 30 days, red when they fell</string>
+    <string name="seasonal_effects_title">Seasonal effects</string>
+    <string name="seasonal_effects_description">Snow at Christmas, bunnies at Easter and other surprises through the year</string>
     <string name="market_summary_title">Market summary</string>
-    <string name="market_summary_description">Fear &amp; Greed index and value of the 250 biggest coins at the top of Home</string>
+    <string name="market_summary_description">Fear &amp; Greed index and value of the %1$d biggest coins at the top of Home</string>
     <string name="dialog_cancel">Cancel</string>
 
     <string name="choice_automatic_current">Automatic · %1$s</string>
@@ -268,6 +273,10 @@
     <string name="project_version_open_store">Update on Google Play</string>
     <string name="project_licenses">Licenses and credits</string>
     <string name="ad_choices">Ad privacy choices</string>
+    <string name="ad_free_offer">%1$d h without ads: watch 1 video</string>
+    <string name="ad_free_body">Watch one video to the end and the app shows no ads for %1$d hours. Closing it early gives nothing.</string>
+    <string name="ad_free_failed">No video is available now. Try again later.</string>
+    <string name="ad_free_watch">Watch</string>
     <string name="ad_choices_failed">The ad choices could not be opened. Check your connection and try again.</string>
     <string name="project_source_code">Source code</string>
     <string name="project_rate">Rate on Google Play</string>

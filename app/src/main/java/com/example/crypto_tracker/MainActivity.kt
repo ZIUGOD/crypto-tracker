@@ -45,6 +45,31 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
 import com.example.crypto_tracker.ads.AdConsent
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.data.preferences.EffectsPreferences
+import com.example.crypto_tracker.data.preferences.deviceLocales
+import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
+import com.example.crypto_tracker.ui.effects.MarketBackground
+import com.example.crypto_tracker.ui.effects.Season
+import com.example.crypto_tracker.ui.effects.SeasonalEffect
+import com.example.crypto_tracker.ui.effects.seasonOn
+import com.example.crypto_tracker.ui.home.HomeViewModel
+import java.time.LocalDate
+import com.example.crypto_tracker.ads.AdFreeOffer
+import com.example.crypto_tracker.ui.components.AdFreeStrip
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.delay
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.AppLocale
@@ -121,6 +146,7 @@ class MainActivity : ComponentActivity() {
         val themePrefs = ThemePreferences(this)
         val onboarding = OnboardingPreferences(this)
         val adConsent = AdConsent(this)
+        val adFree = AdFreeOffer(this)
 
         setContent {
             var themeMode by remember { mutableStateOf(themePrefs.getThemeMode()) }
@@ -158,6 +184,7 @@ class MainActivity : ComponentActivity() {
                             onLanguageChanged = { recreate() },
                             onShowWelcome = { welcome = Welcome.REOPENED },
                             canShowAds = adConsent.canShowAds,
+                            adFree = adFree,
                             onChangeAdChoice = if (adConsent.canChangeChoice) adConsent::changeChoice else null,
                             newsTopicToOpen = newsTopicToOpen,
                             onNewsTopicOpened = { newsTopicToOpen = null }
@@ -185,6 +212,7 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onLanguageChanged Callback invoked after the user picks another language.
  * @param onShowWelcome Callback invoked when the user asks how the app works.
  * @param canShowAds False until the user's region and consent allow ads.
+ * @param adFree Offers a video for hours without ads, during which there are none. Null in previews.
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param newsTopicToOpen Topic the News tab should open on right away, or null to leave the user where they are.
  * @param onNewsTopicOpened Callback invoked once [newsTopicToOpen] is on screen.
@@ -197,10 +225,22 @@ fun CryptotrackerApp(
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
     canShowAds: Boolean = false,
+    adFree: AdFreeOffer? = null,
     onChangeAdChoice: (() -> Unit)? = null,
     newsTopicToOpen: String? = null,
     onNewsTopicOpened: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val effects = remember(context) { EffectsState(EffectsPreferences(context)) }
+    val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
+    // Worked out again on every return to the app, which may stay open for days.
+    var season by remember { mutableStateOf<Season?>(null) }
+    LifecycleResumeEffect(Unit) {
+        season = seasonOn(LocalDate.now(), deviceLocales().firstOrNull()?.country.orEmpty())
+        onPauseOrDispose {}
+    }
+
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
@@ -211,62 +251,87 @@ fun CryptotrackerApp(
         if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
     }
 
+    if (adFree != null) {
+        LifecycleResumeEffect(adFree) {
+            adFree.refresh()
+            onPauseOrDispose {}
+        }
+        // The ads come back when the time is up, also with the app open.
+        LaunchedEffect(adFree.remainingMs) {
+            if (adFree.isAdFree) {
+                delay(adFree.remainingMs)
+                adFree.refresh()
+            }
+        }
+    }
+
     // Back from News/Settings returns to Home; from Home it falls through and closes the app.
     BackHandler(enabled = currentDestination != AppDestinations.HOME) {
         currentDestination = AppDestinations.HOME
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            // Pinned banner slot: stays fixed while content scrolls. Each screen has its own banner,
-            // kept alive so it is not reloaded on every tab switch.
-            BannerAdView(
-                screen = currentDestination,
-                canShowAds = canShowAds,
-                modifier = Modifier.statusBarsPadding()
-            )
-        },
-        bottomBar = {
-            AppNavigationBar(
-                current = currentDestination,
-                onSelect = {
-                    if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
-                    currentDestination = it
+    CompositionLocalProvider(LocalSeeThroughCards provides effects.marketColors) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            if (effects.marketColors) MarketBackground(mood)
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                topBar = {
+                    // Pinned banner slot: stays fixed while content scrolls. Each screen has its own banner,
+                    // kept alive so it is not reloaded on every tab switch.
+                    BannerAdView(
+                        screen = currentDestination,
+                        canShowAds = canShowAds && adFree?.isAdFree != true,
+                        modifier = Modifier.statusBarsPadding(),
+                        below = { if (adFree?.isAvailable == true) AdFreeStrip(adFree) }
+                    )
+                },
+                bottomBar = {
+                    AppNavigationBar(
+                        current = currentDestination,
+                        onSelect = {
+                            if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
+                            currentDestination = it
+                        }
+                    )
                 }
-            )
-        }
-    ) { innerPadding ->
-        // Content stays centered and readable on wide windows (tablets, landscape).
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                // Already includes the display cutout; without this it would be counted twice, off-center in landscape.
-                .consumeWindowInsets(innerPadding)
-                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
-            when (currentDestination) {
-                AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
-                AppDestinations.PORTFOLIO -> PortfolioScreen(
-                    onChooseCoin = { currentDestination = AppDestinations.HOME },
-                    modifier = screenModifier
-                )
-                AppDestinations.NEWS -> NewsScreen(
-                    modifier = screenModifier,
-                    topicToOpen = newsTopicToOpen,
-                    onTopicOpened = onNewsTopicOpened
-                )
-                AppDestinations.SETTINGS -> SettingsScreen(
-                    modifier = screenModifier,
-                    onThemeChanged = onThemeChanged,
-                    onDynamicColorChanged = onDynamicColorChanged,
-                    onLanguageChanged = onLanguageChanged,
-                    onShowWelcome = onShowWelcome,
-                    onChangeAdChoice = onChangeAdChoice
-                )
+            ) { innerPadding ->
+                // Content stays centered and readable on wide windows (tablets, landscape).
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        // Already includes the display cutout; without this it would be counted twice, off-center in landscape.
+                        .consumeWindowInsets(innerPadding)
+                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
+                    when (currentDestination) {
+                        AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
+                        AppDestinations.PORTFOLIO -> PortfolioScreen(
+                            onChooseCoin = { currentDestination = AppDestinations.HOME },
+                            modifier = screenModifier
+                        )
+                        AppDestinations.NEWS -> NewsScreen(
+                            modifier = screenModifier,
+                            topicToOpen = newsTopicToOpen,
+                            onTopicOpened = onNewsTopicOpened
+                        )
+                        AppDestinations.SETTINGS -> SettingsScreen(
+                            modifier = screenModifier,
+                            onThemeChanged = onThemeChanged,
+                            onDynamicColorChanged = onDynamicColorChanged,
+                            onLanguageChanged = onLanguageChanged,
+                            onShowWelcome = onShowWelcome,
+                            onChangeAdChoice = onChangeAdChoice,
+                            effects = effects
+                        )
+                    }
+                    // Here and not over the whole window: nothing may cover the ad above.
+                    season?.takeIf { effects.seasonal }?.let { SeasonalEffect(it) }
+                }
             }
         }
     }
@@ -276,14 +341,17 @@ fun CryptotrackerApp(
  * Enumeration of main top-level navigation destinations in the application.
  *
  * @property labelRes String resource with the localized label of the bottom navigation item.
- * @property icon Material icon of the bottom navigation item.
+ * @property icon Material icon of the bottom navigation item, and [selectedIcon] the filled one while it is open.
+ * @property motion What the icon does when it is chosen.
  */
 enum class AppDestinations(
     @StringRes val labelRes: Int,
     val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val motion: IconMotion
 ) {
-    HOME(R.string.nav_home, Icons.Outlined.Home),
-    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet),
-    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
-    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings),
+    HOME(R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home, IconMotion.HOP),
+    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet, IconMotion.TILT),
+    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article, Icons.AutoMirrored.Filled.Article, IconMotion.SHAKE),
+    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, IconMotion.TURN),
 }

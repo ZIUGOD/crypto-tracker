@@ -1,6 +1,5 @@
 package com.example.crypto_tracker
 
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
@@ -38,7 +37,7 @@ fun AppNavigationBar(
                 },
                 icon = {
                     // The visible label already names the item to screen readers.
-                    Icon(imageVector = destination.icon, contentDescription = if (showLabels) null else label)
+                    NavigationIcon(destination, destination == current, contentDescription = if (showLabels) null else label)
                 },
                 label = if (showLabels) {
                     {

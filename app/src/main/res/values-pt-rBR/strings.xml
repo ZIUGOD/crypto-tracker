@@ -88,6 +88,7 @@
     <string name="portfolio_average_price_hint">Opcional: por moeda, para ver a variação</string>
     <string name="portfolio_invalid">Digite um número válido</string>
 
+
     <!-- Coin summaries -->
     <string name="coin_desc_bitcoin">O Bitcoin (BTC) é a primeira moeda digital descentralizada ponto a ponto do mundo, criada para funcionar como reserva de valor e ouro digital.</string>
     <string name="coin_desc_ethereum">O Ethereum (ETH) é uma plataforma descentralizada de contratos inteligentes que sustenta aplicativos descentralizados (dApps), DeFi e ecossistemas Web3.</string>
@@ -222,8 +223,12 @@
     <string name="theme_dark">Escuro</string>
     <string name="dynamic_color_title">Cores do papel de parede</string>
     <string name="dynamic_color_description">Usa as cores do papel de parede do seu celular</string>
+    <string name="market_colors_title">Cores do mercado</string>
+    <string name="market_colors_description">Luzes suaves no fundo: verdes quando suas moedas subiram nos últimos 30 dias, vermelhas quando caíram</string>
+    <string name="seasonal_effects_title">Efeitos de época</string>
+    <string name="seasonal_effects_description">Neve no Natal, coelhinhos na Páscoa e outras surpresas durante o ano</string>
     <string name="market_summary_title">Resumo do mercado</string>
-    <string name="market_summary_description">Índice de Medo e Ganância e valor das 250 maiores moedas no topo do Início</string>
+    <string name="market_summary_description">Índice de Medo e Ganância e valor das %1$d maiores moedas no topo do Início</string>
     <string name="dialog_cancel">Cancelar</string>
 
     <string name="choice_automatic_current">Automático · %1$s</string>
@@ -255,6 +260,10 @@
     <string name="project_version_open_store">Atualizar no Google Play</string>
     <string name="project_licenses">Licenças e créditos</string>
     <string name="ad_choices">Privacidade dos anúncios</string>
+    <string name="ad_free_offer">%1$d h sem anúncios: veja 1 vídeo</string>
+    <string name="ad_free_body">Veja um vídeo até o fim e o app fica %1$d horas sem nenhum anúncio. Se fechar antes, não vale.</string>
+    <string name="ad_free_failed">Nenhum vídeo disponível agora. Tente mais tarde.</string>
+    <string name="ad_free_watch">Assistir</string>
     <string name="ad_choices_failed">Não foi possível abrir as opções de anúncios. Verifique sua conexão e tente de novo.</string>
     <string name="project_source_code">Código-fonte</string>
     <string name="project_rate">Avaliar no Google Play</string>

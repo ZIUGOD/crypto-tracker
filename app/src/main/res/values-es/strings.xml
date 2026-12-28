@@ -89,6 +89,7 @@
     <string name="portfolio_average_price_hint">Opcional: por moneda, para ver la variación</string>
     <string name="portfolio_invalid">Escribe un número válido</string>
 
+
     <!-- Coin summaries -->
     <string name="coin_desc_bitcoin">Bitcoin (BTC) es la primera moneda digital descentralizada entre pares del mundo, creada para servir como reserva de valor y oro digital.</string>
     <string name="coin_desc_ethereum">Ethereum (ETH) es una plataforma descentralizada de contratos inteligentes que da soporte a aplicaciones descentralizadas (dApps), DeFi y ecosistemas Web3.</string>
@@ -223,8 +224,12 @@
     <string name="theme_dark">Oscuro</string>
     <string name="dynamic_color_title">Colores del fondo de pantalla</string>
     <string name="dynamic_color_description">Usa los colores del fondo de pantalla de tu teléfono</string>
+    <string name="market_colors_title">Colores del mercado</string>
+    <string name="market_colors_description">Luces suaves en el fondo: verdes si tus monedas subieron en los últimos 30 días, rojas si bajaron</string>
+    <string name="seasonal_effects_title">Efectos de temporada</string>
+    <string name="seasonal_effects_description">Nieve en Navidad, conejitos en Pascua y otras sorpresas durante el año</string>
     <string name="market_summary_title">Resumen del mercado</string>
-    <string name="market_summary_description">Índice de Miedo y Codicia y valor de las 250 mayores monedas en la parte superior de Inicio</string>
+    <string name="market_summary_description">Índice de Miedo y Codicia y valor de las %1$d mayores monedas en la parte superior de Inicio</string>
     <string name="dialog_cancel">Cancelar</string>
 
     <string name="choice_automatic_current">Automático · %1$s</string>
@@ -256,6 +261,10 @@
     <string name="project_version_open_store">Actualizar en Google Play</string>
     <string name="project_licenses">Licencias y créditos</string>
     <string name="ad_choices">Privacidad de los anuncios</string>
+    <string name="ad_free_offer">%1$d h sin anuncios: mira 1 vídeo</string>
+    <string name="ad_free_body">Mira un vídeo hasta el final y la app estará %1$d horas sin ningún anuncio. Si lo cierras antes, no cuenta.</string>
+    <string name="ad_free_failed">No hay ningún vídeo disponible ahora. Prueba más tarde.</string>
+    <string name="ad_free_watch">Ver</string>
     <string name="ad_choices_failed">No se pudieron abrir las opciones de anuncios. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="project_source_code">Código fuente</string>
     <string name="project_rate">Valorar en Google Play</string>

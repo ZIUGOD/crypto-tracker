@@ -14,6 +14,7 @@ import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.model.marketMoodOf
 import com.example.crypto_tracker.data.model.sortedByRank
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.preferences.FavoriteCoinsStore
@@ -211,6 +212,12 @@ class HomeViewModel(
         combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings) { pinned, favorites, open, _ ->
             pinned + favorites + heldCoinIds() + setOfNotNull(open)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, _pinnedCoinIds.value + _favoriteCoinIds.value + heldCoinIds())
+
+    /** How the coins the user chose did in 30 days, for the colors behind the screens; see [marketMoodOf]. */
+    val marketMood: StateFlow<Double?> =
+        combine(_uiState, _pinnedCoinIds, _favoriteCoinIds, portfolio.holdings) { state, pinned, favorites, _ ->
+            (state as? HomeUiState.Success)?.let { marketMoodOf(it.coins, pinned + favorites + heldCoinIds()) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _longCharts = MutableStateFlow<Map<String, LongChart>>(emptyMap())
 

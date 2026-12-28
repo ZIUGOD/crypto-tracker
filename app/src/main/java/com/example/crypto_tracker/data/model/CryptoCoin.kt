@@ -20,6 +20,7 @@ package com.example.crypto_tracker.data.model
  * with the wrong symbol.
  * @property priceAtMillis When the price was true, for one older than the list it is in: the provider that answered does
  * not know the coin. Null for all the others.
+ * @property priceChangePercentage30d Price percentage change over the last 30 days, or null for a younger coin.
  */
 data class CryptoCoin(
     val id: String,
@@ -35,7 +36,8 @@ data class CryptoCoin(
     val totalVolume: Double? = null,
     val priceHistory24h: List<Double> = emptyList(),
     val currency: PriceCurrency = PriceCurrency.Default,
-    val priceAtMillis: Long? = null
+    val priceAtMillis: Long? = null,
+    val priceChangePercentage30d: Double? = null
 ) {
     /** [high24h] and [low24h] as shown: the provider updates them later than the price, which may already be past them. */
     val shownHigh24h: Double? get() = high24h?.let { maxOf(it, currentPrice) }

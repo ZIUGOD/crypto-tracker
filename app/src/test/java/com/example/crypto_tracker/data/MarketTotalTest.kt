@@ -27,7 +27,7 @@ class MarketTotalTest {
 
     @Test
     fun coinsOutsideTheRankingDoNotCount() {
-        val ranking = List(AppConfig.Market.TOP_COINS_COUNT) { coin("c$it", 2.0) }
+        val ranking = List(AppConfig.Market.LISTED_COINS_COUNT) { coin("c$it", 2.0) }
         assertEquals(ranking.size * 2.0, marketTotalOf(ranking + coin("mine", 1.0))!!.value, 1e-9)
     }
 

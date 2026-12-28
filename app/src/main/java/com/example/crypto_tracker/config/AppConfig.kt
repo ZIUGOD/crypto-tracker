@@ -65,7 +65,19 @@ object AppConfig {
         const val SEARCH_BAR_HEIGHT_DP = 48
 
         /** Narrowest the position of a coin is drawn; three digits fit, so all rows line up. */
-        const val RANK_BADGE_MIN_WIDTH_DP = 26
+        const val RANK_MIN_WIDTH_DP = 21
+
+        /** The row of a coin is kept narrow, so there is room for its name: gap between its parts, logo, and size of its switch. */
+        const val COIN_ROW_GAP_DP = 6
+        const val COIN_LOGO_SIZE_DP = 28
+        const val COIN_SWITCH_SCALE = 0.8f
+
+        /** While a coin is open the others step back: their opacity, and their blur from Android 12 on. */
+        const val UNFOCUSED_ALPHA = 0.45f
+        const val UNFOCUSED_BLUR_DP = 3
+
+        /** How much of the coin above stays in sight when the open one is taller than the screen. */
+        const val UNFOCUSED_PEEK_DP = 36
 
         /** Height of the 24h price chart inside an open coin card, and the thickness of its line. */
         const val PRICE_CHART_HEIGHT_DP = 72
@@ -146,7 +158,9 @@ object AppConfig {
          * Boolean flag controlling whether to display text labels under bottom navigation icons.
          * Set to true to display screen titles under icons, or false for icon-only navigation bar.
          */
-        const val SHOW_NAVIGATION_LABELS = true
+        const val SHOW_NAVIGATION_LABELS = false
+
+        const val ICON_SIZE_DP = 26
 
         /** Largest text size of those labels; above it "Configurações" breaks in the middle of the word. */
         const val LABEL_MAX_FONT_SCALE = 1.3f
@@ -159,9 +173,6 @@ object AppConfig {
 
         /** How many of them the list shows before any search. The user's own coins are listed whatever their rank. */
         const val LISTED_COINS_COUNT = 100
-
-        /** Coins ranked up to here get the highlighted position badge, however long the list is. */
-        const val HIGHLIGHTED_TOP_COUNT = 10
 
         /**
          * Show a 24h price chart in the open coin card and the notification. The history is asked from CoinGecko
@@ -249,7 +260,7 @@ object AppConfig {
             apiKey: String = BuildConfig.COINGECKO_API_KEY
         ): String = withCoinGeckoKey(
             "https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.code.lowercase()}&order=market_cap_desc" +
-                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=false",
+                "&per_page=${Market.TOP_COINS_COUNT}&page=1&sparkline=false&price_change_percentage=30d",
             apiKey
         )
 
@@ -260,7 +271,7 @@ object AppConfig {
             apiKey: String = BuildConfig.COINGECKO_API_KEY
         ): String = withCoinGeckoKey(
             "https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.code.lowercase()}" +
-                "&ids=${idList(coinIds)}&sparkline=${Market.SHOW_PRICE_CHART}",
+                "&ids=${idList(coinIds)}&sparkline=${Market.SHOW_PRICE_CHART}&price_change_percentage=30d",
             apiKey
         )
 
@@ -597,10 +608,10 @@ object AppConfig {
     // Advertising
     object Ads {
         /**
-         * Screens that show a banner. News is left out while the publisher's terms for showing its
-         * headlines next to ads are unverified; add AppDestinations.NEWS here to turn its banner on.
+         * Screens that show a banner. Before a release: the terms of the publisher of the news for showing its
+         * headlines next to ads are unverified. Without their permission, take AppDestinations.NEWS out.
          */
-        val BANNER_SCREENS = setOf(AppDestinations.HOME, AppDestinations.SETTINGS)
+        val BANNER_SCREENS = AppDestinations.entries.toSet()
 
         /**
          * Banner unit of each screen: Google's sample unit in debug builds, the production units in
@@ -613,6 +624,10 @@ object AppConfig {
             AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
         }
         const val BANNER_HEIGHT_DP = 50
+
+        /** How long one video keeps every ad away (AdFreeOffer), and the height of the line that offers it. */
+        const val AD_FREE_MS = 24 * 3_600_000L
+        const val AD_FREE_STRIP_HEIGHT_DP = 40
 
         /** The ad request waits this long after the first frame so it does not compete with the first draw. */
         const val BANNER_LOAD_DELAY_MS = 1_500L
@@ -653,6 +668,35 @@ object AppConfig {
         const val CONTACT_EMAIL = "ziugod.sh@gmail.com"
     }
 
+    /** Decorations: the colors of the market behind the screens (MarketBackground) and those of the season (SeasonalEffect). */
+    object Effects {
+        /** Rise or fall in 30 days, in percent, from which the color of the market is at its strongest. */
+        const val FULL_MOOD_PERCENT = 20.0
+
+        /** Opacity of a light at its center; it fades out from there. */
+        const val MARKET_COLOR_ALPHA = 0.10f
+
+        /** How much of the background a card hides while those colors are on. */
+        const val CARD_ALPHA = 0.82f
+
+        /** How far the lights drift, as a share of the screen, and how long a change of color takes. */
+        const val DRIFT = 0.12f
+        const val MOOD_CHANGE_MS = 1_500
+
+        /** Pause between two steps of the decorations: about 25 a second, to spare the battery. */
+        const val FRAME_DELAY_MS = 32L
+
+        /** The lights are so soft and slow that far fewer steps look the same. */
+        const val LIGHTS_DELAY_MS = 120L
+
+        const val SNOWFLAKES = 26
+        const val SEASON_SYMBOLS = 9
+        const val SEASON_ALPHA = 0.45f
+
+        /** Time the nearest of them take from top to bottom. */
+        const val FALL_SECONDS = 14f
+    }
+
     // SharedPreferences Keys
     object Storage {
         const val PREF_NAME_THEME = "theme_prefs"
@@ -661,6 +705,7 @@ object AppConfig {
         const val PREF_NAME_NOTIFICATIONS = "crypto_notif_prefs"
         const val PREF_NAME_FAVORITES = "favorite_prefs"
         const val PREF_NAME_PORTFOLIO = "portfolio_prefs"
+        const val PREF_NAME_AD_FREE = "ad_free_prefs"
         const val PREF_NAME_PRICE_ALERTS = "price_alerts_prefs"
         const val PREF_NAME_DAILY_SUMMARY = "daily_summary_prefs"
         const val PREF_NAME_MOVE_ALERTS = "move_alerts_prefs"

@@ -63,6 +63,8 @@ android {
         // or clicks (policy violation); only release uses the production IDs.
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            // Google's sample rewarded video.
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-3940256099942544/5224354917\"")
             // One banner per screen. Google's sample banner unit for all of them.
             for (screen in listOf("HOME", "PORTFOLIO", "NEWS", "SETTINGS")) {
                 buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"ca-app-pub-3940256099942544/6300978111\"")
@@ -70,6 +72,8 @@ android {
         }
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-9399548772812079~1855065116"
+            // The rewarded video (24 hours without ads) has to be created in AdMob. While this is empty it is not offered.
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"\"")
             // One banner per screen. They all use the same production unit until dedicated units are
             // created in AdMob (one per screen gives per-screen reports): replace the ID of each screen.
             val bannerUnits = mapOf(

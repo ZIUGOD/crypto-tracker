@@ -2,9 +2,10 @@ package com.example.crypto_tracker.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,10 +40,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -57,6 +65,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.marketTotalOf
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
+import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /** What can be done with the coin list. */
@@ -124,6 +133,19 @@ internal fun CoinList(
         listState.animateScrollToItem(0)
     }
 
+    // The card that has just been opened comes to the middle of the screen while it grows.
+    var focusedCoinId by remember { mutableStateOf(expandedCoinId) }
+    val peek = with(LocalDensity.current) { AppConfig.Design.UNFOCUSED_PEEK_DP.dp.toPx() }
+    LaunchedEffect(expandedCoinId) {
+        if (expandedCoinId == focusedCoinId) return@LaunchedEffect
+        focusedCoinId = expandedCoinId
+        if (expandedCoinId != null) listState.bringToMiddle(expandedCoinId, bar, peek)
+    }
+    // Only while the open card is in sight: whoever scrolls on wants to read the others.
+    val isFocused by remember(expandedCoinId) {
+        derivedStateOf { expandedCoinId != null && listState.layoutInfo.visibleItemsInfo.any { it.key == expandedCoinId } }
+    }
+
     // Only at rest: nothing is worked out while the list moves.
     val shownCoins by rememberUpdatedState(coins)
     LaunchedEffect(listState) {
@@ -137,7 +159,8 @@ internal fun CoinList(
     Box(modifier = Modifier.fillMaxSize().imePadding().clipToBounds().nestedScroll(bar)) {
         val barHeight = with(LocalDensity.current) { bar.height.toDp() }
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            // Cards end where the bar begins, which has no background of its own: the colors behind go on under it.
+            modifier = Modifier.fillMaxSize().drawWithContent { clipRect(top = bar.height + bar.offset) { this@drawWithContent.drawContent() } },
             state = listState,
             verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
             // Room at the end for the pill, so it never hides the last coin.
@@ -169,6 +192,7 @@ internal fun CoinList(
                         onLoadLongChart = { actions.onLoadLongChart(coin) }
                     ),
                     shape = groupedShape(index, coins.size),
+                    modifier = Modifier.steppedBack(isFocused && coin.id != expandedCoinId),
                     alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
@@ -178,7 +202,6 @@ internal fun CoinList(
             modifier = Modifier
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }
-                .background(MaterialTheme.colorScheme.background)
         ) {
             if (showSummary) MarketSummary(fearGreed, remember(state.coins) { marketTotalOf(state.coins) })
             CoinSearchBar(
@@ -218,11 +241,45 @@ private class HidingBar : NestedScrollConnection {
         offset = 0f
     }
 
+    /** Goes along with a list that moved by itself. */
+    fun follow(scrolled: Float) {
+        offset = (offset - scrolled).coerceIn(-height.toFloat(), 0f)
+    }
+
     /** Follows what the list really moved, so the bar stays while a short list has nowhere to go. */
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
         offset = (offset + consumed.y).coerceIn(-height.toFloat(), 0f)
         return Offset.Zero
     }
+}
+
+/**
+ * Moves the item [key] to the middle of the room under [bar], or to its top (with [peek] pixels of the one above) when it is taller, following it while it
+ * grows. A finger on the list ends it.
+ */
+private suspend fun LazyListState.bringToMiddle(key: String, bar: HidingBar, peek: Float) = scroll {
+    val durationMs = AppConfig.Design.CARD_EXPAND_DURATION_MS + 400
+    val start = withFrameNanos { it }
+    var last = start
+    while (last - start < durationMs * 1_000_000L) {
+        val now = withFrameNanos { it }
+        val item = layoutInfo.visibleItemsInfo.find { it.key == key } ?: break
+        val top = layoutInfo.viewportStartOffset + bar.height + bar.offset
+        val room = layoutInfo.viewportEndOffset - top
+        val wanted = top + maxOf(peek, (room - item.size) / 2)
+        // Closes the same share of what is left in the same time, whatever the frame rate.
+        val share = 1f - exp(-(now - last) / 90_000_000f)
+        bar.follow(scrollBy((item.offset - wanted) * share))
+        last = now
+    }
+}
+
+/** Fades and blurs a card that is not the one being read. Before Android 12 there is no blur, only the fading. */
+@Composable
+private fun Modifier.steppedBack(isBack: Boolean): Modifier {
+    val amount by animateFloatAsState(if (isBack) 1f else 0f, tween(AppConfig.Design.CARD_EXPAND_DURATION_MS), label = "steppedBack")
+    if (amount == 0f) return this
+    return blur((AppConfig.Design.UNFOCUSED_BLUR_DP * amount).dp).alpha(1f - (1f - AppConfig.Design.UNFOCUSED_ALPHA) * amount)
 }
 
 @Composable

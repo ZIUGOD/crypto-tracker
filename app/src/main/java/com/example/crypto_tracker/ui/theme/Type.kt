@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 /** The native Material 3 type scale in the system font. */
 val Typography = Typography()
@@ -25,5 +26,8 @@ object FinancialText {
     val Stat: TextStyle
         @Composable @ReadOnlyComposable get() = MaterialTheme.typography.bodyMedium.tabular()
     val Rank: TextStyle
-        @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelLarge.tabular()
+        @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelMedium.tabular()
 }
+
+/** Credit to the source of the data. 10 is the smallest size CoinGecko's terms allow. */
+val CreditText = TextStyle(fontSize = 10.sp, lineHeight = 14.sp)

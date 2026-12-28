@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -93,7 +92,6 @@ internal fun CardDetails(
         CoinConverter(coin, isPriceRecent)
         alerts()
         WebDetailsLink(coin.id)
-        ProviderCredit()
         CollapseBar(onCollapse)
     }
 }
@@ -210,21 +208,6 @@ private fun MarketStatItem(label: String, value: String, modifier: Modifier = Mo
             color = MaterialTheme.colorScheme.onSurface
         )
     }
-}
-
-/**
- * CoinGecko's API terms (4.3) ask for these words near its data, in a readable size of 10 or more. Only the words: the
- * link to its page is in Settings, so nobody leaves the coin by accident.
- */
-@Composable
-private fun ProviderCredit() {
-    Text(
-        text = stringResource(R.string.powered_by_coingecko),
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
-    )
 }
 
 @Composable
