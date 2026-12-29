@@ -53,6 +53,14 @@ class NewsParserTest {
     }
 
     @Test
+    fun whatIsMuchOlderThanTheNewestIsLeftOut() {
+        val html = list(item("new", "/1", date = "Dec 4, 2026"), item("old", "/2", date = "Jun 6, 2025"))
+
+        assertEquals(listOf("new"), parse(html).map { it.title })
+        assertEquals(listOf("old"), parse(list(item("old", "/2", date = "Jun 6, 2025"))).map { it.title })
+    }
+
+    @Test
     fun badItemsAndLinksToOtherSitesAreSkipped() {
         val html = list(
             item("", "/1"), item("script", "javascript:alert(1)"), item("file", "file:///etc/passwd"), item("other", "https://e.com/x"),

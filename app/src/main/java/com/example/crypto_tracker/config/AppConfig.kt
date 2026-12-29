@@ -412,6 +412,9 @@ object AppConfig {
 
         fun editionFor(language: AppLanguage): NewsEdition = EDITIONS[language] ?: EDITIONS.getValue(AppLanguage.Default)
 
+        /** An article this much older than the newest is left out: a translation may stop for a long time and come back. */
+        const val MAX_GAP_DAYS = 120L
+
         /** Headlines kept and shown per topic. */
         const val ARTICLES_PER_TOPIC = 5
 

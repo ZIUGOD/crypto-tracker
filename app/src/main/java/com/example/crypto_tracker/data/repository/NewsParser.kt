@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 /**
  * Reads the page where Bitcoin Optech lists its newsletters. The page is used because the feed exists only in English and
@@ -25,6 +26,10 @@ object NewsParser {
             .distinctBy { it.url }
             // Newest first; an article whose date could not be read goes last.
             .sortedByDescending { it.publishedAtMillis ?: Long.MIN_VALUE }
+            .let { articles ->
+                val oldest = (articles.firstOrNull()?.publishedAtMillis ?: 0L) - TimeUnit.DAYS.toMillis(AppConfig.News.MAX_GAP_DAYS)
+                articles.filter { it.publishedAtMillis == null || it.publishedAtMillis >= oldest }
+            }
             .take(limit)
 
     private fun articleOf(item: String, page: URI, source: String): NewsArticle? {
