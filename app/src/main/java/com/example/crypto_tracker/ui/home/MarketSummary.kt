@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.MarketTotal
+import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.data.repository.FearGreedRepository
@@ -46,6 +47,7 @@ import com.example.crypto_tracker.format.chartHeights
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.roundedChange
+import com.example.crypto_tracker.ui.components.SkeletonOf
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.theme.FearColor
 import com.example.crypto_tracker.ui.theme.GreedColor
@@ -67,10 +69,19 @@ class MarketSummaryViewModel(
     private val _index = MutableStateFlow(repository.saved())
     val index = _index.asStateFlow()
 
+    /** Whether the first index is on its way, so its place is kept. */
+    private val _isLoading = MutableStateFlow(preferences.isShown && _index.value == null)
+    val isLoading = _isLoading.asStateFlow()
+
     /** Call when the screen is shown. Switched off in Settings, nothing is asked for. */
     fun refresh() {
         _isShown.value = preferences.isShown
-        if (preferences.isShown) viewModelScope.launch { _index.value = repository.current() }
+        if (!preferences.isShown) return
+        _isLoading.value = _index.value == null
+        viewModelScope.launch {
+            _index.value = repository.current()
+            _isLoading.value = false
+        }
     }
 
     companion object {
@@ -85,10 +96,16 @@ class MarketSummaryViewModel(
 
 /**
  * The mood of the market beside its value. Nothing here can be tapped, as an ad is right above it. The value goes to
- * a line of its own where the two do not fit.
+ * a line of its own where the two do not fit. What is still loading has its place kept.
  */
 @Composable
-internal fun MarketSummary(index: FearGreed?, total: MarketTotal?, modifier: Modifier = Modifier) {
+internal fun MarketSummary(
+    index: FearGreed?,
+    total: MarketTotal?,
+    modifier: Modifier = Modifier,
+    isIndexLoading: Boolean = false,
+    isTotalLoading: Boolean = false
+) {
     FlowRow(
         modifier = modifier
             .fillMaxWidth()
@@ -98,9 +115,15 @@ internal fun MarketSummary(index: FearGreed?, total: MarketTotal?, modifier: Mod
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         if (index != null) FearGreedGauge(index)
+        else if (isIndexLoading) SkeletonOf { FearGreedGauge(MeasuredIndex) }
         if (total != null) MarketValue(total)
+        else if (isTotalLoading) SkeletonOf { MarketValue(MeasuredTotal) }
     }
 }
+
+// Never seen: they only give the empty blocks their size.
+private val MeasuredIndex = FearGreed(50, Mood.NEUTRAL, atMillis = 0, nextAtMillis = 0)
+private val MeasuredTotal = MarketTotal(1e12, change24h = 1.0, PriceCurrency.Default)
 
 /**
  * The index on a half circle, from fear (red, left) to greed (green, right), with a mark where it is today. Its source

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.ads.AdFreeOffer
@@ -65,7 +67,10 @@ fun AdFreeStrip(offer: AdFreeOffer, modifier: Modifier = Modifier) {
         text = {
             when (offer.state) {
                 AdFreeOffer.State.IDLE -> Text(stringResource(R.string.ad_free_body, adFreeHours))
-                AdFreeOffer.State.LOADING -> CircularProgressIndicator()
+                AdFreeOffer.State.LOADING -> Text(
+                    text = stringResource(R.string.ad_free_loading),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
                 AdFreeOffer.State.FAILED -> Text(stringResource(R.string.ad_free_failed))
             }
         },

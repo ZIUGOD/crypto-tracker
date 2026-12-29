@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -88,6 +87,7 @@ fun HomeScreen(
     val isTouring = LocalTourTargets.current != null
     val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
     val fearGreed by summaryViewModel.index.collectAsStateWithLifecycle()
+    val isFearGreedLoading by summaryViewModel.isLoading.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pinnedCoinIds by viewModel.pinnedCoinIds.collectAsStateWithLifecycle()
@@ -144,9 +144,10 @@ fun HomeScreen(
     val locale = appLocale()
     val scope = rememberCoroutineScope()
     val shareFailed = stringResource(R.string.share_failed)
-    val share: (CryptoCoin) -> Unit = { coin ->
+    val share: suspend (CryptoCoin) -> Unit = { coin ->
         val pricesAt = (uiState as? HomeUiState.Success)?.fetchedAtMillis ?: 0L
-        scope.launch { if (!shareCoin(context, coin, pricesAt, locale)) snackbar.showSnackbar(shareFailed) }
+        // Apart, as the message is waited for until it leaves the screen.
+        if (!shareCoin(context, coin, pricesAt, locale)) scope.launch { snackbar.showSnackbar(shareFailed) }
     }
     val onShare by rememberUpdatedState(share)
     val openStartHere by rememberUpdatedState(onStartHere)
@@ -187,6 +188,7 @@ fun HomeScreen(
             // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
             showSummary = showSummary && !isTouring && !isSimple,
             fearGreed = fearGreed,
+            isFearGreedLoading = isFearGreedLoading,
             isChoosing = isChoosing,
             showsAllCoins = showsAllCoins
         ) { coin, isPriceRecent ->
@@ -248,6 +250,7 @@ fun HomeContent(
     topRequests: Int = 0,
     showSummary: Boolean = false,
     fearGreed: FearGreed? = null,
+    isFearGreedLoading: Boolean = false,
     isChoosing: Boolean = false,
     showsAllCoins: Boolean = false,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
@@ -264,7 +267,7 @@ fun HomeContent(
         }
 
         when (uiState) {
-            is HomeUiState.Loading -> LoadingState()
+            is HomeUiState.Loading -> CoinListSkeleton(showSummary, hasIndex = fearGreed != null || isFearGreedLoading)
             is HomeUiState.Error -> ErrorState(reason = uiState.reason, onRetry = onRetry)
             is HomeUiState.Success -> CoinList(
                 state = uiState,
@@ -280,19 +283,12 @@ fun HomeContent(
                 topRequests = topRequests,
                 showSummary = showSummary,
                 fearGreed = fearGreed,
+                isFearGreedLoading = isFearGreedLoading,
                 isChoosing = isChoosing,
                 showsAll = showsAllCoins,
                 coinAlerts = coinAlerts
             )
         }
-    }
-}
-
-@Composable
-private fun ColumnScope.LoadingState() {
-    val description = stringResource(R.string.home_loading)
-    CenteredColumn {
-        CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = description })
     }
 }
 

@@ -37,6 +37,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,9 +60,10 @@ import com.example.crypto_tracker.ui.components.isAppDark
 import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
-import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.tour.pointedAt
+import kotlinx.coroutines.launch
 
 /** Expanded content: what can be done with the coin, its chart, summary, four market stats, the converter, its price alerts and the web-details link. */
 @Composable
@@ -92,11 +95,7 @@ internal fun CardDetails(
                 label = { Text(stringResource(R.string.portfolio_chip)) },
                 leadingIcon = { ChipIcon(if (isHeld) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet) }
             )
-            AssistChip(
-                onClick = actions.onShare,
-                label = { Text(stringResource(R.string.share_coin)) },
-                leadingIcon = { ChipIcon(Icons.Outlined.Share) }
-            )
+            ShareChip(actions.onShare)
         }
         PriceChart(coin, isChartLoading, longChart, actions.onLoadLongChart)
 
@@ -122,10 +121,35 @@ internal fun CardDetails(
 class CoinCardActions(
     val onToggleFavorite: () -> Unit = {},
     val onEditHolding: () -> Unit = {},
-    val onShare: () -> Unit = {},
+    /** Returns when the sheet of the phone opens, or when it could not. */
+    val onShare: suspend () -> Unit = {},
     val onStartHere: () -> Unit = {},
     val onLoadLongChart: () -> Unit = {}
 )
+
+/** The picture may wait for the logo of the coin, so the button says so and takes no second tap meanwhile. */
+@Composable
+private fun ShareChip(onShare: suspend () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var isPreparing by remember { mutableStateOf(false) }
+    AssistChip(
+        onClick = {
+            if (!isPreparing) {
+                isPreparing = true
+                scope.launch {
+                    try {
+                        onShare()
+                    } finally {
+                        isPreparing = false
+                    }
+                }
+            }
+        },
+        enabled = !isPreparing,
+        label = { Text(stringResource(if (isPreparing) R.string.share_preparing else R.string.share_coin)) },
+        leadingIcon = { ChipIcon(Icons.Outlined.Share) }
+    )
+}
 
 @Composable
 private fun ChipIcon(icon: ImageVector) {

@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.format
 
+import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import java.math.BigDecimal
@@ -26,7 +27,7 @@ internal fun moneyToCoins(money: String, price: Double, locale: Locale): String 
 
 /** Whether [text] is a mistake, and not just the beginning of an amount ("0", "0.0"). */
 internal fun isWrongAmount(text: String, locale: Locale): Boolean =
-    amountOf(text, locale) == null && text.any { !it.isWhitespace() && it != '0' && it != '.' && it != ',' }
+    isWrongPriceInput(text, locale, AppConfig.Converter.MAX_AMOUNT)
 
 private fun amountOf(text: String, locale: Locale): Double? = parsePriceInput(text, locale, AppConfig.Converter.MAX_AMOUNT)
 

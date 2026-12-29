@@ -67,6 +67,9 @@ object AppConfig {
         const val SKELETON_MIN_ALPHA = 0.45f
         const val SKELETON_PULSE_MS = 900
 
+        /** Coins drawn while the first list loads: enough to fill a tall screen. */
+        const val SKELETON_COIN_ROWS = 12
+
         /** Height of the search bar above the coins. */
         const val SEARCH_BAR_HEIGHT_DP = 48
 

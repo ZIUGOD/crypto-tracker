@@ -26,6 +26,7 @@ import com.example.crypto_tracker.format.coinsToMoney
 import com.example.crypto_tracker.format.isWrongAmount
 import com.example.crypto_tracker.format.moneyToCoins
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.rememberThousands
 
 /**
  * Two amounts of the same value, in coins and in money: typing one gives the other. Only the typed one is kept, so
@@ -95,6 +96,7 @@ private fun AmountField(
         label = { Text(label, maxLines = 1) },
         singleLine = true,
         isError = isError,
+        visualTransformation = rememberThousands(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         modifier = modifier

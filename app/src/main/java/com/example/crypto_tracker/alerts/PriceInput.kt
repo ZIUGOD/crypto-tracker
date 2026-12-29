@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.alerts
 
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.model.PriceCurrency
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.DecimalFormatSymbols
@@ -9,10 +10,11 @@ import java.util.Locale
 /**
  * Reads a price typed by hand, or null when it is not one. Both "." and "," are accepted as the decimal mark,
  * because number keyboards often offer only one of them whatever the language. [locale] only decides the
- * ambiguous case: "100.000" is a hundred thousand in Portuguese and a hundred in English. Above [max] it is refused.
+ * ambiguous case: "100.000" is a hundred thousand in Portuguese and a hundred in English. A currency pasted with it is
+ * left out ("R$ 1.234,56", "0.5 USD"). Above [max] it is refused.
  */
 fun parsePriceInput(text: String, locale: Locale, max: Double = AppConfig.Alerts.MAX_TARGET_PRICE): Double? {
-    val typed = text.filterNot { it.isWhitespace() }
+    val typed = text.withoutCurrency()
     if (typed.none { it in '0'..'9' } || typed.any { it !in '0'..'9' && it != '.' && it != ',' }) return null
 
     val decimalMark = decimalMarkOf(typed, locale)
@@ -22,6 +24,15 @@ fun parsePriceInput(text: String, locale: Locale, max: Double = AppConfig.Alerts
         .replace(',', '.')
     return normalized.toDoubleOrNull()?.takeIf { it > 0.0 && it <= max }
 }
+
+/** Whether [text] is a mistake, and not just the beginning of a number ("0", "0,0", "R$"), which is no time to complain. */
+internal fun isWrongPriceInput(text: String, locale: Locale, max: Double = AppConfig.Alerts.MAX_TARGET_PRICE): Boolean =
+    parsePriceInput(text, locale, max) == null && text.withoutCurrency().any { it != '0' && it != '.' && it != ',' }
+
+private val currency = PriceCurrency.entries.joinToString("|") { it.code }
+    .let { codes -> Regex("""^([A-Z]{0,2}\p{Sc}|$codes)|(\p{Sc}|$codes)$""", RegexOption.IGNORE_CASE) }
+
+private fun String.withoutCurrency(): String = filterNot { it.isWhitespace() }.replace(currency, "")
 
 /** The price [percent] away from [price], as [parsePriceInput] reads it in [locale]: "94250", "0,0000037335". */
 internal fun priceInputFor(price: Double, percent: Int, locale: Locale): String {

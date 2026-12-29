@@ -9,7 +9,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -22,16 +21,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.format.inputText
 import com.example.crypto_tracker.ui.components.appLocale
+import com.example.crypto_tracker.ui.components.rememberThousands
 import com.example.crypto_tracker.wallet.Money
 import com.example.crypto_tracker.wallet.WalletEntry
 
@@ -49,7 +53,8 @@ internal fun WalletImportDialog(state: WalletImport, onAccept: () -> Unit, onDis
             ) {
                 when (state) {
                     WalletImport.Idle -> Unit
-                    WalletImport.Reading -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    WalletImport.Reading -> ProgressText(stringResource(R.string.wallet_reading))
+                    is WalletImport.Pricing -> ProgressText(stringResource(R.string.wallet_pricing, state.current, state.total))
                     is WalletImport.Failed -> Text(
                         stringResource(
                             when (state.reason) {
@@ -77,6 +82,12 @@ internal fun WalletImportDialog(state: WalletImport, onAccept: () -> Unit, onDis
     )
 }
 
+/** What is being done now, also said by a screen reader when it changes. */
+@Composable
+private fun ProgressText(text: String) {
+    Text(text, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
 /** Tells what a payment was: a purchase, and for how much, or coins moved between the user's own wallets. */
 @Composable
 internal fun WalletEntryDialog(
@@ -92,6 +103,7 @@ internal fun WalletEntryDialog(
     val paid = parsePriceInput(paidText, locale)
     val asksPrice = entry.msat > 0 && !isTransfer
     val isValid = !asksPrice || paidText.isBlank() || paid != null
+    val isWrong = !isValid && isWrongPriceInput(paidText, locale)
     val found = entry.copy(paid = null).costIn(paidCurrency)
 
     AlertDialog(
@@ -118,17 +130,18 @@ internal fun WalletEntryDialog(
                         onValueChange = { paidText = it },
                         label = { Text(stringResource(R.string.wallet_paid, paidCurrency.code)) },
                         singleLine = true,
-                        isError = !isValid,
+                        isError = isWrong,
                         supportingText = {
                             Text(
                                 when {
-                                    !isValid -> stringResource(R.string.portfolio_invalid)
+                                    isWrong -> stringResource(R.string.portfolio_invalid)
                                     paid != null -> formatExactPrice(paid, paidCurrency, locale)
                                     found != null -> stringResource(R.string.wallet_paid_hint, formatSmartPrice(found, paidCurrency, locale))
                                     else -> stringResource(R.string.wallet_price_missing)
                                 }
                             )
                         },
+                        visualTransformation = rememberThousands(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth()
                     )

@@ -46,6 +46,8 @@ ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from
 | Provider JSON mapping | `data/repository/CoinParser.kt` (pure, unit-tested) |
 | Coin blurbs | `data/repository/CoinDescriptions.kt` |
 | News feed of each language, topics, refresh interval | `AppConfig.News` (`EDITIONS`); parsing in `data/repository/NewsParser.kt` (pure, unit-tested); the screen only renders `NewsViewModel` state |
+| Loading blocks | `ui/components/Skeleton.kt` (lines, blocks and `SkeletonOf`, as big as the real content); used by `CoinListSkeleton`, `NewsSkeleton`, `MarketSummary` and `PriceChart`. No spinners: a wait says what is being done |
+| Number fields | `alerts/PriceInput.kt` (what is accepted, and `isWrongPriceInput`, which leaves a number still being typed alone), `format/Thousands.kt` (thousands marks while typing) |
 | Fixed vs periodic notification | `NotificationMode` + `NotificationSettingsStore`; section in `ui/settings/NotificationSection.kt`; intervals in `AppConfig.Notifications` |
 | Look of the price notification | `notification/PriceNotificationViews.kt` (what goes where), `NotificationArt.kt` (logos and chart as bitmaps), `NotificationText.kt` (texts); layouts `res/layout/notification_*.xml`, colors and sizes in `res/values/colors.xml` and `dimens.xml`; switches in `AppConfig.Notifications` |
 | The notification coming back after a swipe | `notification/PriceReturnReceiver.kt`; delay in `AppConfig.Notifications.RETURN_DELAY_MS` |

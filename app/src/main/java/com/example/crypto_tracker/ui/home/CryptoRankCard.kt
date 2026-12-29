@@ -16,7 +16,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -160,6 +159,15 @@ fun CryptoRankCard(
     }
 }
 
+/** With large fonts or narrow windows the price moves under the name, so neither gets squeezed. */
+@Composable
+internal fun isCoinRowStacked(): Boolean {
+    val density = LocalDensity.current
+    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return density.fontScale >= AppConfig.Design.COIN_ROW_STACK_FONT_SCALE ||
+        windowWidth < AppConfig.Design.COIN_ROW_STACK_BELOW_WIDTH_DP.dp
+}
+
 @Composable
 private fun CardSummary(
     coin: CryptoCoin,
@@ -170,11 +178,7 @@ private fun CardSummary(
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit
 ) {
-    // With large fonts or narrow windows the price moves under the name, so neither gets squeezed.
-    val density = LocalDensity.current
-    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val stacked = density.fontScale >= AppConfig.Design.COIN_ROW_STACK_FONT_SCALE ||
-        windowWidth < AppConfig.Design.COIN_ROW_STACK_BELOW_WIDTH_DP.dp
+    val stacked = isCoinRowStacked()
 
     Row(
         modifier = (if (isTourExample) Modifier.tourTarget(TourStep.COIN) else Modifier)

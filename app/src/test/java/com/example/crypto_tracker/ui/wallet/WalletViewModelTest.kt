@@ -25,12 +25,30 @@ class WalletViewModelTest {
     private var content: () -> String = { file }
     private val day = mapOf(PriceCurrency.BRL to 500.0, PriceCurrency.USD to 100.0)
 
+    private var whilePricing: () -> Unit = {}
+
     private fun viewModel() = WalletViewModel(
-        store, portfolio, { entries -> entries.map { it.copy(dayPrices = day) } }, { currency }, { content() }
+        store, portfolio, { entries, onProgress ->
+            onProgress(2, 3)
+            whilePricing()
+            entries.map { it.copy(dayPrices = day) }
+        }, { currency }, { content() }
     )
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun theLookUpOfPricesTellsHowFarItIs() {
+        val model = viewModel()
+        var shown: WalletImport? = null
+        whilePricing = { shown = model.import.value }
+
+        model.read("file")
+
+        assertEquals(WalletImport.Pricing(2, 3), shown)
+        assertTrue(model.import.value is WalletImport.Preview)
+    }
 
     @Test
     fun nothingIsSavedBeforeThePreviewIsAccepted() {

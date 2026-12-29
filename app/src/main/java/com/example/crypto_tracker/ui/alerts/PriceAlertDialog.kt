@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.alerts.AlertDirection
+import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.alerts.priceInputFor
 import com.example.crypto_tracker.config.AppConfig
@@ -53,6 +54,7 @@ import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.components.rememberThousands
 
 /**
  * Asks for the price of a new alert. The line under the field repeats how the number was understood
@@ -71,8 +73,12 @@ internal fun PriceAlertDialog(
     val target = parsePriceInput(text, locale)
     val isSamePrice = isPriceRecent && target == coin.currentPrice
     val isValid = target != null && !isSamePrice
+    // "0" may be the beginning of "0.5": it is only wrong for who says it is ready.
+    var isDone by remember(text) { mutableStateOf(false) }
+    val isWrong = target == null && (isWrongPriceInput(text, locale) || isDone && text.isNotBlank())
     val haptics = rememberHaptics()
     val create = {
+        isDone = true
         if (target != null && isValid) {
             haptics.perform(Haptic.CONFIRM)
             onCreate(target)
@@ -93,11 +99,11 @@ internal fun PriceAlertDialog(
             onValueChange = { input = it },
             label = { Text(stringResource(R.string.alert_price_label, coin.currency.code)) },
             singleLine = true,
-            isError = text.isNotEmpty() && !isValid,
+            isError = isWrong || isSamePrice,
             supportingText = {
                 when {
-                    text.isEmpty() -> Unit
-                    target == null -> Text(stringResource(R.string.alert_price_invalid))
+                    isWrong -> Text(stringResource(R.string.alert_price_invalid))
+                    target == null -> Unit
                     isSamePrice -> Text(stringResource(R.string.alert_price_same))
                     else -> {
                         val direction = if (isPriceRecent) AlertDirection.towards(target, coin.currentPrice) else null
@@ -106,6 +112,7 @@ internal fun PriceAlertDialog(
                     }
                 }
             },
+            visualTransformation = rememberThousands(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { create() }),
             modifier = modifier.focusRequester(focus)

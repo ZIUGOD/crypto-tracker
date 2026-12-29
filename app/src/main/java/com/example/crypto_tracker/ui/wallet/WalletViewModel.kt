@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -35,6 +36,9 @@ import java.io.IOException
 sealed interface WalletImport {
     data object Idle : WalletImport
     data object Reading : WalletImport
+
+    /** Looking up what bitcoin was worth on each day, in currency number [current] of [total]. */
+    data class Pricing(val current: Int, val total: Int) : WalletImport
 
     /** @property replacesTyped Whether bitcoin typed by hand in the portfolio would be replaced. */
     data class Preview(
@@ -86,7 +90,10 @@ class WalletViewModel(
     private suspend fun preview(imported: List<WalletEntry>): WalletImport.Preview {
         val saved = store.entries.value
         val savedIds = saved.mapTo(HashSet()) { it.id }
-        val all = dayPrices.fill(mergeEntries(saved, imported))
+        val all = dayPrices.fill(mergeEntries(saved, imported)) { current, total ->
+            // Not over the end of an import that was given up.
+            _import.update { if (it is WalletImport.Reading || it is WalletImport.Pricing) WalletImport.Pricing(current, total) else it }
+        }
         val currency = currency()
         return WalletImport.Preview(
             entries = all,
