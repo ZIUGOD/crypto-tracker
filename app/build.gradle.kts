@@ -22,9 +22,9 @@ android {
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
         versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(18).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.17").get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.18").get()
 
-        // The import of a Phoenix wallet history is only in the test versions ("1.17-dev") until the owner approves it.
+        // The import of a Phoenix wallet history is only in the test versions ("1.18-dev") until the owner approves it.
         val offersWalletImport = versionName.orEmpty().endsWith("-dev")
         buildConfigField("boolean", "WALLET_IMPORT", "$offersWalletImport")
         manifestPlaceholders["walletImport"] = offersWalletImport
