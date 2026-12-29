@@ -244,7 +244,7 @@ private fun NoChart(message: String, onRetry: (() -> Unit)?, modifier: Modifier)
 @Composable
 private fun ProviderCredit(modifier: Modifier) {
     Text(
-        text = stringResource(R.string.powered_by_coingecko),
+        text = stringResource(R.string.data_by_coingecko),
         modifier = modifier.padding(horizontal = 4.dp),
         style = CreditText,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

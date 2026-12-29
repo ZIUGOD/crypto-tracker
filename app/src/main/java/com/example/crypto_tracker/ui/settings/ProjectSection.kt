@@ -94,7 +94,7 @@ internal fun ProjectSection(
         ProjectPage(Icons.Outlined.PrivacyTip, R.string.privacy_policy, legalUrl(AppConfig.Legal.PRIVACY_PAGE, language)),
         ProjectPage(Icons.Outlined.Code, R.string.project_source_code, AppConfig.Project.SOURCE_CODE_URL),
         ProjectPage(Icons.Outlined.Balance, R.string.project_licenses, legalUrl(AppConfig.Legal.LICENSES_PAGE, language)),
-        ProjectPage(Icons.Outlined.QueryStats, R.string.powered_by_coingecko, AppConfig.Network.COINGECKO_API_PAGE_URL)
+        ProjectPage(Icons.Outlined.QueryStats, R.string.data_by_coingecko, AppConfig.Network.COINGECKO_API_PAGE_URL)
     )
     val count = pages.size + if (onChangeAdChoice != null) 5 else 4
 

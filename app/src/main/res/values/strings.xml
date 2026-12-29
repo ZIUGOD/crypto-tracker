@@ -74,8 +74,8 @@
     <string name="coin_stat_low_24h_explained">The lowest price of this coin in the last 24 hours. The distance to the high shows how much the price moved.</string>
     <string name="coin_stat_market_cap_explained">The price of one coin multiplied by all the coins in circulation. It shows the size of a cryptocurrency next to the others, not whether it is good or safe.</string>
     <string name="coin_stat_volume_24h_explained">How much of this coin was bought and sold in the last 24 hours, in money. The higher it is, the more people are trading it.</string>
-    <!-- The words CoinGecko's terms ask for -->
-    <string name="powered_by_coingecko" translatable="false">Powered by CoinGecko</string>
+    <!-- The credit CoinGecko asks for. It must never read as if CoinGecko had made the app. -->
+    <string name="data_by_coingecko">Data provided by CoinGecko</string>
     <string name="coin_price_saved">Saved · %1$s</string>
     <string name="coin_view_details_web">View details on web</string>
     <string name="coin_pin_notification">Show %1$s in notifications</string>

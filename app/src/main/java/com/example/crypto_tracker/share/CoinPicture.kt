@@ -61,7 +61,7 @@ internal fun coinPicture(context: Context, coin: CryptoCoin, logo: Bitmap?, pric
 
     val bottom = height - MARGIN
     canvas.fitted(context.getString(R.string.app_name), MARGIN, bottom - 46, room, paint(40f, text, bold = true))
-    canvas.fitted("$priceTime · ${context.getString(R.string.powered_by_coingecko)}", MARGIN, bottom, room, paint(32f, secondary))
+    canvas.fitted("$priceTime · ${context.getString(R.string.data_by_coingecko)}", MARGIN, bottom, room, paint(32f, secondary))
     return picture
 }
 

@@ -66,6 +66,7 @@
     <string name="coin_stat_low_24h_explained">El precio más bajo de esta moneda en las últimas 24 horas. La distancia hasta el máximo muestra cuánto se movió el precio.</string>
     <string name="coin_stat_market_cap_explained">El precio de una moneda multiplicado por todas las monedas en circulación. Muestra el tamaño de una criptomoneda frente a las demás, no si es buena o segura.</string>
     <string name="coin_stat_volume_24h_explained">Cuánto de esta moneda se compró y vendió en las últimas 24 horas, en dinero. Cuanto mayor es, más se está negociando.</string>
+    <string name="data_by_coingecko">Datos proporcionados por CoinGecko</string>
     <string name="coin_price_saved">Guardado · %1$s</string>
     <string name="coin_view_details_web">Ver detalles en la web</string>
     <string name="coin_pin_notification">Mostrar %1$s en las notificaciones</string>
