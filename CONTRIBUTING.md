@@ -86,7 +86,7 @@ Only pushes that change the app release something; texts, pages, tests and workf
    `distribution/whatsnew/` (`whatsnew-en-US`, `whatsnew-pt-BR`, 500 characters each).
 2. Push to `dev`. The workflow runs tests and lint, builds the signed bundle with a `versionCode`
    that always grows, and uploads it to the tests. There the app calls itself `1.15-dev`. Tag
-   the commit `v1.15-dev`, and `v1.15-dev.2` and so on if the same version goes to the tests again.
+   the commit `v1.15-dev`, and `v1.15-dev.1` and so on (`TEST_FIX` in `gradle.properties`) if the same version goes to the tests again.
 3. Try that version on a phone, installed from the Play Store.
 4. Merge `dev` into `main` and push. The same code is built again, with a higher `versionCode`, and
    goes to production for everyone. Watch Android vitals for a day or two. Tag it with the numbers alone (`v1.15`); tags do not release anything.

@@ -96,16 +96,17 @@
     <string name="portfolio_chip">Portfolio</string>
     <string name="portfolio_edit">Edit in portfolio</string>
     <string name="portfolio_remove">Remove from portfolio</string>
-    <string name="portfolio_empty">Write down the coins you have and see what they are worth now. The button below shows you how.</string>
+    <string name="portfolio_empty">Add the coins you have and see what they are worth now.</string>
     <string name="guide_open_coin">Tap the coin you have. You can search for it at the top.</string>
     <string name="guide_tap_portfolio">Now tap Portfolio, just below the name.</string>
-    <string name="portfolio_choose_coin">Choose a coin</string>
+    <string name="portfolio_type">Type it in</string>
+    <string name="portfolio_type_description">Choose a coin and write how much you have. Works for any coin.</string>
     <string name="portfolio_total">Total value</string>
     <string name="portfolio_day_change">Last 24 hours</string>
     <string name="portfolio_gain">Change since you bought</string>
     <string name="portfolio_gain_partial">Change since you bought, for the coins with a purchase price in %1$s</string>
     <string name="portfolio_without_price">Not in the total, no price now: %1$s</string>
-    <string name="portfolio_note">Only what you type here, for your own reference. It stays on this phone and in its Android backup.</string>
+    <string name="portfolio_note">Only what you add here, for your own reference. It stays on this phone and in its Android backup.</string>
     <string name="portfolio_amount">Amount of %1$s</string>
     <string name="portfolio_worth">Worth %1$s now</string>
     <string name="portfolio_average">Average price: %1$s</string>
@@ -117,9 +118,11 @@
     <string name="wallet_share_label">Import into the portfolio</string>
     <string name="wallet_title">Wallet history</string>
     <string name="wallet_import">Import from a wallet</string>
-    <string name="wallet_help">In your wallet, export the transaction history as a CSV file. Then choose that file here.</string>
+    <string name="wallet_import_description">Bring your Bitcoin purchases from the file your wallet exports, with no typing.</string>
+    <string name="wallet_title_description">Your imported payments, one by one</string>
+    <string name="wallet_help">1. In your wallet, export the transaction history as a CSV file.\n2. Choose that file here.\n3. Check the result: nothing is saved before you confirm.</string>
     <!-- 1: names of the wallets -->
-    <string name="wallet_supported">Works with: %1$s. Bitcoin only.</string>
+    <string name="wallet_supported">Works with: %1$s. Bitcoin only. For another wallet or coin, type it in.</string>
     <string name="wallet_help_safety">The file only has the history. Never give anyone your recovery words; this app does not ask for them.</string>
     <string name="wallet_choose_file">Choose the file</string>
     <string name="wallet_pick_file">Import another file</string>

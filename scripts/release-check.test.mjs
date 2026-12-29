@@ -37,6 +37,9 @@ test("the version must be newer than the last tag", () => {
 test("only production has a version of numbers alone", () => {
   assert.equal(versionName(gradle("1.15"), "main"), "1.15");
   assert.equal(versionName(gradle("1.15"), "dev"), "1.15-dev");
+  assert.equal(versionName(gradle("1.15"), "dev", "A=1\r\nTEST_FIX=2\r\n"), "1.15-dev.2");
+  assert.equal(versionName(gradle("1.15"), "dev", "TEST_FIX=0\n"), "1.15-dev");
+  assert.equal(versionName(gradle("1.15"), "main", "TEST_FIX=2\n"), "1.15");
   assert.throws(() => versionName("nothing", "dev"), /not found/);
 });
 

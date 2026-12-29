@@ -17,12 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,9 +55,11 @@ import com.example.crypto_tracker.portfolio.Gain
 import com.example.crypto_tracker.portfolio.HoldingValue
 import com.example.crypto_tracker.portfolio.PortfolioSummary
 import com.example.crypto_tracker.portfolio.summaryOf
+import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.Footnote
 import com.example.crypto_tracker.ui.components.GroupCard
+import com.example.crypto_tracker.ui.components.LinkCard
 import com.example.crypto_tracker.ui.components.ScreenHeader
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.groupedShape
@@ -140,18 +144,17 @@ fun PortfolioScreen(
     }
 
     val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = { showWalletHelp = true })
+    val chooseCoin = {
+        homeViewModel.startChoosing()
+        onChooseCoin()
+    }
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
-        if (holdings.isEmpty()) EmptyPortfolio(
-            onChooseCoin = {
-                homeViewModel.startChoosing()
-                onChooseCoin()
-            },
-            walletAction = walletAction
-        )
+        if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin = chooseCoin, walletAction = walletAction)
         else PortfolioContent(
             summary,
             savedAt = prices?.takeIf { it.isStale }?.lastUpdated,
+            onChooseCoin = chooseCoin,
             walletAction = walletAction,
             onEdit = { if (it == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) showWallet = true else editedCoinId = it }
         )
@@ -176,18 +179,40 @@ fun PortfolioScreen(
 
 private class WalletAction(val hasHistory: Boolean, val onOpen: () -> Unit, val onImport: () -> Unit)
 
-/** Opens the imported history or, without one, imports it. */
+/** The two ways to fill the portfolio: typing, for any coin, or the file of a wallet. An imported history takes the place of the second. */
 @Composable
-private fun WalletButton(action: WalletAction) {
-    if (!action.hasHistory && !BuildConfig.WALLET_IMPORT) return
-    TextButton(onClick = if (action.hasHistory) action.onOpen else action.onImport) {
-        Text(stringResource(if (action.hasHistory) R.string.wallet_title else R.string.wallet_import))
+private fun AddOptions(onChooseCoin: () -> Unit, wallet: WalletAction, modifier: Modifier = Modifier) {
+    val showsWallet = wallet.hasHistory || BuildConfig.WALLET_IMPORT
+    val count = if (showsWallet) 2 else 1
+    CardGroup(modifier) {
+        LinkCard(
+            icon = Icons.Outlined.Edit,
+            title = stringResource(R.string.portfolio_type),
+            description = stringResource(R.string.portfolio_type_description),
+            trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            shape = groupedShape(0, count),
+            onClick = onChooseCoin
+        )
+        if (showsWallet) LinkCard(
+            icon = if (wallet.hasHistory) Icons.Outlined.History else Icons.Outlined.FileOpen,
+            title = stringResource(if (wallet.hasHistory) R.string.wallet_title else R.string.wallet_import),
+            description = stringResource(if (wallet.hasHistory) R.string.wallet_title_description else R.string.wallet_import_description),
+            trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            shape = groupedShape(1, count),
+            onClick = if (wallet.hasHistory) wallet.onOpen else wallet.onImport
+        )
     }
 }
 
 /** @param savedAt Time of the prices when they are old ones. */
 @Composable
-private fun PortfolioContent(summary: PortfolioSummary, savedAt: String?, walletAction: WalletAction, onEdit: (String) -> Unit) {
+private fun PortfolioContent(
+    summary: PortfolioSummary,
+    savedAt: String?,
+    onChooseCoin: () -> Unit,
+    walletAction: WalletAction,
+    onEdit: (String) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
@@ -197,7 +222,7 @@ private fun PortfolioContent(summary: PortfolioSummary, savedAt: String?, wallet
         itemsIndexed(summary.items, key = { _, item -> item.holding.coinId }) { index, item ->
             GroupCard(shape = groupedShape(index, summary.items.size)) { HoldingRow(item, onClick = { onEdit(item.holding.coinId) }) }
         }
-        item(key = "wallet") { WalletButton(walletAction) }
+        item(key = "add") { AddOptions(onChooseCoin, walletAction, Modifier.padding(vertical = 12.dp)) }
         item(key = "note") { Footnote(stringResource(R.string.portfolio_note)) }
     }
 }
@@ -304,7 +329,7 @@ private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction)
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
     ) {
@@ -320,7 +345,6 @@ private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction)
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        Button(onClick = onChooseCoin) { Text(stringResource(R.string.portfolio_choose_coin)) }
-        WalletButton(walletAction)
+        AddOptions(onChooseCoin, walletAction)
     }
 }

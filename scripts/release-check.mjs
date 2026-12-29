@@ -42,11 +42,12 @@ export function isNewer(version, other) {
 
 const defaultVersion = (gradle) => gradle.match(/VERSION_NAME"\)\.orElse\("([\d.]+)"\)/)?.[1];
 
-/** What the app calls itself: only the numbers for production, and "1.15-dev" for every other branch. */
-export function versionName(gradle, branch) {
+/** What the app calls itself: only the numbers for production, "1.15-dev" for every other branch, and "1.15-dev.1" once corrected. */
+export function versionName(gradle, branch, properties = "") {
   const version = defaultVersion(gradle);
   if (!version) throw new Error("versionName was not found in app/build.gradle.kts");
-  return branch === "main" ? version : `${version}-dev`;
+  const fix = Number(properties.match(/^TEST_FIX=(\d+)\s*$/m)?.[1] ?? 0);
+  return branch === "main" ? version : `${version}-dev${fix ? `.${fix}` : ""}`;
 }
 
 export function versionProblem(gradle, tags) {
@@ -82,7 +83,9 @@ function differentAppProblems(ref) {
 }
 
 function main([option, value]) {
-  if (option === "--version-name") return console.log(versionName(readFileSync("app/build.gradle.kts", "utf8"), value));
+  if (option === "--version-name") {
+    return console.log(versionName(readFileSync("app/build.gradle.kts", "utf8"), value, readFileSync("gradle.properties", "utf8")));
+  }
   const problems =
     option === "--bundle" ? bundleProblems(value) : option === "--same-app-as" ? differentAppProblems(value) : repositoryProblems();
   for (const problem of problems) console.error(`::error title=Release criteria::${problem}`);

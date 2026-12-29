@@ -722,7 +722,7 @@ object AppConfig {
         const val FALL_SECONDS = 14f
     }
 
-    // Bitcoin history imported from the Phoenix wallet
+    // Bitcoin history imported from another wallet
     object Wallet {
         /** Largest file accepted: tens of thousands of payments. */
         const val MAX_FILE_CHARS = 10_000_000

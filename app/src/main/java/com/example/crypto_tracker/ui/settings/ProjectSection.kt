@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.StarRate
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +36,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
@@ -46,6 +43,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.GroupCard
+import com.example.crypto_tracker.ui.components.LinkCard
 import com.example.crypto_tracker.ui.components.PreferenceRow
 import com.example.crypto_tracker.ui.components.SectionHeader
 import com.example.crypto_tracker.ui.components.groupedShape
@@ -216,31 +214,4 @@ internal fun StartHereCard(onClick: () -> Unit, shape: Shape) {
         shape = shape,
         onClick = onClick
     )
-}
-
-/** A card that opens something: [trailingIcon] tells whether it stays in the app or goes to another one. */
-@Composable
-private fun LinkCard(
-    icon: ImageVector,
-    title: String,
-    trailingIcon: ImageVector,
-    shape: Shape,
-    onClick: () -> Unit,
-    description: String? = null
-) {
-    GroupCard(shape = shape) {
-        PreferenceRow(
-            icon = icon,
-            title = title,
-            description = description,
-            modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
-            trailing = {
-                Icon(
-                    imageVector = trailingIcon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        )
-    }
 }

@@ -86,16 +86,17 @@
     <string name="portfolio_chip">Cartera</string>
     <string name="portfolio_edit">Editar en la cartera</string>
     <string name="portfolio_remove">Quitar de la cartera</string>
-    <string name="portfolio_empty">Anota las monedas que tienes y mira cuánto valen ahora. El botón de abajo te muestra cómo.</string>
+    <string name="portfolio_empty">Añade las monedas que tienes y mira cuánto valen ahora.</string>
     <string name="guide_open_coin">Toca la moneda que tienes. Puedes buscarla arriba.</string>
     <string name="guide_tap_portfolio">Ahora toca Cartera, justo debajo del nombre.</string>
-    <string name="portfolio_choose_coin">Elegir una moneda</string>
+    <string name="portfolio_type">Escribir a mano</string>
+    <string name="portfolio_type_description">Elige una moneda y escribe cuánto tienes. Sirve para cualquier moneda.</string>
     <string name="portfolio_total">Valor total</string>
     <string name="portfolio_day_change">Últimas 24 horas</string>
     <string name="portfolio_gain">Variación desde la compra</string>
     <string name="portfolio_gain_partial">Variación desde la compra, de las monedas con precio de compra en %1$s</string>
     <string name="portfolio_without_price">Fuera del total, sin precio ahora: %1$s</string>
-    <string name="portfolio_note">Solo lo que anotas aquí, para tu referencia. Se queda en este teléfono y en su copia de seguridad de Android.</string>
+    <string name="portfolio_note">Solo lo que añades aquí, para tu referencia. Se queda en este teléfono y en su copia de seguridad de Android.</string>
     <string name="portfolio_amount">Cantidad de %1$s</string>
     <string name="portfolio_worth">Vale %1$s ahora</string>
     <string name="portfolio_average">Precio medio: %1$s</string>
@@ -107,9 +108,11 @@
     <string name="wallet_share_label">Importar a la cartera</string>
     <string name="wallet_title">Historial de la cartera</string>
     <string name="wallet_import">Importar de una cartera</string>
-    <string name="wallet_help">En tu cartera, exporta el historial de transacciones como archivo CSV. Después elige ese archivo aquí.</string>
+    <string name="wallet_import_description">Trae tus compras de Bitcoin del archivo que exporta tu cartera, sin escribir.</string>
+    <string name="wallet_title_description">Tus pagos importados, uno por uno</string>
+    <string name="wallet_help">1. En tu cartera, exporta el historial de transacciones como archivo CSV.\n2. Elige ese archivo aquí.\n3. Revisa el resultado: nada se guarda antes de que confirmes.</string>
     <!-- 1: names of the wallets -->
-    <string name="wallet_supported">Funciona con: %1$s. Solo Bitcoin.</string>
+    <string name="wallet_supported">Funciona con: %1$s. Solo Bitcoin. Para otra cartera o moneda, escribe a mano.</string>
     <string name="wallet_help_safety">El archivo solo tiene el historial. Nunca des a nadie tus palabras de recuperación; esta app no las pide.</string>
     <string name="wallet_choose_file">Elegir el archivo</string>
     <string name="wallet_pick_file">Importar otro archivo</string>
