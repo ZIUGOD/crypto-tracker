@@ -53,6 +53,11 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.tour.HoldingGuideCard
+import com.example.crypto_tracker.ui.tour.LocalTourTargets
+import com.example.crypto_tracker.ui.wallet.FromWalletDialog
+import com.example.crypto_tracker.ui.wallet.WalletViewModel
 import com.example.crypto_tracker.ui.portfolio.newHolding
 import kotlinx.coroutines.launch
 
@@ -62,16 +67,25 @@ import kotlinx.coroutines.launch
  * lives in the stateless [HomeContent].
  *
  * @param topRequests Goes up each time the user asks for the start of the list.
+ * @param onStartHere Opens the answers for people who are new to crypto.
+ * @param isChoosing Whether the user came from the portfolio to choose a coin for it, and is shown how.
+ * @param onChosen The coin is in the portfolio. [onStopChoosing]: the user wants no more help.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     topRequests: Int = 0,
+    onStartHere: () -> Unit = {},
+    isChoosing: Boolean = false,
+    onChosen: () -> Unit = {},
+    onStopChoosing: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
-    summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory)
+    summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory),
+    walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
+    val isTouring = LocalTourTargets.current != null
     val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
     val fearGreed by summaryViewModel.index.collectAsStateWithLifecycle()
     val resources = LocalResources.current
@@ -82,15 +96,19 @@ fun HomeScreen(
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
+    val showsAllCoins by viewModel.showsAllCoins.collectAsStateWithLifecycle()
+    val isSimple = LocalSimpleMode.current
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
     val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
+    val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
     val holdings by portfolioViewModel.holdings.collectAsStateWithLifecycle()
     val heldCoinIds = remember(holdings) { holdings.mapTo(HashSet()) { it.coinId } }
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val enableNotifications = rememberNotificationEnabler(
-        prompt = notifications.prompt,
+        // Android's question about notifications waits for the end of the tour.
+        prompt = if (isTouring) NotificationPrompt.NONE else notifications.prompt,
         onAccessChecked = viewModel::onNotificationAccessChecked,
         onBatteryChecked = viewModel::onBatteryChecked,
         onPermissionRequested = viewModel::onPermissionRequested,
@@ -131,6 +149,7 @@ fun HomeScreen(
         scope.launch { if (!shareCoin(context, coin, pricesAt, locale)) snackbar.showSnackbar(shareFailed) }
     }
     val onShare by rememberUpdatedState(share)
+    val openStartHere by rememberUpdatedState(onStartHere)
 
     val listActions = remember(viewModel) {
         CoinListActions(
@@ -140,9 +159,11 @@ fun HomeScreen(
             onToggleFavorite = viewModel::toggleFavorite,
             onEditHolding = { editedCoinId = it.id },
             onShare = { onShare(it) },
+            onStartHere = { openStartHere() },
             onLoadLongChart = viewModel::loadLongChart,
             onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
+            onShowAll = viewModel::showAllCoins,
             onCoinsShown = viewModel::onCoinsShown
         )
     }
@@ -163,13 +184,17 @@ fun HomeScreen(
             showNotificationWarning = notifications.showCard,
             onEnableNotifications = enableNotifications,
             topRequests = topRequests,
-            showSummary = showSummary,
-            fearGreed = fearGreed
+            // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
+            showSummary = showSummary && !isTouring && !isSimple,
+            fearGreed = fearGreed,
+            isChoosing = isChoosing,
+            showsAllCoins = showsAllCoins
         ) { coin, isPriceRecent ->
             CoinAlerts(
                 coin = coin,
                 isPriceRecent = isPriceRecent,
                 allAlerts = alerts,
+                canCreate = !isSimple,
                 onCreate = { target ->
                     alertsViewModel.create(coin, target, isPriceRecent)
                     viewModel.remindIfNotificationsBlocked()
@@ -178,16 +203,21 @@ fun HomeScreen(
                 onDelete = alertsViewModel::delete
             )
         }
+        if (isChoosing && uiState is HomeUiState.Success) {
+            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter))
+        }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
     (uiState as? HomeUiState.Success)?.coins?.find { it.id == editedCoinId }?.let { coin ->
-        HoldingDialog(
+        if (coin.id == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) FromWalletDialog(onDismiss = { editedCoinId = null })
+        else HoldingDialog(
             holding = holdings.find { it.coinId == coin.id } ?: newHolding(coin),
             coin = coin,
             onSave = {
                 portfolioViewModel.save(it)
                 editedCoinId = null
+                if (isChoosing) onChosen()
             },
             onRemove = {
                 portfolioViewModel.remove(coin.id)
@@ -218,6 +248,8 @@ fun HomeContent(
     topRequests: Int = 0,
     showSummary: Boolean = false,
     fearGreed: FearGreed? = null,
+    isChoosing: Boolean = false,
+    showsAllCoins: Boolean = false,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -248,6 +280,8 @@ fun HomeContent(
                 topRequests = topRequests,
                 showSummary = showSummary,
                 fearGreed = fearGreed,
+                isChoosing = isChoosing,
+                showsAll = showsAllCoins,
                 coinAlerts = coinAlerts
             )
         }

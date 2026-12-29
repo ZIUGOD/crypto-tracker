@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,13 +40,15 @@ import kotlinx.coroutines.delay
  * while the ad loads so content below does not jump; the slot closes when there is no ad to show. Screens outside
  * [AppConfig.Ads.BANNER_SCREENS] have no slot at all, only the space [modifier] asks for.
  *
+ * @param below Shown under the banner, only while there is one.
  * @param canShowAds While false (consent still unanswered, see AdConsent) there is no slot and nothing is requested.
  */
 @Composable
 fun BannerAdView(
     screen: AppDestinations,
     canShowAds: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    below: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     val adViews = remember(context) { HashMap<AppDestinations, AdView>() }
@@ -90,22 +93,25 @@ fun BannerAdView(
         return
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(AppConfig.Ads.BANNER_HEIGHT_DP.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        key(screen) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = {
-                    // The banner may still be attached to the slot of the screen we just left.
-                    (adView.parent as? ViewGroup)?.removeView(adView)
-                    adView
-                }
-            )
+    Column(modifier = modifier) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(AppConfig.Ads.BANNER_HEIGHT_DP.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            key(screen) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = {
+                        // The banner may still be attached to the slot of the screen we just left.
+                        (adView.parent as? ViewGroup)?.removeView(adView)
+                        adView
+                    }
+                )
+            }
         }
+        below()
     }
 }
 

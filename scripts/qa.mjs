@@ -2,19 +2,23 @@
 //   node scripts/qa.mjs build [task...] [-PNAME=VALUE...]   Gradle tasks (default: tests, lint, release APK and bundle), then a summary
 //   node scripts/qa.mjs start [ARGS] | stop   the emulator; start passes on ARGS and waits until it is ready
 //   node scripts/qa.mjs install [APK]     the release APK, or another one, over the installed one, then opens the app
+//                                         (a release APK is signed again with the debug key, so it goes over a debug one)
 //   node scripts/qa.mjs open              the app from a cold start
 //   node scripts/qa.mjs dump              every text on screen with its bounds
-//   node scripts/qa.mjs tap TEXT...       taps each text in turn
+//   node scripts/qa.mjs tap TEXT...       taps each text in turn; @name is a string of the app, in whatever language it is
 //   node scripts/qa.mjs hold TEXT|X,Y DX NAME   long press, slide by DX pixels, screenshot, release
 //   node scripts/qa.mjs swipe up | down   scrolls the list
 //   node scripts/qa.mjs shot NAME         a screenshot in app/build/qa
 //   node scripts/qa.mjs sheet NAME A B...   the screenshots A, B... side by side in one picture
 //   node scripts/qa.mjs tabs NAME         a screenshot of each tab, in any language
+//   node scripts/qa.mjs tour NAME LANGUAGE THEME   Home, an open coin and every tab in one picture (tour a Español oled)
+//   node scripts/qa.mjs cost LABEL        processor use and frames drawn with the app left alone for 15 s
 //   node scripts/qa.mjs narrow | normal   320 dp with 130% text, or back
 //   node scripts/qa.mjs measure LABEL      start-up, scrolling and memory, to compare two versions
 //   node scripts/qa.mjs crashes           crashes since the last install
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -48,6 +52,28 @@ export function textsOf(xml) {
 
 /** An exact match wins over one that only contains [text]. */
 export const findText = (nodes, text) => nodes.find((n) => n.text === text) ?? nodes.find((n) => n.text.includes(text));
+
+/** The texts of the string [name] in every language, from the contents of the strings.xml files. */
+export const translationsOf = (files, name) =>
+  files.map((xml) => xml.match(new RegExp(`<string name="${name}"[^>]*>([^<]*)<`))?.[1]).filter(Boolean)
+    .map((text) => decode(text).replace(/\\(['"])/g, "$1"));
+
+/** Where to tap for [target]: a text, or @name of a string of the app. */
+function nodeOf(nodes, target) {
+  if (!target.startsWith("@")) return findText(nodes, target);
+  const files = ["values", "values-pt-rBR", "values-es"].map((d) => readFileSync(`app/src/main/res/${d}/strings.xml`, "utf8"));
+  const texts = translationsOf(files, target.slice(1));
+  return nodes.find((n) => texts.includes(n.text));
+}
+
+/** Android refuses an update signed with another key, and uninstalling would lose the data of the emulator. */
+function debugSigned(apk) {
+  const tools = join(SDK, "build-tools");
+  const signer = join(tools, readdirSync(tools).sort().pop(), "lib/apksigner.jar");
+  const out = join(OUT, "debug-signed.apk");
+  execFileSync("java", ["-jar", signer, "sign", "--ks", join(homedir(), ".android/debug.keystore"), "--ks-pass", "pass:android", "--out", out, apk]);
+  return out;
+}
 
 export const centerOf = ([left, top, right, bottom]) => [(left + right) >> 1, (top + bottom) >> 1];
 
@@ -111,14 +137,14 @@ const commands = {
   stop: () => console.log(adb("emu", "kill").toString().trim()),
   async install([apk = APK]) {
     shell("logcat -c");
-    console.log(adb("install", "-r", apk).toString().trim().split("\n").pop());
+    console.log(adb("install", "-r", apk.includes("release") ? debugSigned(apk) : apk).toString().trim().split("\n").pop());
     await open();
   },
   open,
   dump: () => screen().forEach(({ text, bounds }) => console.log(bounds.join(","), text.slice(0, 110))),
   async tap(texts) {
     for (const text of texts) {
-      const node = findText(screen(), text);
+      const node = nodeOf(screen(), text);
       if (!node) throw new Error(`Not on screen: ${text}`);
       shell(`input tap ${centerOf(node.bounds).join(" ")}`);
       await wait(1500);
@@ -154,6 +180,39 @@ const commands = {
     const file = join(process.cwd(), OUT, `${name}.png`);
     spawnSync(BROWSER, ["--headless", "--disable-gpu", "--hide-scrollbars", `--screenshot=${file}`, `--window-size=${shots.length * 368 - 8},760`, pathToFileURL(page).href], { stdio: "ignore" });
     console.log(join(OUT, `${name}.png`));
+  },
+  /** Leaves the app in [language] and [theme]. */
+  async tour([name, language, theme]) {
+    await open();
+    await commands.tap(["@nav_settings", `@theme_${theme}`]);
+    for (let i = 0; i < 6 && !nodeOf(screen(), "@language_title"); i++) {
+      shell("input swipe 540 1700 540 1200 600");
+      await wait(800);
+    }
+    await commands.tap(["@language_title", language]);
+    await wait(2500);
+    shot(`${name}-settings`);
+    for (let i = 0; i < 6; i++) commands.swipe([]);
+    await wait(1200);
+    shot(`${name}-about`);
+    for (const tab of ["news", "portfolio", "home"]) {
+      await commands.tap([`@nav_${tab}`]);
+      await wait(2500);
+      shot(`${name}-${tab}`);
+    }
+    await commands.tap(["Ethereum"]);
+    await wait(2500);
+    shot(`${name}-coin`);
+    commands.sheet([name, ...["home", "coin", "portfolio", "news", "settings", "about"].map((s) => `${name}-${s}`)]);
+  },
+  async cost([label = "app"]) {
+    const pid = shell(`pidof ${APP}`);
+    const ticks = () => shell(`cat /proc/${pid}/stat`).split(") ")[1].split(" ").slice(11, 13).reduce((sum, t) => sum + Number(t), 0);
+    shell(`dumpsys gfxinfo ${APP} reset >/dev/null`);
+    const [before, started] = [ticks(), Date.now()];
+    await wait(15_000);
+    const share = (ticks() - before) * 1000 / (Date.now() - started); // 100 ticks a second.
+    console.log(`${label}: ${share.toFixed(0)}% of one core, ${shell(`dumpsys gfxinfo ${APP}`).match(/Total frames rendered: \d+/)?.[0]}`);
   },
   narrow: () => shell("wm density 540; settings put system font_scale 1.3"),
   normal: () => shell("wm density reset; settings put system font_scale 1.0"),

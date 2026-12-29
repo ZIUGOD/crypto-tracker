@@ -3,6 +3,7 @@ package com.example.crypto_tracker
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
@@ -41,10 +42,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.alerts.WorkManagerPriceAlertSync
 import com.example.crypto_tracker.ads.AdConsent
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.preferences.EffectsPreferences
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
+import com.example.crypto_tracker.data.preferences.deviceLocales
+import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
+import com.example.crypto_tracker.ui.effects.MarketBackground
+import com.example.crypto_tracker.ui.effects.Season
+import com.example.crypto_tracker.ui.effects.SeasonalEffect
+import com.example.crypto_tracker.ui.effects.seasonOn
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.SimpleModeState
+import com.example.crypto_tracker.ui.home.CoinDescriptions
+import com.example.crypto_tracker.ui.home.HomeUiState
+import com.example.crypto_tracker.ui.home.HomeViewModel
+import com.example.crypto_tracker.ui.onboarding.StartHereScreen
+import com.example.crypto_tracker.ui.tour.LocalTourTargets
+import com.example.crypto_tracker.ui.tour.TourOverlay
+import com.example.crypto_tracker.ui.tour.TourStep
+import com.example.crypto_tracker.ui.tour.TourTargets
+import java.time.LocalDate
+import com.example.crypto_tracker.ads.AdFreeOffer
+import com.example.crypto_tracker.ui.components.AdFreeStrip
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.delay
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.AppLocale
@@ -60,6 +98,7 @@ import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.news.NewsScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
 import com.example.crypto_tracker.ui.portfolio.PortfolioScreen
+import androidx.core.content.IntentCompat
 import com.example.crypto_tracker.ui.settings.SettingsScreen
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 
@@ -100,12 +139,23 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+        sharedFile = sharedFileOf(intent)
     }
+
+    /** Address of the wallet history another app just shared, until the Portfolio tab reads it. */
+    private var sharedFile by mutableStateOf<String?>(null)
+
+    private fun sharedFileOf(intent: Intent): String? =
+        if (!BuildConfig.WALLET_IMPORT || intent.action != Intent.ACTION_SEND) null
+        else IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.toString()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A recreated screen already dealt with the intent that first opened it.
-        if (savedInstanceState == null) newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+        if (savedInstanceState == null) {
+            newsTopicToOpen = intent.getStringExtra(EXTRA_NEWS_TOPIC)
+            sharedFile = sharedFileOf(intent)
+        }
         enableEdgeToEdge()
         if (AppConfig.Design.REQUEST_HIGH_REFRESH_RATE) preferHighestRefreshRate()
 
@@ -121,14 +171,16 @@ class MainActivity : ComponentActivity() {
         val themePrefs = ThemePreferences(this)
         val onboarding = OnboardingPreferences(this)
         val adConsent = AdConsent(this)
+        val adFree = AdFreeOffer(this)
 
         setContent {
             var themeMode by remember { mutableStateOf(themePrefs.getThemeMode()) }
             var dynamicColor by remember { mutableStateOf(themePrefs.getDynamicColor()) }
 
-            var welcome by rememberSaveable {
-                mutableStateOf(if (onboarding.shouldShowWelcome()) Welcome.FIRST_START else Welcome.HIDDEN)
+            var cover by rememberSaveable {
+                mutableStateOf(if (onboarding.shouldShowWelcome()) Cover.FIRST_START else Cover.NONE)
             }
+            var tourStep by rememberSaveable { mutableStateOf<TourStep?>(null) }
             val appState = rememberSaveableStateHolder()
 
             val dark = themeMode.isDark(isSystemInDarkTheme())
@@ -138,29 +190,47 @@ class MainActivity : ComponentActivity() {
             }
 
             CryptotrackerTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
-                if (welcome != Welcome.HIDDEN) {
-                    val firstTime = welcome == Welcome.FIRST_START
-                    // On the first start Back leaves the app and the welcome comes again next time.
-                    BackHandler(enabled = !firstTime) { welcome = Welcome.HIDDEN }
-                    WelcomeScreen(firstTime = firstTime, onDone = {
+                if (cover == Cover.START_HERE) {
+                    BackHandler { cover = Cover.NONE }
+                    val market by viewModel<HomeViewModel>(factory = HomeViewModel.Factory).uiState.collectAsStateWithLifecycle()
+                    StartHereScreen(bitcoin = bitcoinWithRecentPrice(market), onDone = { cover = Cover.NONE })
+                } else if (cover != Cover.NONE) {
+                    val firstTime = cover == Cover.FIRST_START
+                    val close = {
                         onboarding.markWelcomeSeen()
-                        welcome = Welcome.HIDDEN
-                    })
+                        cover = Cover.NONE
+                    }
+                    // On the first start Back leaves the app and the welcome comes again next time.
+                    BackHandler(enabled = !firstTime) { cover = Cover.NONE }
+                    WelcomeScreen(
+                        firstTime = firstTime,
+                        onTour = {
+                            tourStep = TourStep.entries.first()
+                            close()
+                        },
+                        onDone = close
+                    )
                 } else {
-                    // Only now, so the form never covers the welcome of the first start.
-                    LaunchedEffect(Unit) { adConsent.gather() }
-                    // Keeps the chosen tab while the welcome, opened from Settings, takes the app's place.
+                    // Only now, so the form never covers the welcome of the first start nor the tour.
+                    LaunchedEffect(tourStep == null) { if (tourStep == null) adConsent.gather() }
+                    // Keeps the chosen tab while a screen opened from Settings takes the app's place.
                     appState.SaveableStateProvider("app") {
                         CryptotrackerApp(
                             onThemeChanged = { themeMode = it },
                             onDynamicColorChanged = { dynamicColor = it },
                             // Strings are resolved when the Activity is created, so recreate it to apply the new language.
                             onLanguageChanged = { recreate() },
-                            onShowWelcome = { welcome = Welcome.REOPENED },
+                            onShowWelcome = { cover = Cover.REOPENED },
+                            onStartHere = { cover = Cover.START_HERE },
+                            tourStep = tourStep,
+                            onTourStep = { tourStep = it },
                             canShowAds = adConsent.canShowAds,
+                            adFree = adFree,
                             onChangeAdChoice = if (adConsent.canChangeChoice) adConsent::changeChoice else null,
                             newsTopicToOpen = newsTopicToOpen,
-                            onNewsTopicOpened = { newsTopicToOpen = null }
+                            onNewsTopicOpened = { newsTopicToOpen = null },
+                            sharedFile = sharedFile,
+                            onSharedFileRead = { sharedFile = null }
                         )
                     }
                 }
@@ -174,8 +244,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Whether the welcome screen takes the place of the app, and why. */
-private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
+/** What takes the place of the app: the welcome, on the first start or reopened from Settings, or the help for beginners. */
+private enum class Cover { NONE, FIRST_START, REOPENED, START_HERE }
+
+/** Bitcoin, unless its price is an old one: an example with it would be wrong. */
+private fun bitcoinWithRecentPrice(market: HomeUiState): CryptoCoin? =
+    (market as? HomeUiState.Success)?.takeIf { !it.isStale }?.coins
+        ?.find { it.id == CoinDescriptions.BITCOIN_ID && it.priceAtMillis == null }
 
 /**
  * Top-level application composable managing the bottom navigation scaffold and destination screens.
@@ -184,10 +259,16 @@ private enum class Welcome { HIDDEN, FIRST_START, REOPENED }
  * @param onDynamicColorChanged Callback invoked when wallpaper colors are switched on or off.
  * @param onLanguageChanged Callback invoked after the user picks another language.
  * @param onShowWelcome Callback invoked when the user asks how the app works.
+ * @param onStartHere Callback invoked when the user asks for the answers to who is new to crypto.
+ * @param tourStep What the tour is showing, or null when there is no tour. No ad is shown while it runs.
+ * @param onTourStep Callback invoked to go to another step of the tour, or to end it with null.
  * @param canShowAds False until the user's region and consent allow ads.
+ * @param adFree Offers a video for hours without ads, during which there are none. Null in previews.
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param newsTopicToOpen Topic the News tab should open on right away, or null to leave the user where they are.
  * @param onNewsTopicOpened Callback invoked once [newsTopicToOpen] is on screen.
+ * @param sharedFile Address of a wallet history to import in the Portfolio tab right away, or null.
+ * @param onSharedFileRead Callback invoked once the import of [sharedFile] started.
  */
 @PreviewScreenSizes
 @Composable
@@ -196,13 +277,37 @@ fun CryptotrackerApp(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    onStartHere: () -> Unit = {},
+    tourStep: TourStep? = null,
+    onTourStep: (TourStep?) -> Unit = {},
     canShowAds: Boolean = false,
+    adFree: AdFreeOffer? = null,
     onChangeAdChoice: (() -> Unit)? = null,
     newsTopicToOpen: String? = null,
-    onNewsTopicOpened: () -> Unit = {}
+    onNewsTopicOpened: () -> Unit = {},
+    sharedFile: String? = null,
+    onSharedFileRead: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val effects = remember(context) { EffectsState(EffectsPreferences(context)) }
+    val simpleMode = remember(context) { SimpleModeState(SimpleModePreferences(context)) }
+    val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
+    // Worked out again on every return to the app, which may stay open for days.
+    var season by remember { mutableStateOf<Season?>(null) }
+    LifecycleResumeEffect(Unit) {
+        season = seasonOn(LocalDate.now(), deviceLocales().firstOrNull()?.country.orEmpty())
+        onPauseOrDispose {}
+    }
+
     // Retains selected destination state across configuration changes
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+
+    /** From "Choose a coin" in an empty portfolio until a coin is in it, or the user goes elsewhere. */
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(currentDestination) {
+        if (currentDestination != AppDestinations.HOME) isChoosing = false
+    }
 
     /** Counts the taps on Home while it is already open: each takes the list back to its start. */
     var homeTaps by remember { mutableIntStateOf(0) }
@@ -210,62 +315,129 @@ fun CryptotrackerApp(
     LaunchedEffect(newsTopicToOpen) {
         if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
     }
-
-    // Back from News/Settings returns to Home; from Home it falls through and closes the app.
-    BackHandler(enabled = currentDestination != AppDestinations.HOME) {
-        currentDestination = AppDestinations.HOME
+    LaunchedEffect(sharedFile) {
+        if (sharedFile != null) currentDestination = AppDestinations.PORTFOLIO
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            // Pinned banner slot: stays fixed while content scrolls. Each screen has its own banner,
-            // kept alive so it is not reloaded on every tab switch.
-            BannerAdView(
-                screen = currentDestination,
-                canShowAds = canShowAds,
-                modifier = Modifier.statusBarsPadding()
-            )
-        },
-        bottomBar = {
-            AppNavigationBar(
-                current = currentDestination,
-                onSelect = {
-                    if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
-                    currentDestination = it
-                }
-            )
+    val isTouring = tourStep != null
+    val tourTargets = remember(isTouring) { if (isTouring) TourTargets() else null }
+    LaunchedEffect(isTouring) {
+        if (isTouring) currentDestination = AppDestinations.HOME
+    }
+
+    if (adFree != null) {
+        LifecycleResumeEffect(adFree) {
+            adFree.refresh()
+            onPauseOrDispose {}
         }
-    ) { innerPadding ->
-        // Content stays centered and readable on wide windows (tablets, landscape).
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                // Already includes the display cutout; without this it would be counted twice, off-center in landscape.
-                .consumeWindowInsets(innerPadding)
-                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
-            when (currentDestination) {
-                AppDestinations.HOME -> HomeScreen(modifier = screenModifier, topRequests = homeTaps)
-                AppDestinations.PORTFOLIO -> PortfolioScreen(
-                    onChooseCoin = { currentDestination = AppDestinations.HOME },
-                    modifier = screenModifier
-                )
-                AppDestinations.NEWS -> NewsScreen(
-                    modifier = screenModifier,
-                    topicToOpen = newsTopicToOpen,
-                    onTopicOpened = onNewsTopicOpened
-                )
-                AppDestinations.SETTINGS -> SettingsScreen(
-                    modifier = screenModifier,
-                    onThemeChanged = onThemeChanged,
-                    onDynamicColorChanged = onDynamicColorChanged,
-                    onLanguageChanged = onLanguageChanged,
-                    onShowWelcome = onShowWelcome,
-                    onChangeAdChoice = onChangeAdChoice
+        // The ads come back when the time is up, also with the app open.
+        LaunchedEffect(adFree.remainingMs) {
+            if (adFree.isAdFree) {
+                delay(adFree.remainingMs)
+                adFree.refresh()
+            }
+        }
+    }
+
+    // Back from News/Settings returns to Home; from Home it falls through and closes the app, unless the user came
+    // from the portfolio to choose a coin.
+    BackHandler(enabled = currentDestination != AppDestinations.HOME || isChoosing) {
+        currentDestination = if (isChoosing) AppDestinations.PORTFOLIO else AppDestinations.HOME
+    }
+
+    CompositionLocalProvider(
+        LocalSeeThroughCards provides effects.marketColors,
+        LocalSimpleMode provides simpleMode.isOn,
+        LocalTourTargets provides tourTargets
+    ) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            if (effects.marketColors) MarketBackground(mood)
+            Scaffold(
+                // Screen readers get only the tour while it runs, like everyone else.
+                modifier = Modifier.fillMaxSize().then(if (isTouring) Modifier.clearAndSetSemantics {} else Modifier),
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                topBar = {
+                    // Pinned banner slot: stays fixed while content scrolls. Each screen has its own banner,
+                    // kept alive so it is not reloaded on every tab switch.
+                    BannerAdView(
+                        screen = currentDestination,
+                        canShowAds = canShowAds && adFree?.isAdFree != true && !isTouring,
+                        modifier = Modifier.statusBarsPadding(),
+                        below = { if (adFree?.isAvailable == true) AdFreeStrip(adFree) }
+                    )
+                },
+                bottomBar = {
+                    AppNavigationBar(
+                        current = currentDestination,
+                        onSelect = {
+                            if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
+                            currentDestination = it
+                        }
+                    )
+                }
+            ) { innerPadding ->
+                // Content stays centered and readable on wide windows (tablets, landscape).
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        // Already includes the display cutout; without this it would be counted twice, off-center in landscape.
+                        .consumeWindowInsets(innerPadding)
+                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
+                    when (currentDestination) {
+                        AppDestinations.HOME -> HomeScreen(
+                            modifier = screenModifier,
+                            topRequests = homeTaps,
+                            onStartHere = onStartHere,
+                            isChoosing = isChoosing,
+                            onChosen = { currentDestination = AppDestinations.PORTFOLIO },
+                            onStopChoosing = { isChoosing = false }
+                        )
+                        AppDestinations.PORTFOLIO -> PortfolioScreen(
+                            onChooseCoin = {
+                                isChoosing = true
+                                currentDestination = AppDestinations.HOME
+                            },
+                            sharedFile = sharedFile,
+                            onSharedFileRead = onSharedFileRead,
+                            modifier = screenModifier
+                        )
+                        AppDestinations.NEWS -> NewsScreen(
+                            modifier = screenModifier,
+                            topicToOpen = newsTopicToOpen,
+                            onTopicOpened = onNewsTopicOpened
+                        )
+                        AppDestinations.SETTINGS -> SettingsScreen(
+                            modifier = screenModifier,
+                            onThemeChanged = onThemeChanged,
+                            onDynamicColorChanged = onDynamicColorChanged,
+                            onLanguageChanged = onLanguageChanged,
+                            onShowWelcome = onShowWelcome,
+                            onStartHere = onStartHere,
+                            onChangeAdChoice = onChangeAdChoice,
+                            effects = effects,
+                            simpleMode = simpleMode
+                        )
+                    }
+                    // Here and not over the whole window: nothing may cover the ad above.
+                    season?.takeIf { effects.seasonal }?.let { SeasonalEffect(it) }
+                }
+            }
+            if (tourStep != null && tourTargets != null) {
+                TourOverlay(
+                    step = tourStep,
+                    targets = tourTargets,
+                    simpleMode = simpleMode,
+                    onNext = { onTourStep(tourStep.next) },
+                    onSkip = { onTourStep(null) },
+                    onStartHere = {
+                        onTourStep(null)
+                        onStartHere()
+                    }
                 )
             }
         }
@@ -276,14 +448,17 @@ fun CryptotrackerApp(
  * Enumeration of main top-level navigation destinations in the application.
  *
  * @property labelRes String resource with the localized label of the bottom navigation item.
- * @property icon Material icon of the bottom navigation item.
+ * @property icon Material icon of the bottom navigation item, and [selectedIcon] the filled one while it is open.
+ * @property motion What the icon does when it is chosen.
  */
 enum class AppDestinations(
     @StringRes val labelRes: Int,
     val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val motion: IconMotion
 ) {
-    HOME(R.string.nav_home, Icons.Outlined.Home),
-    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet),
-    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
-    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings),
+    HOME(R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home, IconMotion.HOP),
+    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet, IconMotion.TILT),
+    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article, Icons.AutoMirrored.Filled.Article, IconMotion.SHAKE),
+    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, IconMotion.TURN),
 }

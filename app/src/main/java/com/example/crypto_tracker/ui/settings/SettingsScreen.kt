@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AcUnit
+import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +31,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.preferences.RatingReminder
@@ -53,6 +58,7 @@ import java.util.concurrent.TimeUnit
  * @param onDynamicColorChanged Same, when wallpaper colors are switched on or off.
  * @param onLanguageChanged Lets the activity reload its resources when the language changes.
  * @param onShowWelcome Opens the screen that explains how the app works.
+ * @param onStartHere Opens the answers for people who are new to crypto.
  * @param onChangeAdChoice Opens the ad consent form again, or null where the user has no such choice.
  * @param onSignedOut Invoked after the user signs out.
  */
@@ -63,7 +69,10 @@ fun SettingsScreen(
     onDynamicColorChanged: (Boolean) -> Unit = {},
     onLanguageChanged: (AppLanguage) -> Unit = {},
     onShowWelcome: () -> Unit = {},
+    onStartHere: () -> Unit = {},
     onChangeAdChoice: (() -> Unit)? = null,
+    effects: EffectsState,
+    simpleMode: SimpleModeState,
     onSignedOut: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
@@ -113,7 +122,18 @@ fun SettingsScreen(
             .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
             .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
-        ScreenHeader(title = stringResource(R.string.settings_title))
+        ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
+        CardGroup {
+            StartHereCard(onStartHere, shape = groupedShape(0, 2))
+            SwitchCard(
+                icon = Icons.Outlined.Spa,
+                title = stringResource(R.string.simple_mode_title),
+                description = stringResource(R.string.simple_mode_description),
+                checked = simpleMode.isOn,
+                onCheckedChange = { simpleMode.isOn = it },
+                shape = groupedShape(1, 2)
+            )
+        }
 
         val rate = {
             ratingReminder.markAnswered()
@@ -132,7 +152,7 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.settings_section_display))
         CardGroup {
-            val cards = if (supportsDynamicColor) 3 else 2
+            val cards = if (supportsDynamicColor) 4 else 3
             ThemeSection(
                 selected = uiState.themeMode,
                 onSelected = { mode ->
@@ -155,18 +175,57 @@ fun SettingsScreen(
                     shape = groupedShape(1, cards)
                 )
             }
+            SwitchCard(
+                icon = Icons.Outlined.Gradient,
+                title = stringResource(R.string.market_colors_title),
+                description = stringResource(R.string.market_colors_description),
+                checked = effects.marketColors,
+                onCheckedChange = { effects.marketColors = it },
+                shape = groupedShape(cards - 2, cards)
+            )
+            SwitchCard(
+                icon = Icons.Outlined.AcUnit,
+                title = stringResource(R.string.seasonal_effects_title),
+                description = stringResource(R.string.seasonal_effects_description),
+                checked = effects.seasonal,
+                onCheckedChange = { effects.seasonal = it },
+                shape = groupedShape(cards - 1, cards)
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_section_general))
+        CardGroup {
+            // The simple mode leaves the summary out, so there is nothing to choose.
+            val cards = if (simpleMode.isOn) 2 else 3
+            LanguageSection(
+                current = uiState.language,
+                isAutomatic = uiState.isLanguageAutomatic,
+                onSelected = { choice ->
+                    val before = uiState.language
+                    viewModel.setLanguage(choice)
+                    val after = viewModel.uiState.value.language
+                    if (after != before) onLanguageChanged(after)
+                },
+                shape = groupedShape(0, cards)
+            )
+            CurrencySection(
+                current = uiState.currency,
+                isAutomatic = uiState.isCurrencyAutomatic,
+                onSelected = viewModel::setCurrency,
+                shape = groupedShape(1, cards)
+            )
             val summary = remember(context) { MarketSummaryPreferences(context) }
             var showSummary by remember { mutableStateOf(summary.isShown) }
-            SwitchCard(
+            if (!simpleMode.isOn) SwitchCard(
                 icon = Icons.Outlined.Speed,
                 title = stringResource(R.string.market_summary_title),
-                description = stringResource(R.string.market_summary_description),
+                description = stringResource(R.string.market_summary_description, AppConfig.Market.LISTED_COINS_COUNT),
                 checked = showSummary,
                 onCheckedChange = {
                     summary.isShown = it
                     showSummary = it
                 },
-                shape = groupedShape(cards - 1, cards)
+                shape = groupedShape(2, cards)
             )
         }
 
@@ -229,27 +288,6 @@ fun SettingsScreen(
             onTopicToggled = viewModel::toggleNewsTopic,
             modifier = Modifier.padding(top = 12.dp)
         )
-
-        SectionHeader(stringResource(R.string.settings_section_general))
-        CardGroup {
-            LanguageSection(
-                current = uiState.language,
-                isAutomatic = uiState.isLanguageAutomatic,
-                onSelected = { choice ->
-                    val before = uiState.language
-                    viewModel.setLanguage(choice)
-                    val after = viewModel.uiState.value.language
-                    if (after != before) onLanguageChanged(after)
-                },
-                shape = groupedShape(0, 2)
-            )
-            CurrencySection(
-                current = uiState.currency,
-                isAutomatic = uiState.isCurrencyAutomatic,
-                onSelected = viewModel::setCurrency,
-                shape = groupedShape(1, 2)
-            )
-        }
 
         if (googleSignIn != null) {
             AccountSection(

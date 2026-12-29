@@ -152,7 +152,7 @@ private fun MarketValue(total: MarketTotal) {
     val color = if (isUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     val value = formatCompactPrice(total.value, total.currency, locale, compactSuffixes())
     val change = formatChange(total.change24h, locale)
-    val description = stringResource(R.string.market_total_description, AppConfig.Market.TOP_COINS_COUNT, value, change)
+    val description = stringResource(R.string.market_total_description, AppConfig.Market.LISTED_COINS_COUNT, value, change)
     val heights = remember(total.trend) { chartHeights(total.trend) }
     Column(
         // As wide as its widest line of text, so the chart under them ends where they do.

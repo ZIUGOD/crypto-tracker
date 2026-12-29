@@ -1,20 +1,27 @@
 package com.example.crypto_tracker.ui.home
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -26,13 +33,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -46,6 +59,8 @@ import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.tour.pointedAt
 
 /** Expanded content: what can be done with the coin, its chart, summary, four market stats, the converter, its price alerts and the web-details link. */
 @Composable
@@ -58,6 +73,7 @@ internal fun CardDetails(
     isPriceRecent: Boolean,
     actions: CoinCardActions,
     onCollapse: () -> Unit,
+    isHoldingWanted: Boolean = false,
     alerts: @Composable () -> Unit = {}
 ) {
     Column(
@@ -72,6 +88,7 @@ internal fun CardDetails(
             FavoriteChip(isFavorite, actions.onToggleFavorite)
             AssistChip(
                 onClick = actions.onEditHolding,
+                modifier = if (isHoldingWanted) Modifier.pointedAt(AssistChipDefaults.shape) else Modifier,
                 label = { Text(stringResource(R.string.portfolio_chip)) },
                 leadingIcon = { ChipIcon(if (isHeld) Icons.Filled.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet) }
             )
@@ -87,13 +104,16 @@ internal fun CardDetails(
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CoinDescriptions.resFor(coin.id)?.let { CoinDescription(stringResource(it)) }
-                MarketStats(coin)
+                if (!LocalSimpleMode.current) MarketStats(coin)
             }
+        }
+        // Bitcoin is where most people begin, so the help for beginners is there.
+        if (coin.id == CoinDescriptions.BITCOIN_ID) {
+            TextButton(onClick = actions.onStartHere) { Text(stringResource(R.string.start_here_from_bitcoin)) }
         }
         CoinConverter(coin, isPriceRecent)
         alerts()
         WebDetailsLink(coin.id)
-        ProviderCredit()
         CollapseBar(onCollapse)
     }
 }
@@ -103,6 +123,7 @@ class CoinCardActions(
     val onToggleFavorite: () -> Unit = {},
     val onEditHolding: () -> Unit = {},
     val onShare: () -> Unit = {},
+    val onStartHere: () -> Unit = {},
     val onLoadLongChart: () -> Unit = {}
 )
 
@@ -171,24 +192,28 @@ private fun MarketStats(coin: CryptoCoin) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             MarketStatItem(
-                stringResource(R.string.coin_stat_high_24h),
+                R.string.coin_stat_high_24h,
+                R.string.coin_stat_high_24h_explained,
                 coin.shownHigh24h?.let { formatSmartPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
             MarketStatItem(
-                stringResource(R.string.coin_stat_low_24h),
+                R.string.coin_stat_low_24h,
+                R.string.coin_stat_low_24h_explained,
                 coin.shownLow24h?.let { formatSmartPrice(it, coin.currency, locale) } ?: notAvailable,
                 Modifier.weight(1f)
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             MarketStatItem(
-                stringResource(R.string.coin_stat_market_cap),
+                R.string.coin_stat_market_cap,
+                R.string.coin_stat_market_cap_explained,
                 coin.marketCap?.let { formatCompactPrice(it, coin.currency, locale, suffixes) } ?: notAvailable,
                 Modifier.weight(1f)
             )
             MarketStatItem(
-                stringResource(R.string.coin_stat_volume_24h),
+                R.string.coin_stat_volume_24h,
+                R.string.coin_stat_volume_24h_explained,
                 coin.totalVolume?.let { formatCompactPrice(it, coin.currency, locale, suffixes) } ?: notAvailable,
                 Modifier.weight(1f)
             )
@@ -196,35 +221,52 @@ private fun MarketStats(coin: CryptoCoin) {
     }
 }
 
+/** One number of the market. A tap on it says, in plain words, what it means. */
 @Composable
-private fun MarketStatItem(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.Start) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+private fun MarketStatItem(
+    @StringRes label: Int,
+    @StringRes explanation: Int,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    var isExplained by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = stringResource(R.string.stat_explain), role = Role.Button) { isExplained = true }
+            .heightIn(min = 48.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp)
+            )
+        }
         Text(
             text = value,
             style = FinancialText.Stat,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
-}
-
-/**
- * CoinGecko's API terms (4.3) ask for these words near its data, in a readable size of 10 or more. Only the words: the
- * link to its page is in Settings, so nobody leaves the coin by accident.
- */
-@Composable
-private fun ProviderCredit() {
-    Text(
-        text = stringResource(R.string.powered_by_coingecko),
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
-    )
+    if (isExplained) {
+        AlertDialog(
+            onDismissRequest = { isExplained = false },
+            title = { Text(stringResource(label)) },
+            text = { Text(stringResource(explanation), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton(onClick = { isExplained = false }) { Text(stringResource(R.string.stat_explain_close)) }
+            }
+        )
+    }
 }
 
 @Composable

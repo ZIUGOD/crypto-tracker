@@ -48,6 +48,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Takes the payment history the Phoenix wallet shares, for the portfolio (ui/wallet). Only in the versions
+             that offer the import (walletImport in app/build.gradle.kts). -->
+        <activity-alias
+            android:name=".WalletHistoryShare"
+            android:enabled="${walletImport}"
+            android:exported="true"
+            android:label="@string/wallet_share_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Target of the notification's Refresh action; only this app can send to it. -->
         <receiver
             android:name=".notification.PriceRefreshReceiver"

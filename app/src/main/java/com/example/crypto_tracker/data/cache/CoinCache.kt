@@ -80,6 +80,7 @@ internal object CoinCacheJson {
                 put("history24h", JSONArray(coin.priceHistory24h))
                 put("currency", coin.currency.code)
                 put("priceAt", coin.priceAtMillis ?: JSONObject.NULL)
+                put("change30d", coin.priceChangePercentage30d ?: JSONObject.NULL)
             })
         }
     }.toString()
@@ -102,7 +103,8 @@ internal object CoinCacheJson {
                 totalVolume = obj.optDoubleOrNull("volume"),
                 priceHistory24h = priceHistoryOf(obj.optJSONArray("history24h")), // Absent in older caches
                 currency = PriceCurrency.fromCode(obj.optString("currency")), // Older caches are all in dollars
-                priceAtMillis = if (obj.isNull("priceAt")) null else obj.getLong("priceAt")
+                priceAtMillis = if (obj.isNull("priceAt")) null else obj.getLong("priceAt"),
+                priceChangePercentage30d = obj.optDoubleOrNull("change30d")
             )
         }
     }

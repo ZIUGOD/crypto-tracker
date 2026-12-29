@@ -14,6 +14,7 @@ import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.model.marketMoodOf
 import com.example.crypto_tracker.data.model.sortedByRank
 import com.example.crypto_tracker.data.preferences.CurrencyPreferences
 import com.example.crypto_tracker.data.preferences.FavoriteCoinsStore
@@ -206,11 +207,22 @@ class HomeViewModel(
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
 
+    private val _showsAllCoins = MutableStateFlow(false)
+
+    /** Whether the user asked for the whole list, which the simple mode starts without. */
+    val showsAllCoins: StateFlow<Boolean> = _showsAllCoins.asStateFlow()
+
     /** Coins listed whatever their rank: those the user chose, and the open one, so its card never vanishes under a tap. */
     val ownCoinIds: StateFlow<Set<String>> =
         combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings) { pinned, favorites, open, _ ->
             pinned + favorites + heldCoinIds() + setOfNotNull(open)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, _pinnedCoinIds.value + _favoriteCoinIds.value + heldCoinIds())
+
+    /** How the coins the user chose did in 30 days, for the colors behind the screens; see [marketMoodOf]. */
+    val marketMood: StateFlow<Double?> =
+        combine(_uiState, _pinnedCoinIds, _favoriteCoinIds, portfolio.holdings) { state, pinned, favorites, _ ->
+            (state as? HomeUiState.Success)?.let { marketMoodOf(it.coins, pinned + favorites + heldCoinIds()) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _longCharts = MutableStateFlow<Map<String, LongChart>>(emptyMap())
 
@@ -397,8 +409,18 @@ class HomeViewModel(
         (listedCoin(it)?.rank ?: 0) !in 1..AppConfig.Market.TOP_COINS_COUNT
     }
 
+    fun showAllCoins(all: Boolean) {
+        _showsAllCoins.value = all
+    }
+
     fun clearFilter() {
         _filter.value = CoinFilter()
+    }
+
+    /** The whole list with every card closed, for whoever comes to choose a coin. */
+    fun startChoosing() {
+        clearFilter()
+        _expandedCoinId.value?.let(::toggleExpanded)
     }
 
     /** Pins or unpins [coinId], enforcing [AppConfig.Notifications.MAX_NOTIFIED_COINS]. */

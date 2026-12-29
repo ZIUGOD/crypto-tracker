@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -56,13 +57,15 @@ import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.theme.CreditText
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.theme.FinancialText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Trend of the last 24 hours, 7 or 30 days, as the user picks. Holding a finger on it shows the price of that moment in
+ * Trend of the last 24 hours, 7 or 30 days, as the user picks (24 hours only in the simple mode). Holding a finger on it shows the price of that moment in
  * place of the title. The high and low are in the stats below it, since hourly samples miss the real ones. Its room is the same with and without prices, so the card does
  * not jump when they arrive.
  *
@@ -73,7 +76,9 @@ import java.util.Locale
 @Composable
 internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: LongChart?, onLoadLongChart: () -> Unit) {
     if (!AppConfig.Market.SHOW_PRICE_CHART) return
-    var period by rememberSaveable(coin.id) { mutableStateOf(ChartPeriod.DAY) }
+    var picked by rememberSaveable(coin.id) { mutableStateOf(ChartPeriod.DAY) }
+    val isSimple = LocalSimpleMode.current
+    val period = if (isSimple) ChartPeriod.DAY else picked
     val isDay = period == ChartPeriod.DAY
     LaunchedEffect(isDay, coin.id, coin.currency) { if (!isDay) onLoadLongChart() }
 
@@ -159,13 +164,12 @@ internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: Long
                 modifier = area
             )
         }
-        if (prices.isNotEmpty()) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                AxisLabel(stringResource(period.startRes))
-                AxisLabel(stringResource(R.string.coin_chart_end))
-            }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (prices.isNotEmpty()) AxisLabel(stringResource(period.startRes))
+            ProviderCredit(Modifier.weight(1f))
+            if (prices.isNotEmpty()) AxisLabel(stringResource(R.string.coin_chart_end))
         }
-        PeriodPicker(period, onPick = { period = it })
+        if (!isSimple) PeriodPicker(period, onPick = { picked = it })
     }
 }
 
@@ -220,6 +224,22 @@ private fun NoChart(message: String, onRetry: (() -> Unit)?, modifier: Modifier)
         )
         if (onRetry != null) TextButton(onClick = onRetry) { Text(stringResource(R.string.home_try_again)) }
     }
+}
+
+/**
+ * CoinGecko's API terms (4.3) ask for these words near its data, in a readable size of 10 or more. Between the two ends of
+ * the axis they take no room of their own. Only the words: the link to its page is in Settings, so nobody leaves the coin
+ * by accident.
+ */
+@Composable
+private fun ProviderCredit(modifier: Modifier) {
+    Text(
+        text = stringResource(R.string.powered_by_coingecko),
+        modifier = modifier.padding(horizontal = 4.dp),
+        style = CreditText,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable

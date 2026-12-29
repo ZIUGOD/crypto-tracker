@@ -18,7 +18,7 @@ data class MarketTotal(
 internal fun marketTotalOf(coins: List<CryptoCoin>): MarketTotal? {
     val biggest = coins.filter { (it.marketCap ?: 0.0) > 0 }
         .sortedByDescending { it.marketCap }
-        .take(AppConfig.Market.TOP_COINS_COUNT)
+        .take(AppConfig.Market.LISTED_COINS_COUNT)
     if (biggest.isEmpty()) return null
     val now = biggest.sumOf { it.marketCap ?: 0.0 }
     // A coin that lost everything has no yesterday to work out.

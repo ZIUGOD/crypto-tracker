@@ -45,13 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -70,10 +70,14 @@ import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.effects.cardColor
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.tour.TourStep
+import com.example.crypto_tracker.ui.tour.tourTarget
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // Smooth, unhurried curves; durations come from AppConfig.Design. The fade trails the size on the way
 // in (text appears once there is room) and leads it on the way out (text is gone before the card closes).
@@ -104,6 +108,8 @@ internal fun expandHaptic(expanding: Boolean): Haptic = if (expanding) Haptic.EX
  * the card, and by the collapse arrow at the bottom. Taps on the details do nothing, so text can be selected.
  * @param onToggleNotification Called when the pin switch is toggled.
  * @param shape Corners of the card, given by its position in the list.
+ * @param isTourExample Whether the tour of the app points at this card.
+ * @param isHoldingWanted Whether the portfolio guide points at the portfolio button among the details.
  * @param alerts The coin's price alerts, shown among the details.
  */
 @Composable
@@ -120,6 +126,9 @@ fun CryptoRankCard(
     isChartLoading: Boolean = false,
     longChart: LongChart? = null,
     isPriceRecent: Boolean = true,
+    isTourExample: Boolean = false,
+    isHoldingWanted: Boolean = false,
+    modifier: Modifier = Modifier,
     alerts: @Composable () -> Unit = {}
 ) {
     val haptics = rememberHaptics()
@@ -128,12 +137,12 @@ fun CryptoRankCard(
         onToggleExpand()
     }
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = shape,
-        color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+        color = cardColor(if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column {
-            CardSummary(coin, isNotified, isFavorite, isExpanded, toggleExpand, onToggleNotification)
+            CardSummary(coin, isNotified, isFavorite, isExpanded, isTourExample, toggleExpand, onToggleNotification)
             // The card grows/shrinks with the details (no separate animateContentSize, which would fight it).
             AnimatedVisibility(
                 visible = isExpanded,
@@ -143,6 +152,7 @@ fun CryptoRankCard(
                 CardDetails(
                     coin, isFavorite, isHeld, isChartLoading, longChart, isPriceRecent, actions,
                     onCollapse = toggleExpand,
+                    isHoldingWanted = isHoldingWanted,
                     alerts = alerts
                 )
             }
@@ -156,6 +166,7 @@ private fun CardSummary(
     isNotified: Boolean,
     isFavorite: Boolean,
     isExpanded: Boolean,
+    isTourExample: Boolean,
     onToggleExpand: () -> Unit,
     onToggleNotification: () -> Unit
 ) {
@@ -166,17 +177,17 @@ private fun CardSummary(
         windowWidth < AppConfig.Design.COIN_ROW_STACK_BELOW_WIDTH_DP.dp
 
     Row(
-        modifier = Modifier
+        modifier = (if (isTourExample) Modifier.tourTarget(TourStep.COIN) else Modifier)
             .fillMaxWidth()
             .clickable(
                 onClickLabel = stringResource(if (isExpanded) R.string.coin_collapse_details else R.string.coin_expand_details),
                 onClick = onToggleExpand
             )
-            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 10.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppConfig.Design.COIN_ROW_GAP_DP.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RankBadge(coin.rank)
+        RankNumber(coin.rank)
         CoinLogo(coin)
         // The name side yields to the price: long names/prices (e.g. "US$ 81.239,00") never overlap.
         Column(modifier = Modifier.weight(1f)) {
@@ -184,40 +195,30 @@ private fun CardSummary(
             if (stacked) PriceColumn(coin, Alignment.Start)
         }
         if (!stacked) PriceColumn(coin, Alignment.End)
-        PinSwitch(coin.name, isNotified, onToggleNotification)
+        PinSwitch(
+            coin.name, isNotified, onToggleNotification,
+            modifier = if (isTourExample) Modifier.tourTarget(TourStep.BELL) else Modifier
+        )
     }
 }
 
-/** Whether a coin at [rank] belongs to the highlighted top. Depends on the rank alone, not on the list's length. */
-internal fun isHighlightedRank(rank: Int): Boolean = rank in 1..AppConfig.Market.HIGHLIGHTED_TOP_COUNT
-
-/** Position in the ranking. Its color alone tells the highlighted top from the other coins. */
+/** Position in the ranking, plain: the colors of the row belong to the coin and its change. */
 @Composable
-private fun RankBadge(rank: Int) {
-    val highlighted = isHighlightedRank(rank)
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = CircleShape,
-        color = if (highlighted) colors.primaryContainer else colors.surfaceVariant,
-        contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant
-    ) {
-        Text(
-            text = if (rank > 0) "$rank" else "–",
-            style = FinancialText.Rank,
-            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier
-                .padding(horizontal = 3.dp, vertical = 2.dp)
-                .widthIn(min = AppConfig.Design.RANK_BADGE_MIN_WIDTH_DP.dp) // Room for three digits, so every row starts at the same place.
-        )
-    }
+private fun RankNumber(rank: Int) {
+    Text(
+        text = if (rank > 0) "$rank" else "–",
+        style = FinancialText.Rank,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        modifier = Modifier.widthIn(min = AppConfig.Design.RANK_MIN_WIDTH_DP.dp) // Room for three digits, so every row starts at the same place.
+    )
 }
 
 /** Remote logo, or the first letter of the symbol when none is available. */
 @Composable
 private fun CoinLogo(coin: CryptoCoin) {
-    CoinBadge(coin.imageUrl, coin.symbol.take(1), AppConfig.Design.ICON_BADGE_SIZE_DP.dp)
+    CoinBadge(coin.imageUrl, coin.symbol.take(1), AppConfig.Design.COIN_LOGO_SIZE_DP.dp)
 }
 
 @Composable
@@ -330,14 +331,26 @@ private fun ChangePill(percent: Double, locale: Locale) {
 
 /** Pins the coin to the notification bar; the thumb shows a bell when pinned and a crossed-out bell when not. */
 @Composable
-private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit) {
+private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.coin_pin_notification, coinName)
     AppSwitch(
         checked = isNotified,
         onCheckedChange = { onToggle() },
-        modifier = Modifier.semantics { contentDescription = description },
+        modifier = modifier.shrunk(AppConfig.Design.COIN_SWITCH_SCALE).semantics { contentDescription = description },
         checkedIcon = Icons.Default.Notifications,
         uncheckedIcon = Icons.Outlined.NotificationsOff,
         hapticOnTap = false // Over the limit the pin is refused; HomeScreen plays the outcome.
     )
+}
+
+/** Drawn smaller and also taking less room in width; the height stays, so it is as easy to hit. */
+private fun Modifier.shrunk(scale: Float) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val width = (placeable.width * scale).roundToInt()
+    layout(width, placeable.height) {
+        placeable.placeWithLayer((width - placeable.width) / 2, 0) {
+            scaleX = scale
+            scaleY = scale
+        }
+    }
 }

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.StarRate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -204,13 +205,34 @@ private fun VersionCard(status: VersionStatus, shape: Shape) {
     }
 }
 
+/** First thing in Settings, where the tour says it is: the answers for people who are new to crypto. */
+@Composable
+internal fun StartHereCard(onClick: () -> Unit, shape: Shape) {
+    LinkCard(
+        icon = Icons.Outlined.School,
+        title = stringResource(R.string.start_here_title),
+        description = stringResource(R.string.start_here_description),
+        trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+        shape = shape,
+        onClick = onClick
+    )
+}
+
 /** A card that opens something: [trailingIcon] tells whether it stays in the app or goes to another one. */
 @Composable
-private fun LinkCard(icon: ImageVector, title: String, trailingIcon: ImageVector, shape: Shape, onClick: () -> Unit) {
+private fun LinkCard(
+    icon: ImageVector,
+    title: String,
+    trailingIcon: ImageVector,
+    shape: Shape,
+    onClick: () -> Unit,
+    description: String? = null
+) {
     GroupCard(shape = shape) {
         PreferenceRow(
             icon = icon,
             title = title,
+            description = description,
             modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
             trailing = {
                 Icon(

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.ui.effects.cardColor
 
 // Building blocks of the Material You look: screens are stacks of cards grouped like the Android
 // Settings app. Sizes come from AppConfig.Design and colors from MaterialTheme.colorScheme.
@@ -70,7 +71,7 @@ fun GroupCard(
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color) {
+    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = cardColor(color)) {
         Column(content = content)
     }
 }

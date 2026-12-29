@@ -8,7 +8,7 @@ name: Release to Google Play
 # pages or workflows release nothing. "Run workflow" (manual) builds the chosen branch and keeps the .aab as a
 # download; it uploads only when "publish" is ticked.
 #
-# The version name comes from app/build.gradle.kts; the version code is set here.
+# The version name comes from app/build.gradle.kts, with "-dev" after it in the tests; the version code is set here.
 # Without the Play secrets (see issue #9) the tests still run and the upload steps are skipped.
 on:
   push:
@@ -121,12 +121,16 @@ jobs:
         run: |
           echo "label=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
           echo "code=$((GITHUB_RUN_NUMBER + VERSION_CODE_OFFSET))" >> "$GITHUB_OUTPUT"
+          # "1.15-dev" in the tests, "1.15" in production.
+          name="$(node scripts/release-check.mjs --version-name "$GITHUB_REF_NAME")"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Build the signed bundle
         if: steps.secrets.outputs.ready == 'true'
         run: >
           ./gradlew :app:bundleRelease --no-daemon
           -PVERSION_CODE=${{ steps.version.outputs.code }}
+          -PVERSION_NAME=${{ steps.version.outputs.name }}
 
       - name: Bundle size
         if: steps.secrets.outputs.ready == 'true'

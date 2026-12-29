@@ -84,7 +84,8 @@ object CoinParser {
             totalVolume = obj.optDoubleOrNull("total_volume"),
             // CoinGecko sends 7 days of hourly prices; only the last 24 hours are kept.
             priceHistory24h = priceHistoryOf(obj.optJSONObject("sparkline_in_7d")?.optJSONArray("price")),
-            currency = currency
+            currency = currency,
+            priceChangePercentage30d = obj.optDoubleOrNull("price_change_percentage_30d_in_currency")
         )
     }
 
@@ -104,7 +105,8 @@ object CoinParser {
             imageUrl = AppConfig.Network.coinpaprikaIconUrl(paprikaId),
             marketCap = quote.optDoubleOrNull("market_cap"),
             totalVolume = quote.optDoubleOrNull("volume_24h"),
-            currency = currency
+            currency = currency,
+            priceChangePercentage30d = quote.optDoubleOrNull("percent_change_30d")
         )
     }
 

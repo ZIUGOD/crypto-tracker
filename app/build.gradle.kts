@@ -21,8 +21,13 @@ android {
         // only grows) and, for a tag, -PVERSION_NAME. A push to main keeps the default name below, so bump it
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
-        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(16).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.15").get()
+        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(18).get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.17").get()
+
+        // The import of a Phoenix wallet history is only in the test versions ("1.17-dev") until the owner approves it.
+        val offersWalletImport = versionName.orEmpty().endsWith("-dev")
+        buildConfigField("boolean", "WALLET_IMPORT", "$offersWalletImport")
+        manifestPlaceholders["walletImport"] = offersWalletImport
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -62,7 +67,11 @@ android {
         // AdMob: debug always uses Google's sample IDs so development never produces real impressions
         // or clicks (policy violation); only release uses the production IDs.
         debug {
+            buildConfigField("boolean", "WALLET_IMPORT", "true")
+            manifestPlaceholders["walletImport"] = true
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            // Google's sample rewarded video.
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-3940256099942544/5224354917\"")
             // One banner per screen. Google's sample banner unit for all of them.
             for (screen in listOf("HOME", "PORTFOLIO", "NEWS", "SETTINGS")) {
                 buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"ca-app-pub-3940256099942544/6300978111\"")
@@ -70,6 +79,8 @@ android {
         }
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-9399548772812079~1855065116"
+            // The rewarded video (24 hours without ads). When this is empty it is not offered.
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-9399548772812079/1277731993\"")
             // One banner per screen. They all use the same production unit until dedicated units are
             // created in AdMob (one per screen gives per-screen reports): replace the ID of each screen.
             val bannerUnits = mapOf(
@@ -97,6 +108,13 @@ android {
         language {
             enableSplit = false
         }
+    }
+    androidResources {
+        // Only the languages of the app (AppLanguage). Libraries bring texts in about 85, and Play refuses a bundle with
+        // one it cannot translate ("languages are not supported for translation: pt").
+        localeFilters += listOf("en", "pt-rBR", "es")
+        // The filter keeps the plain "pt" of the libraries along with pt-BR; they have both, so nothing is lost.
+        additionalParameters += listOf("--exclude-configs", "pt")
     }
     buildFeatures {
         compose = true

@@ -7,9 +7,9 @@ import org.junit.Test
 class BannerScreensTest {
 
     @Test
-    fun onlyHomeAndSettingsShowABanner() {
+    fun everyScreenShowsABanner() {
         assertEquals(
-            setOf(AppDestinations.HOME, AppDestinations.SETTINGS),
+            AppDestinations.entries.toSet(),
             AppConfig.Ads.BANNER_SCREENS
         )
     }

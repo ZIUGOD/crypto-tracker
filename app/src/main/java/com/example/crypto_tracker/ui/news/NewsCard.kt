@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.ui.effects.cardColor
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.ui.components.CoinBadge
@@ -88,7 +89,7 @@ internal fun NewsCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
-        color = if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
+        color = cardColor(if (isExpanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column {
             NewsCardSummary(article, topic, logoUrl, isExpanded, nowMillis, toggleExpand)

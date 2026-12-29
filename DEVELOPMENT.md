@@ -25,8 +25,11 @@ update/        AppUpdateChecker (asks Google Play whether a newer version exists
 ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type.kt (+ FinancialText)
 ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView, InAppBrowser (pages in a window over the app)
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
+ui/effects/    MarketBackground (colors of the market), SeasonalEffect (snow and others), Season (dates), EffectsState (their switches)
+ui/simple/     SimpleModeState + `LocalSimpleMode` (fewer coins and numbers for beginners; switch in Settings and on the last step of the tour)
 ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, ProjectSection
-ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its button in `AppConfig.Onboarding`
+ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its buttons in `AppConfig.Onboarding`; StartHereScreen (fears of who never bought crypto, texts `start_here_*` and `fear_*`)
+ui/tour/       The optional tour: steps in `TourStep`, `Modifier.tourTarget` marks what a step points at; ads and the notification question wait for its end
 ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
 ```
 
@@ -53,6 +56,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Daily summary | `notification/DailySummary.kt` (when, what, worker), time suggested in `AppConfig.DailySummary`; section in `ui/settings/DailySummarySection.kt`. Each run schedules the next one, so the time does not drift |
 | Favorites | `data/preferences/FavoritePreferences.kt`, rules in `HomeViewModel`; apart from the pins, which became favorites once, on the first start of 1.12 |
 | Portfolio | `portfolio/Portfolio.kt` (value, profit, change of the day; pure, unit-tested), `PortfolioStore.kt` (one shared instance, saved as JSON); screen and dialog in `ui/portfolio/`. Profit exists only in the currency of the purchase price |
+| Bitcoin history from the Phoenix wallet | `wallet/PhoenixCsv.kt` (reads the CSV Phoenix shares), `WalletHistory.kt` (moving average price, transfers, merging; both pure, unit-tested), `BitcoinDayPrices.kt` (price on the day of each purchase, to convert currencies), `WalletStore.kt`; screens in `ui/wallet/`, share entry in the manifest. `WalletViewModel` writes the result to `PortfolioStore` as bitcoin's holding, so nothing else knows about it |
 | 7 and 30 day charts | One request of 30 days per coin, asked for when the user picks a period (`CryptoRepository.fetchLongHistory`); cut and thinned in `data/model/LongHistory.kt`; limits in `AppConfig.Market` |
 | Picture of a shared coin | `share/CoinPicture.kt` (what goes where), `share/CoinShare.kt` (file and share sheet); sizes in `AppConfig.Share`, colors `share_*` in `colors.xml`. Other apps read it through the `FileProvider`, which opens only `cache/shared` (`res/xml/shared_files.xml`) |
 | How many coins the list shows | `AppConfig.Market.LISTED_COINS_COUNT`; `CoinFilter` adds the user's own coins, and a search looks at all of `TOP_COINS_COUNT` |
@@ -66,6 +70,11 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Google sign-in on/off | `AppConfig.Account.LOGIN_ENABLED` (off: no badge, no Account section, only the legal links in Settings) |
 | "About the project" rows | `ui/settings/ProjectSection.kt`; pages are in `docs/`. A new library must be added to both `licenses` pages (`LicensesPageTest` checks it) |
 | Consent for ads (Europe, UK, Switzerland) | `ads/AdConsent.kt`; the form itself is a message in AdMob > Privacy & messaging. To see it in a debug build on an emulator: `AppConfig.Ads.DEBUG_CONSENT_AS_IN_EUROPE` |
+| 24 hours without ads for one video | `ads/AdFreeOffer.kt` (the video), `AdFreePass.kt` (the time; pure, unit-tested), `ui/components/AdFreeStrip.kt` (line under the banner and its question); length in `AppConfig.Ads.AD_FREE_MS`. Offered only with a rewarded unit: `ADMOB_REWARDED_UNIT` in `app/build.gradle.kts`, empty in release until it is created in AdMob |
+| Colors of the market behind the screens | `data/model/MarketMood.kt` (pure, unit-tested; the 30-day change comes with the prices, so it costs no request), `ui/effects/MarketBackground.kt`; strength and speed in `AppConfig.Effects` |
+| Effects of the season | A new one: an entry in `ui/effects/Season.kt` and its dates in `seasonOn` (unit-tested). They are drawn over the content only: AdMob forbids covering an ad |
+| Focus on the open coin | `CoinList.kt` (`bringToMiddle`, `steppedBack`); values `UNFOCUSED_*` in `AppConfig.Design` |
+| Icons of the bottom bar | `NavigationIcon.kt` (how each one moves), icons and motion of each tab in `AppDestinations`; size and labels in `AppConfig.Navigation` |
 | Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
 ## Localization (English + Portuguese-BR + Spanish)
@@ -98,7 +107,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 - Android may stop the service while it optimizes the app's battery use. Settings and a dialog, once per session, send the user to the system page (`BatteryAccess.kt`); the one-tap question is avoided because Google Play restricts its permission.
 - Star = widget, bell = notification, and neither depends on the other. `widget/WidgetSync.kt` fetches the favorites every 15 minutes into a cache of its own, only while a widget is placed and a coin has a star, also with nothing pinned or notifications blocked. The widget draws, for each coin, the newest price of the three caches, so a favorite that is also pinned is fresher; it is redrawn when any of them, the favorites, the language or its size change.
 - The battery dialog on Home needs a real sign: `LivePriceService.update` records when Android refuses to start the service, and `notification/BatteryReminder.kt` decides (never on the first day, once a week, not after two refusals; `AppConfig.BatteryReminder`).
-- The Fear & Greed index (`FearGreedRepository`, alternative.me) is asked for on Home only when the source said it would have a new value. Its terms ask for the source beside the number. It shares the market summary (`ui/home/MarketSummary.kt`) with the value of the 250 biggest coins, added up from the list already fetched (`MarketTotal.kt`, no request of its own; its line of the day comes from the price histories of the coins on screen). Settings can switch the summary off, and then the index is not asked for.
+- The Fear & Greed index (`FearGreedRepository`, alternative.me) is asked for on Home only when the source said it would have a new value. Its terms ask for the source beside the number. It shares the market summary (`ui/home/MarketSummary.kt`) with the value of the 100 biggest coins (`LISTED_COINS_COUNT`, those of the list), added up from the list already fetched (`MarketTotal.kt`, no request of its own; its line of the day comes from the price histories of the coins on screen). Settings can switch the summary off, and then the index is not asked for.
 - One-off messages (toasts) are `SharedFlow` events, not state.
 - Never keep an Activity `Context` in a ViewModel: build `GoogleSignInClient` in the UI and pass it per call.
 
