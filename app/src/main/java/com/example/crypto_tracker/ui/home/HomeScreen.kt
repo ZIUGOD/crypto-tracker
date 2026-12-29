@@ -53,6 +53,8 @@ import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.tour.HoldingGuideCard
 import com.example.crypto_tracker.ui.tour.LocalTourTargets
 import com.example.crypto_tracker.ui.wallet.FromWalletDialog
@@ -103,7 +105,10 @@ fun HomeScreen(
     val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
     val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
     val holdings by portfolioViewModel.holdings.collectAsStateWithLifecycle()
-    val heldCoinIds = remember(holdings) { holdings.mapTo(HashSet()) { it.coinId } }
+    val hidden = LocalHiddenParts.current
+    val heldCoinIds = remember(holdings, hidden) {
+        if (HideablePart.PORTFOLIO in hidden) emptySet() else holdings.mapTo(HashSet()) { it.coinId }
+    }
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val enableNotifications = rememberNotificationEnabler(
@@ -117,9 +122,9 @@ fun HomeScreen(
         onBatteryRefused = viewModel::refuseBatteryPrompt
     )
 
-    LifecycleResumeEffect(viewModel) {
+    LifecycleResumeEffect(viewModel, isSimple) {
         viewModel.onScreenShown()
-        summaryViewModel.refresh()
+        if (!isSimple) summaryViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -192,7 +197,7 @@ fun HomeScreen(
             isChoosing = isChoosing,
             showsAllCoins = showsAllCoins
         ) { coin, isPriceRecent ->
-            CoinAlerts(
+            if (HideablePart.ALERTS !in hidden) CoinAlerts(
                 coin = coin,
                 isPriceRecent = isPriceRecent,
                 allAlerts = alerts,

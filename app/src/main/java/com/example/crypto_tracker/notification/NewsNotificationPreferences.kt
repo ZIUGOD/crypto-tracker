@@ -3,12 +3,17 @@ package com.example.crypto_tracker.notification
 import android.content.Context
 import android.content.SharedPreferences
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.model.NewsTopic
 
 /** Persistence contract for the news notifications: whether they are on, the topics followed and what was already sent. */
 interface NewsNotificationStore {
     fun isEnabled(): Boolean
     fun setEnabled(enabled: Boolean)
+
+    /** Whether the user hides the news now; [isEnabled] keeps the choice for when they come back. */
+    fun isHidden(): Boolean = false
 
     /** Ids of the followed topics, all of them known to the app. */
     fun getTopicIds(): Set<String>
@@ -21,7 +26,7 @@ interface NewsNotificationStore {
 
 /** What the background check has to look at; empty means it should not even be scheduled. */
 fun NewsNotificationStore.activeTopics(topics: List<NewsTopic> = AppConfig.News.TOPICS): List<NewsTopic> {
-    if (!isEnabled()) return emptyList()
+    if (!isEnabled() || isHidden()) return emptyList()
     // With a single topic there is nothing to choose, whatever was followed in older versions.
     if (topics.size == 1) return topics
     val followed = getTopicIds()
@@ -29,9 +34,16 @@ fun NewsNotificationStore.activeTopics(topics: List<NewsTopic> = AppConfig.News.
 }
 
 /** SharedPreferences-backed [NewsNotificationStore]. Off by default; the default topic is followed until the user picks. */
-class NewsNotificationPreferences(private val prefs: SharedPreferences) : NewsNotificationStore {
-    constructor(context: Context) :
-        this(context.getSharedPreferences(AppConfig.Storage.PREF_NAME_NEWS_NOTIFICATIONS, Context.MODE_PRIVATE))
+class NewsNotificationPreferences(
+    private val prefs: SharedPreferences,
+    private val hidden: () -> Boolean = { false }
+) : NewsNotificationStore {
+    constructor(context: Context) : this(
+        context.getSharedPreferences(AppConfig.Storage.PREF_NAME_NEWS_NOTIFICATIONS, Context.MODE_PRIVATE),
+        hidden = { SimpleModePreferences(context).hides(HideablePart.NEWS) }
+    )
+
+    override fun isHidden(): Boolean = hidden()
 
     override fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
 

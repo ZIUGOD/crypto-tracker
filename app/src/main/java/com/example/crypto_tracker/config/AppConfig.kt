@@ -191,6 +191,9 @@ object AppConfig {
 
     // Market data
     object Market {
+        /** Its id for CoinGecko, which is the one the app uses. */
+        const val BITCOIN_ID = "bitcoin"
+
         /** How many top-ranked coins are requested and can be searched. 250 is the most CoinGecko sends in one request. */
         const val TOP_COINS_COUNT = 250
 

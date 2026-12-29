@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import com.example.crypto_tracker.data.preferences.HideablePart
 import androidx.lifecycle.viewModelScope
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
@@ -1121,6 +1122,67 @@ class HomeViewModelTest {
 
         assertEquals(2, (vm.uiState.value as HomeUiState.Success).coins.size)
         assertTrue(notifier.shown.isEmpty())
+        vm.viewModelScope.cancel()
+    }
+
+    /** Answers for single coins apart from the whole list. */
+    private class BitcoinRepository(private val all: List<CryptoCoin>) : ICryptoRepository {
+        val requests = mutableListOf<String>()
+        override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> {
+            requests += "all"
+            return Result.success(all)
+        }
+
+        override suspend fun fetchCoins(coinIds: Set<String>): Result<List<CryptoCoin>> {
+            requests += coinIds.joinToString()
+            return Result.success(all.filter { it.id in coinIds })
+        }
+    }
+
+    @Test
+    fun hidingTheOtherCoinsLeavesAndAsksForBitcoinAlone_andShowingThemBringsAllBack() = runTest(dispatcher) {
+        val hidden = mutableSetOf<HideablePart>()
+        val all = listOf(coin("bitcoin", 1), coin("coin2", 2))
+        val repo = BitcoinRepository(all)
+        val sync = FakePriceSync()
+        val pins = FakeStore(setOf("coin2"))
+        val portfolio = PortfolioStore(listOf(Holding("coin2", "C2", "c2", 1.0)))
+        val vm = HomeViewModel(repo, pins, notifier, appActive, priceSync = sync, portfolio = portfolio, favoriteStore = InMemoryFavorites(emptySet()), hides = { it in hidden })
+        try {
+            vm.settle()
+            assertEquals(all, (vm.uiState.value as HomeUiState.Success).coins)
+
+            hidden += HideablePart.OTHER_COINS
+            pins.setSelectedCoinIds(emptySet()) // As the real store answers now.
+            vm.onHiddenChanged()
+
+            assertEquals("at once", listOf("bitcoin"), (vm.uiState.value as HomeUiState.Success).coins.map { it.id })
+            assertEquals(false, sync.states.last())
+            assertTrue(notifier.cancels > 0)
+            vm.settle()
+            assertEquals(listOf("all", "bitcoin"), repo.requests)
+            assertEquals(emptySet<String>(), vm.ownCoinIds.value)
+
+            hidden.clear()
+            vm.onHiddenChanged()
+            vm.settle()
+
+            assertEquals("all", repo.requests.last())
+            assertEquals(all, (vm.uiState.value as HomeUiState.Success).coins)
+            assertEquals(setOf("coin2"), vm.ownCoinIds.value)
+        } finally {
+            vm.viewModelScope.cancel() // Or a failure would go on polling for ever.
+        }
+    }
+
+    @Test
+    fun coinsOfAHiddenPortfolioAreNotAskedFor() = runTest(dispatcher) {
+        val portfolio = PortfolioStore(listOf(Holding("far", "FAR", "Far", 1.0)))
+        val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, portfolio = portfolio, hides = { it == HideablePart.PORTFOLIO })
+        vm.settle()
+
+        assertEquals(listOf(emptySet<String>()), repository.focuses)
+        assertEquals(emptySet<String>(), vm.ownCoinIds.value)
         vm.viewModelScope.cancel()
     }
 }

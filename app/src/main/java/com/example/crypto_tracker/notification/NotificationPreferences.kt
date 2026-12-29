@@ -2,6 +2,10 @@ package com.example.crypto_tracker.notification
 
 import android.content.Context
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
+import com.example.crypto_tracker.data.preferences.withHiddenOf
+import com.example.crypto_tracker.data.preferences.withoutHidden
 
 /**
  * SharedPreferences-backed [PinnedCoinsStore] and [NotificationPromptStore]. Holds up to
@@ -9,6 +13,8 @@ import com.example.crypto_tracker.config.AppConfig
  */
 class NotificationPreferences(context: Context) : PinnedCoinsStore, NotificationPromptStore, NotificationSettingsStore {
     private val prefs = context.getSharedPreferences(AppConfig.Storage.PREF_NAME_NOTIFICATIONS, Context.MODE_PRIVATE)
+    private val simpleMode = SimpleModePreferences(context)
+    private val onlyBitcoin get() = simpleMode.hides(HideablePart.OTHER_COINS)
 
     private companion object {
         const val KEY_SELECTED_IDS = "selected_coin_ids"
@@ -39,13 +45,15 @@ class NotificationPreferences(context: Context) : PinnedCoinsStore, Notification
         prefs.edit().putBoolean(KEY_PERMISSION_REQUESTED, true).apply()
     }
 
-    override fun getSelectedCoinIds(): Set<String> =
-        prefs.getStringSet(KEY_SELECTED_IDS, emptySet()) ?: emptySet()
+    private fun stored(): Set<String> = prefs.getStringSet(KEY_SELECTED_IDS, emptySet()).orEmpty()
+
+    /** Only Bitcoin while the user hides the other coins. */
+    override fun getSelectedCoinIds(): Set<String> = stored().withoutHidden(onlyBitcoin)
 
     override fun setSelectedCoinIds(coinIds: Set<String>) {
         val limitedIds = coinIds.take(AppConfig.Notifications.MAX_NOTIFIED_COINS).toSet()
         prefs.edit()
-            .putStringSet(KEY_SELECTED_IDS, limitedIds)
+            .putStringSet(KEY_SELECTED_IDS, limitedIds.withHiddenOf(stored(), onlyBitcoin))
             .apply()
     }
 }

@@ -61,6 +61,8 @@ import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.tour.pointedAt
 import kotlinx.coroutines.launch
@@ -89,7 +91,7 @@ internal fun CardDetails(
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FavoriteChip(isFavorite, actions.onToggleFavorite)
-            AssistChip(
+            if (HideablePart.PORTFOLIO !in LocalHiddenParts.current) AssistChip(
                 onClick = actions.onEditHolding,
                 modifier = if (isHoldingWanted) Modifier.pointedAt(AssistChipDefaults.shape) else Modifier,
                 label = { Text(stringResource(R.string.portfolio_chip)) },

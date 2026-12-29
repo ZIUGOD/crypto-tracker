@@ -6,6 +6,7 @@ import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.StringRes
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -57,6 +58,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.EffectsPreferences
 import com.example.crypto_tracker.data.preferences.SimpleModePreferences
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.notification.applyHiddenParts
 import com.example.crypto_tracker.data.preferences.deviceLocales
 import com.example.crypto_tracker.ui.effects.EffectsState
 import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
@@ -65,6 +68,7 @@ import com.example.crypto_tracker.ui.effects.Season
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.ui.home.CoinDescriptions
 import com.example.crypto_tracker.ui.home.HomeUiState
@@ -290,8 +294,14 @@ fun CryptotrackerApp(
 ) {
     val context = LocalContext.current
     val effects = remember(context) { EffectsState(EffectsPreferences(context)) }
-    val simpleMode = remember(context) { SimpleModeState(SimpleModePreferences(context)) }
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    val simpleMode = remember(context, homeViewModel) {
+        SimpleModeState(SimpleModePreferences(context)) {
+            applyHiddenParts(context.applicationContext)
+            homeViewModel.onHiddenChanged()
+        }
+    }
+    val hidden = simpleMode.hidden
     val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
     // Worked out again on every return to the app, which may stay open for days.
     var season by remember { mutableStateOf<Season?>(null) }
@@ -313,10 +323,15 @@ fun CryptotrackerApp(
     var homeTaps by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(newsTopicToOpen) {
-        if (newsTopicToOpen != null) currentDestination = AppDestinations.NEWS
+        if (newsTopicToOpen == null) return@LaunchedEffect
+        if (HideablePart.NEWS in hidden) onNewsTopicOpened() else currentDestination = AppDestinations.NEWS
     }
     LaunchedEffect(sharedFile) {
-        if (sharedFile != null) currentDestination = AppDestinations.PORTFOLIO
+        if (sharedFile == null) return@LaunchedEffect
+        if (HideablePart.PORTFOLIO in hidden) {
+            Toast.makeText(context, R.string.portfolio_is_hidden, Toast.LENGTH_LONG).show()
+            onSharedFileRead()
+        } else currentDestination = AppDestinations.PORTFOLIO
     }
 
     val isTouring = tourStep != null
@@ -348,6 +363,7 @@ fun CryptotrackerApp(
     CompositionLocalProvider(
         LocalSeeThroughCards provides effects.marketColors,
         LocalSimpleMode provides simpleMode.isOn,
+        LocalHiddenParts provides hidden,
         LocalTourTargets provides tourTargets
     ) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -370,6 +386,7 @@ fun CryptotrackerApp(
                 bottomBar = {
                     AppNavigationBar(
                         current = currentDestination,
+                        hidden = hidden,
                         onSelect = {
                             if (it == AppDestinations.HOME && currentDestination == it) homeTaps++
                             currentDestination = it
@@ -432,7 +449,11 @@ fun CryptotrackerApp(
                     step = tourStep,
                     targets = tourTargets,
                     simpleMode = simpleMode,
-                    onNext = { onTourStep(tourStep.next) },
+                    onNext = {
+                        val next = tourStep.next
+                        // What is hidden cannot be pointed at.
+                        onTourStep(if (next == TourStep.PORTFOLIO && HideablePart.PORTFOLIO in hidden) next.next else next)
+                    },
                     onSkip = { onTourStep(null) },
                     onStartHere = {
                         onTourStep(null)
@@ -450,15 +471,17 @@ fun CryptotrackerApp(
  * @property labelRes String resource with the localized label of the bottom navigation item.
  * @property icon Material icon of the bottom navigation item, and [selectedIcon] the filled one while it is open.
  * @property motion What the icon does when it is chosen.
+ * @property part What the user hides to take it out, or null when it is always there.
  */
 enum class AppDestinations(
     @StringRes val labelRes: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
-    val motion: IconMotion
+    val motion: IconMotion,
+    val part: HideablePart? = null
 ) {
     HOME(R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home, IconMotion.HOP),
-    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet, IconMotion.TILT),
-    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article, Icons.AutoMirrored.Filled.Article, IconMotion.SHAKE),
+    PORTFOLIO(R.string.nav_portfolio, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet, IconMotion.TILT, HideablePart.PORTFOLIO),
+    NEWS(R.string.nav_news, Icons.AutoMirrored.Outlined.Article, Icons.AutoMirrored.Filled.Article, IconMotion.SHAKE, HideablePart.NEWS),
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings, IconMotion.TURN),
 }

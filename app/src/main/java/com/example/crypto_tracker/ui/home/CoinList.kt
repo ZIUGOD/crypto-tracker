@@ -10,6 +10,8 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +69,8 @@ import com.example.crypto_tracker.data.model.marketTotalOf
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.tour.pointedAt
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -112,6 +116,7 @@ internal fun CoinList(
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
     val isSimple = LocalSimpleMode.current
+    val onlyBitcoin = HideablePart.OTHER_COINS in LocalHiddenParts.current
     // Whoever is choosing a coin for the portfolio sees them all.
     val isShort = isSimple && !showsAll && !isChoosing
     val coins = remember(state.coins, filter, ownCoinIds, isShort) { filter.applyTo(state.coins, ownCoinIds, isShort) }
@@ -227,7 +232,7 @@ internal fun CoinList(
                     alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
-            if (isSimple && !isChoosing && !filter.isActive) {
+            if (isSimple && !onlyBitcoin && !isChoosing && !filter.isActive) {
                 item(key = "more", contentType = "more") { MoreCoinsButton(isShort, onClick = { actions.onShowAll(isShort) }) }
             }
         }
@@ -242,7 +247,8 @@ internal fun CoinList(
                 total = remember(state.coins) { marketTotalOf(state.coins) },
                 isIndexLoading = isFearGreedLoading
             )
-            CoinSearchBar(
+            // With a single coin there is nothing to look for.
+            if (onlyBitcoin) Spacer(Modifier.height(8.dp)) else CoinSearchBar(
                 filter = filter,
                 groups = CoinGroup.entries.filter {
                     when (it) {

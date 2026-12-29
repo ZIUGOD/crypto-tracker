@@ -65,6 +65,8 @@ import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.wallet.WalletHelpDialog
 import com.example.crypto_tracker.ui.wallet.WalletImportDialog
@@ -86,7 +88,11 @@ fun PortfolioScreen(
     viewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
     walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
-    val holdings by viewModel.holdings.collectAsStateWithLifecycle()
+    val allHoldings by viewModel.holdings.collectAsStateWithLifecycle()
+    val onlyBitcoin = HideablePart.OTHER_COINS in LocalHiddenParts.current
+    val holdings = remember(allHoldings, onlyBitcoin) {
+        if (onlyBitcoin) allHoldings.filter { it.coinId == WalletViewModel.BITCOIN_ID } else allHoldings
+    }
     val market by homeViewModel.uiState.collectAsStateWithLifecycle()
     val prices = market as? HomeUiState.Success
     val summary = remember(holdings, prices?.coins) { summaryOf(holdings, prices?.coins.orEmpty()) }
@@ -150,6 +156,8 @@ fun PortfolioScreen(
     }
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
+        // Otherwise they would seem lost.
+        if (holdings.size < allHoldings.size) Footnote(stringResource(R.string.portfolio_hidden_coins))
         if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin = chooseCoin, walletAction = walletAction)
         else PortfolioContent(
             summary,

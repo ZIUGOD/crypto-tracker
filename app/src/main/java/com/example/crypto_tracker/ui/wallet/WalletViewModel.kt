@@ -146,7 +146,7 @@ class WalletViewModel(
     }
 
     companion object {
-        const val BITCOIN_ID = "bitcoin"
+        const val BITCOIN_ID = AppConfig.Market.BITCOIN_ID
 
         val Factory = viewModelFactory {
             initializer {

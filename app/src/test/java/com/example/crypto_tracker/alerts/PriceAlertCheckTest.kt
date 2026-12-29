@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.alerts
 
+import org.junit.Assert.assertNull
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.CoinPriceSource
@@ -143,5 +144,19 @@ class PriceAlertCheckTest {
 
         assertTrue(notifier.reached.isEmpty())
         assertTrue(store.alerts.value.isEmpty())
+    }
+
+    @Test
+    fun aHiddenAlertIsNotEvenAskedFor_andStartsAfreshWhenItComesBack() = runTest {
+        var isHidden = true
+        val store = PriceAlertStore(listOf(alert(target = 110.0).copy(direction = AlertDirection.RISES)), isHidden = { isHidden })
+        assertFalse(store.hasActive)
+
+        assertTrue(checkPriceAlerts(store, { _, _ -> error("must not ask") }, notifier))
+        store.forgetSidesOfHidden()
+        isHidden = false
+
+        assertTrue(store.hasActive)
+        assertNull(store.alerts.value.single().direction)
     }
 }

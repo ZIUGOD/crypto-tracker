@@ -15,14 +15,22 @@ interface FavoriteCoinsStore {
     fun takeHint(): Boolean = false
 }
 
-class FavoritePreferences(private val prefs: SharedPreferences) : FavoriteCoinsStore {
+/** @param onlyBitcoin Whether the user hides the other coins now. */
+class FavoritePreferences(
+    private val prefs: SharedPreferences,
+    private val onlyBitcoin: () -> Boolean = { false }
+) : FavoriteCoinsStore {
     constructor(context: Context) : this(
-        context.getSharedPreferences(AppConfig.Storage.PREF_NAME_FAVORITES, Context.MODE_PRIVATE)
+        context.getSharedPreferences(AppConfig.Storage.PREF_NAME_FAVORITES, Context.MODE_PRIVATE),
+        onlyBitcoin = { SimpleModePreferences(context).hides(HideablePart.OTHER_COINS) }
     )
 
-    override fun load(): Set<String>? = prefs.getStringSet(KEY_IDS, null)?.toSet()
+    private fun stored(): Set<String>? = prefs.getStringSet(KEY_IDS, null)?.toSet()
 
-    override fun save(coinIds: Set<String>) = prefs.edit().putStringSet(KEY_IDS, coinIds).apply()
+    override fun load(): Set<String>? = stored()?.withoutHidden(onlyBitcoin())
+
+    override fun save(coinIds: Set<String>) =
+        prefs.edit().putStringSet(KEY_IDS, coinIds.withHiddenOf(stored().orEmpty(), onlyBitcoin())).apply()
 
     override fun takeHint(): Boolean {
         if (prefs.getBoolean(KEY_HINT_SHOWN, false)) return false

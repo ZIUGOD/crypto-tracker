@@ -8,6 +8,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
+import com.example.crypto_tracker.data.preferences.withoutHidden
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
@@ -61,6 +64,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
@@ -152,7 +156,7 @@ class HomeViewModel(
     /** Emits true while the app is in the foreground; polling pauses otherwise to save battery and data. */
     private val isAppActive: Flow<Boolean>,
     /** Read once at start so the last known list shows instantly, even offline. */
-    cache: CoinCache = CoinCache.None,
+    private val cache: CoinCache = CoinCache.None,
     /** Turns the background sync on while at least one coin is pinned and off otherwise. */
     private val priceSync: PriceSync = PriceSync.None,
     private val promptStore: NotificationPromptStore = NotificationPromptStore.None,
@@ -168,10 +172,12 @@ class HomeViewModel(
     private val favoriteStore: FavoriteCoinsStore = InMemoryFavorites(),
     /** The coins the user has: listed and priced whatever their rank. */
     private val portfolio: PortfolioStore = PortfolioStore(),
+    /** Whether the user hides a part of the app now. What is hidden is neither shown nor asked for. */
+    private val hides: (HideablePart) -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<HomeUiState>(cache.load()?.toState() ?: HomeUiState.Loading)
+    private val _uiState = MutableStateFlow(cache.load()?.toState()?.withoutHidden() ?: HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val _pinnedCoinIds = MutableStateFlow(pinnedStore.getSelectedCoinIds())
@@ -212,15 +218,18 @@ class HomeViewModel(
     /** Whether the user asked for the whole list, which the simple mode starts without. */
     val showsAllCoins: StateFlow<Boolean> = _showsAllCoins.asStateFlow()
 
+    /** Changes each time the user hides or brings back a part of the app. */
+    private val hiddenChanges = MutableStateFlow(0)
+
     /** Coins listed whatever their rank: those the user chose, and the open one, so its card never vanishes under a tap. */
     val ownCoinIds: StateFlow<Set<String>> =
-        combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings) { pinned, favorites, open, _ ->
+        combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings, hiddenChanges) { pinned, favorites, open, _, _ ->
             pinned + favorites + heldCoinIds() + setOfNotNull(open)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, _pinnedCoinIds.value + _favoriteCoinIds.value + heldCoinIds())
 
     /** How the coins the user chose did in 30 days, for the colors behind the screens; see [marketMoodOf]. */
     val marketMood: StateFlow<Double?> =
-        combine(_uiState, _pinnedCoinIds, _favoriteCoinIds, portfolio.holdings) { state, pinned, favorites, _ ->
+        combine(_uiState, _pinnedCoinIds, _favoriteCoinIds, portfolio.holdings, hiddenChanges) { state, pinned, favorites, _, _ ->
             (state as? HomeUiState.Success)?.let { marketMoodOf(it.coins, pinned + favorites + heldCoinIds()) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -267,6 +276,25 @@ class HomeViewModel(
         _uiState.value = shown.asStale()
         refresh()
     }
+
+    /** Call when the user hid a part of the app or brought it back: stops or restarts what depends on it, at once. */
+    fun onHiddenChanged() {
+        _pinnedCoinIds.value = pinnedStore.getSelectedCoinIds()
+        _favoriteCoinIds.value = favoriteStore.load().orEmpty()
+        hiddenChanges.update { it + 1 }
+        startChoosing()
+        val shown = (_uiState.value as? HomeUiState.Success)?.let { it.withoutHidden() ?: HomeUiState.Loading }
+        if (shown != null) _uiState.value = shown
+        priceSync.setEnabled(_pinnedCoinIds.value.isNotEmpty())
+        if (_pinnedCoinIds.value.isEmpty()) notifier.cancel() else postFreshPrices()
+        widget.onCoinsChanged()
+        refresh()
+    }
+
+    /** Null when nothing is left to show. */
+    private fun HomeUiState.Success.withoutHidden(): HomeUiState.Success? =
+        if (!hides(HideablePart.OTHER_COINS)) this
+        else copy(coins = coins.filter { it.id == CoinDescriptions.BITCOIN_ID }).takeIf { it.coins.isNotEmpty() }
 
     /** Manual refresh or retry. */
     fun refresh() {
@@ -347,7 +375,9 @@ class HomeViewModel(
         }
     }
 
-    private fun heldCoinIds(): Set<String> = portfolio.holdings.value.mapTo(HashSet()) { it.coinId }
+    private fun heldCoinIds(): Set<String> =
+        if (hides(HideablePart.PORTFOLIO)) emptySet()
+        else portfolio.holdings.value.mapTo(HashSet()) { it.coinId }.withoutHidden(hides(HideablePart.OTHER_COINS))
 
     /** The same for a coin that was just pinned, whose notification shows a chart. */
     private fun loadPinnedChart(coinId: String) {
@@ -565,14 +595,22 @@ class HomeViewModel(
             _uiState.update { HomeUiState.Loading }
         }
 
-        repository.fetchTopCryptos(_pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value) + ownCoinsOutsideTheRanking())
+        val prices = if (hides(HideablePart.OTHER_COINS)) fetchBitcoin() else repository.fetchTopCryptos(_pinnedCoinIds.value + setOfNotNull(_expandedCoinId.value) + ownCoinsOutsideTheRanking())
+        prices
             .onSuccess(::onMarketDataLoaded)
             .onFailure(::onMarketDataFailed)
     }
 
+    /** The whole list is not even asked for. Saved here, as the repository keeps coins asked for by id elsewhere. */
+    private suspend fun fetchBitcoin(): Result<List<CryptoCoin>> =
+        repository.fetchCoins(setOf(CoinDescriptions.BITCOIN_ID))
+            .mapCatching { it.ifEmpty { throw IOException("No price for Bitcoin") } }
+            .onSuccess { cache.save(it, now()) }
+
     private fun onMarketDataLoaded(coins: List<CryptoCoin>) {
         val fetchedAt = now()
-        val loaded = HomeUiState.Success(coins, timeLabel(fetchedAt), fetchedAtMillis = fetchedAt)
+        // Asked for before the other coins were hidden, it may bring them all.
+        val loaded = HomeUiState.Success(coins, timeLabel(fetchedAt), fetchedAtMillis = fetchedAt).withoutHidden() ?: return
         _uiState.value = loaded
         if (!pinnedStore.hasSelection() && coins.isNotEmpty()) {
             chooseDefaultCoins(coins)
@@ -653,7 +691,8 @@ class HomeViewModel(
                     widget = AndroidPriceWidget(app),
                     batteryReminder = BatteryReminder(app),
                     favoriteStore = FavoritePreferences(app),
-                    portfolio = PortfolioStore.shared(app)
+                    portfolio = PortfolioStore.shared(app),
+                    hides = SimpleModePreferences(app)::hides
                 )
             }
         }

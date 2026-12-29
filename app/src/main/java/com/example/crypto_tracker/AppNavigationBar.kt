@@ -11,25 +11,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.tour.TourStep
 import com.example.crypto_tracker.ui.tour.tourTarget
 
 /**
- * Material 3 navigation bar listing every [AppDestinations] entry, with the selected one marked by a
+ * Material 3 navigation bar listing every [AppDestinations] entry that is not [hidden], with the selected one marked by a
  * rounded indicator. Labels can be turned off in [AppConfig.Navigation].
  */
 @Composable
 fun AppNavigationBar(
     current: AppDestinations,
     onSelect: (AppDestinations) -> Unit,
+    hidden: Set<HideablePart>,
     modifier: Modifier = Modifier
 ) {
     val showLabels = AppConfig.Navigation.SHOW_NAVIGATION_LABELS
     val haptics = rememberHaptics()
     ShortNavigationBar(modifier = modifier) {
-        AppDestinations.entries.forEach { destination ->
+        AppDestinations.entries.filter { it.part == null || it.part !in hidden }.forEach { destination ->
             val label = stringResource(destination.labelRes)
             ShortNavigationBarItem(
                 modifier = when (destination) {

@@ -3,6 +3,8 @@ package com.example.crypto_tracker.alerts
 import android.content.Context
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.model.PriceCurrency
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,13 +16,25 @@ import org.json.JSONObject
  * The user's price alerts. The screens and the background check use the same instance ([shared]), so an alert
  * that fires while the app is open changes on screen right away and neither overwrites the other's changes.
  *
+ * @param isHidden Whether the user hides that alert now: it stays in the list but is not checked.
  * @param save Called with the whole list after every change.
  */
-class PriceAlertStore(initial: List<PriceAlert> = emptyList(), private val save: (List<PriceAlert>) -> Unit = {}) {
+class PriceAlertStore(
+    initial: List<PriceAlert> = emptyList(),
+    private val isHidden: (PriceAlert) -> Boolean = { false },
+    private val save: (List<PriceAlert>) -> Unit = {}
+) {
     private val _alerts = MutableStateFlow(initial)
     val alerts: StateFlow<List<PriceAlert>> = _alerts.asStateFlow()
 
-    val hasActive: Boolean get() = _alerts.value.any { it.active }
+    /** The alerts to check. */
+    val active: List<PriceAlert> get() = _alerts.value.filter { it.active && !isHidden(it) }
+
+    val hasActive: Boolean get() = active.isNotEmpty()
+
+    /** While hidden an alert is not checked, so when it comes back the price may be anywhere (see [PriceAlert.direction]). */
+    @Synchronized
+    fun forgetSidesOfHidden() = set(_alerts.value.map { if (isHidden(it)) it.copy(direction = null) else it })
 
     /** Adds [alert], or replaces the same one. Returns false when the limit was reached. */
     @Synchronized
@@ -68,7 +82,14 @@ class PriceAlertStore(initial: List<PriceAlert> = emptyList(), private val save:
             instance ?: run {
                 val prefs = context.applicationContext
                     .getSharedPreferences(AppConfig.Storage.PREF_NAME_PRICE_ALERTS, Context.MODE_PRIVATE)
-                PriceAlertStore(PriceAlertJson.decode(prefs.getString(KEY_ALERTS, null))) { alerts ->
+                val simpleMode = SimpleModePreferences(context.applicationContext)
+                PriceAlertStore(
+                    PriceAlertJson.decode(prefs.getString(KEY_ALERTS, null)),
+                    isHidden = {
+                        simpleMode.hides(HideablePart.ALERTS) ||
+                            it.coinId != AppConfig.Market.BITCOIN_ID && simpleMode.hides(HideablePart.OTHER_COINS)
+                    }
+                ) { alerts ->
                     prefs.edit().putString(KEY_ALERTS, PriceAlertJson.encode(alerts)).apply()
                 }.also { instance = it }
             }

@@ -38,7 +38,7 @@ internal suspend fun checkPriceAlerts(
     prices: CoinPriceSource,
     notifier: PriceAlertNotifier
 ): Boolean {
-    val active = store.alerts.value.filter { it.active }
+    val active = store.active
     if (active.isEmpty() || !notifier.canNotify()) return true
 
     val current = prices.pricesOf(

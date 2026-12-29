@@ -371,6 +371,17 @@
     <string name="tour_start_here_text">Empieza aquí responde a los miedos más comunes. Lo encuentras de nuevo en Ajustes y al abrir Bitcoin.</string>
     <string name="simple_mode_title">Modo sencillo</string>
     <string name="simple_mode_description">Solo Bitcoin y tus monedas, con menos números</string>
+    <string name="hide_other_coins">Ocultar las otras monedas</string>
+    <string name="hide_other_coins_description">Solo Bitcoin en toda la app: lista, notificación, widget, cartera y alertas</string>
+    <string name="hide_news">Ocultar las noticias</string>
+    <string name="hide_news_description">Sin la pestaña Noticias y sin avisos de noticias</string>
+    <string name="hide_portfolio">Ocultar la cartera</string>
+    <string name="hide_portfolio_description">Sin la pestaña Cartera. Lo que añadiste sigue guardado</string>
+    <string name="hide_alerts">Ocultar las alertas</string>
+    <string name="hide_alerts_description">Sin alertas de precio: no se te avisa mientras estén ocultas</string>
+    <string name="hide_note">Lo que ocultas deja de funcionar y no usa internet. No se borra nada: todo vuelve cuando lo muestres de nuevo.</string>
+    <string name="portfolio_hidden_coins">Solo se muestra Bitcoin: tus otras monedas están guardadas, ocultas por el modo simple.</string>
+    <string name="portfolio_is_hidden">La cartera está oculta. Muéstrala en Ajustes, en Modo simple, para importar el archivo.</string>
     <string name="start_here_title">Empieza aquí</string>
     <string name="start_here_description">¿Nunca has tenido cripto? Respuestas cortas a los miedos más comunes</string>
     <string name="start_here_intro">¿Tienes ganas, pero también miedo? Tiene sentido. Toca lo que te preocupa.</string>

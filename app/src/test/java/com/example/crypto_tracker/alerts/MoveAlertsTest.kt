@@ -138,4 +138,15 @@ class MoveAlertsTest {
         assertTrue(checkMoves(alerts, offline, pins))
         assertEquals(1, calls)
     }
+
+    @Test
+    fun hiddenAlertsWantNoPrices() {
+        val hidden = MoveAlerts(store, pins, notifier, isHidden = { true }) { now }
+
+        hidden.check(listOf(coin("btc", 9.0)))
+
+        assertFalse(hidden.isWanted())
+        assertTrue(notifier.told.isEmpty())
+        assertTrue("the choice stays", store.isEnabled())
+    }
 }

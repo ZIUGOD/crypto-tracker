@@ -2,6 +2,7 @@ package com.example.crypto_tracker.ui.home
 
 import androidx.annotation.StringRes
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
 
 /**
  * Maps well-known coins to their translated summary (`coin_desc_*` in strings.xml). To add a coin,
@@ -11,7 +12,7 @@ import com.example.crypto_tracker.R
  */
 object CoinDescriptions {
 
-    const val BITCOIN_ID = "bitcoin"
+    const val BITCOIN_ID = AppConfig.Market.BITCOIN_ID
 
     private val KNOWN = mapOf(
         BITCOIN_ID to R.string.coin_desc_bitcoin,

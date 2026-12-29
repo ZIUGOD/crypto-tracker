@@ -26,7 +26,7 @@ ui/theme/      Color.kt (fallback + OLED), Theme.kt (dynamic color, modes), Type
 ui/components/ GroupedList.kt (cards, switches), ScreenHeader, UserAccountHeader, BannerAdView, InAppBrowser (pages in a window over the app)
 ui/home/       HomeScreen (+ stateless HomeContent), HomeViewModel, CryptoRankCard (+ CoinCardDetails), CoinFormatters
 ui/effects/    MarketBackground (colors of the market), SeasonalEffect (snow and others), Season (dates), EffectsState (their switches)
-ui/simple/     SimpleModeState + `LocalSimpleMode` (fewer coins and numbers for beginners; switch in Settings and on the last step of the tour)
+ui/simple/     SimpleModeState + `LocalSimpleMode` (fewer coins and numbers for beginners; switch in Settings and on the last step of the tour); `LocalHiddenParts`: what the user took out. A hidden part must not run: anything that fetches or notifies asks `SimpleModePreferences.hides`, and `applyHiddenParts` cancels its jobs
 ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, ProjectSection
 ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its buttons in `AppConfig.Onboarding`; StartHereScreen (fears of who never bought crypto, texts `start_here_*` and `fear_*`)
 ui/tour/       The optional tour: steps in `TourStep`, `Modifier.tourTarget` marks what a step points at; ads and the notification question wait for its end

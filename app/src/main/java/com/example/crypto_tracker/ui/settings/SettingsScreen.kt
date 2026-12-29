@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +33,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.effects.EffectsState
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.preferences.RatingReminder
 import com.example.crypto_tracker.data.preferences.ThemeMode
@@ -123,17 +123,8 @@ fun SettingsScreen(
             .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
         ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
-        CardGroup {
-            StartHereCard(onStartHere, shape = groupedShape(0, 2))
-            SwitchCard(
-                icon = Icons.Outlined.Spa,
-                title = stringResource(R.string.simple_mode_title),
-                description = stringResource(R.string.simple_mode_description),
-                checked = simpleMode.isOn,
-                onCheckedChange = { simpleMode.isOn = it },
-                shape = groupedShape(1, 2)
-            )
-        }
+        CardGroup { StartHereCard(onStartHere, shape = groupedShape(0, 1)) }
+        SimpleModeSection(simpleMode, modifier = Modifier.padding(top = 12.dp))
 
         val rate = {
             ratingReminder.markAnswered()
@@ -257,14 +248,17 @@ fun SettingsScreen(
         SectionHeader(stringResource(R.string.settings_section_battery))
         BatterySection()
 
-        SectionHeader(stringResource(R.string.settings_section_alerts))
-        PriceAlertsSection(
-            alerts = alerts,
+        val hidden = simpleMode.hidden
+        val showsAlerts = HideablePart.ALERTS !in hidden
+        val showsNews = HideablePart.NEWS !in hidden
+        if (showsAlerts || showsNews) SectionHeader(stringResource(R.string.settings_section_alerts))
+        if (showsAlerts) PriceAlertsSection(
+            alerts = if (HideablePart.OTHER_COINS in hidden) alerts.filter { it.coinId == AppConfig.Market.BITCOIN_ID } else alerts,
             onActiveChange = alertsViewModel::setActive,
             onDelete = alertsViewModel::delete,
             modifier = Modifier.padding(top = 4.dp)
         )
-        MoveAlertSection(
+        if (showsAlerts) MoveAlertSection(
             enabled = uiState.moveAlerts,
             percent = uiState.movePercent,
             onEnabledChange = { enabled ->
@@ -276,7 +270,7 @@ fun SettingsScreen(
             onPercentSelected = viewModel::setMovePercent,
             modifier = Modifier.padding(top = 12.dp)
         )
-        NewsNotificationSection(
+        if (showsNews) NewsNotificationSection(
             enabled = uiState.newsNotifications,
             followedTopicIds = uiState.followedTopicIds,
             onEnabledChange = { enabled ->

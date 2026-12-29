@@ -382,6 +382,17 @@
     <string name="tour_start_here_text">Start here answers the most common fears. You find it again in Settings and when you open Bitcoin.</string>
     <string name="simple_mode_title">Simple mode</string>
     <string name="simple_mode_description">Only Bitcoin and your own coins, with fewer numbers</string>
+    <string name="hide_other_coins">Hide the other coins</string>
+    <string name="hide_other_coins_description">Only Bitcoin in the whole app: list, notification, widget, portfolio and alerts</string>
+    <string name="hide_news">Hide the news</string>
+    <string name="hide_news_description">No News tab and no news notifications</string>
+    <string name="hide_portfolio">Hide the portfolio</string>
+    <string name="hide_portfolio_description">No Portfolio tab. What you added stays saved</string>
+    <string name="hide_alerts">Hide the alerts</string>
+    <string name="hide_alerts_description">No price alerts: you will not be told while they are hidden</string>
+    <string name="hide_note">What you hide stops working and uses no internet. Nothing is deleted: it all comes back when you show it again.</string>
+    <string name="portfolio_hidden_coins">Only Bitcoin is shown: your other coins are saved, hidden by the simple mode.</string>
+    <string name="portfolio_is_hidden">The portfolio is hidden. Show it in Settings, under Simple mode, to import the file.</string>
     <string name="start_here_title">Start here</string>
     <string name="start_here_description">Never bought crypto? Short answers to the most common fears</string>
     <string name="start_here_intro">Curious but afraid? That makes sense. Tap what worries you.</string>

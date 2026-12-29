@@ -10,6 +10,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
@@ -106,13 +108,18 @@ class MoveAlerts(
     private val store: MoveAlertStore,
     private val pinnedStore: PinnedCoinsStore,
     private val notifier: MoveAlertNotifier,
+    /** Whether the user hides the alerts now. */
+    private val isHidden: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis
 ) : MoveWatcher {
     constructor(context: Context) :
-        this(MoveAlertPreferences(context), NotificationPreferences(context), AndroidMoveAlertNotifier(context))
+        this(
+            MoveAlertPreferences(context), NotificationPreferences(context), AndroidMoveAlertNotifier(context),
+            isHidden = { SimpleModePreferences(context).hides(HideablePart.ALERTS) }
+        )
 
     override fun isWanted(): Boolean =
-        store.isEnabled() && pinnedStore.getSelectedCoinIds().isNotEmpty() && notifier.canNotify()
+        store.isEnabled() && !isHidden() && pinnedStore.getSelectedCoinIds().isNotEmpty() && notifier.canNotify()
 
     /** @param coins With prices of now, never saved ones. Those that are not pinned are ignored. */
     override fun check(coins: List<CryptoCoin>) {
@@ -162,7 +169,7 @@ internal fun needsOwnMoveCheck(enabled: Boolean, hasPins: Boolean, mode: Notific
 fun updateMoveAlertSchedule(context: Context) {
     val workManager = WorkManager.getInstance(context.applicationContext)
     val preferences = NotificationPreferences(context)
-    val enabled = MoveAlertPreferences(context).isEnabled()
+    val enabled = MoveAlertPreferences(context).isEnabled() && !SimpleModePreferences(context).hides(HideablePart.ALERTS)
     if (!needsOwnMoveCheck(enabled, preferences.getSelectedCoinIds().isNotEmpty(), preferences.getMode())) {
         workManager.cancelUniqueWork(AppConfig.MoveAlerts.CHECK_WORK_NAME)
         return
