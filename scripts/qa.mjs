@@ -184,12 +184,17 @@ const commands = {
   /** Leaves the app in [language] and [theme]. */
   async tour([name, language, theme]) {
     await open();
-    await commands.tap(["@nav_settings", `@theme_${theme}`]);
-    for (let i = 0; i < 6 && !nodeOf(screen(), "@language_title"); i++) {
-      shell("input swipe 540 1700 540 1200 600");
-      await wait(800);
-    }
-    await commands.tap(["@language_title", language]);
+    await commands.tap(["@nav_settings"]);
+    const reach = async (target) => { // Large text pushes the options below the screen.
+      for (let i = 0; i < 8 && !nodeOf(screen(), target); i++) {
+        shell("input swipe 540 1700 540 1200 600");
+        await wait(800);
+      }
+      await commands.tap([target]);
+    };
+    await reach(`@theme_${theme}`);
+    await reach("@language_title");
+    await commands.tap([language]);
     await wait(2500);
     shot(`${name}-settings`);
     for (let i = 0; i < 6; i++) commands.swipe([]);
