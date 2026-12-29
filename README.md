@@ -1,7 +1,7 @@
 <h1 align="center">Crypto Tracker</h1>
 
 <p align="center">
-  Live prices for the top 250 cryptocurrencies, pinned to your notification bar.<br>
+  Live prices for the top 100 cryptocurrencies, pinned to your notification bar.<br>
   Fast, private and made by hand. No account, no sign-up, no clutter.
 </p>
 
