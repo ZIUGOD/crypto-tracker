@@ -216,7 +216,7 @@
 
     <!-- News -->
     <string name="news_title">Notícias do Mercado</string>
-    <string name="news_subtitle">Manchetes do mercado cripto, em inglês</string>
+    <string name="news_subtitle">Manchetes do mercado cripto</string>
     <string name="news_status_updating">Atualizando notícias...</string>
     <string name="news_status_updated">Atualizado: %1$s</string>
     <string name="news_status_saved">Notícias salvas de %1$s</string>
@@ -228,7 +228,7 @@
     <string name="news_expand_article">Mostrar o resumo da notícia</string>
     <string name="news_read_in_app">Ler no app</string>
     <string name="news_open_in_browser">Abrir no navegador (%1$s) ↗</string>
-    <string name="news_footer">Manchetes do %1$s, em inglês. Toque em uma para ler; a matéria completa abre no site deles.</string>
+    <string name="news_footer">Manchetes do %1$s. Toque em uma para ler; a matéria completa abre no site deles.</string>
     <string name="news_age_now">Agora há pouco</string>
     <string name="news_age_minutes">há %1$d min</string>
     <string name="news_age_hours">há %1$d h</string>
@@ -258,7 +258,7 @@
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
     <string name="news_notifications_title">Notificações de notícias</string>
-    <string name="news_notifications_description">Novas manchetes, em inglês, verificadas mais ou menos a cada %1$d h</string>
+    <string name="news_notifications_description">Novas manchetes, verificadas mais ou menos a cada %1$d h</string>
     <string name="news_topics_title">Assuntos para seguir</string>
     <string name="news_topics_none">Escolha pelo menos um para receber avisos</string>
     <string name="settings_section_general">Geral</string>
@@ -336,7 +336,7 @@
     <string name="welcome_notifications_title">Notificações</string>
     <string name="welcome_notifications_text">Fixe suas moedas na barra de status e crie alertas de preço.</string>
     <string name="welcome_news_title">Notícias</string>
-    <string name="welcome_news_text">Manchetes do %1$s por tópico, em inglês, dentro do app.</string>
+    <string name="welcome_news_text">Manchetes do %1$s por tópico, dentro do app.</string>
     <string name="welcome_close">Fechar</string>
     <string name="welcome_tour">Fazer o tour</string>
     <string name="welcome_tour_waiting">Fazer o tour, disponível em instantes</string>

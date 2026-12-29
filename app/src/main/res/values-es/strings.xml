@@ -217,7 +217,7 @@
 
     <!-- News -->
     <string name="news_title">Noticias del mercado</string>
-    <string name="news_subtitle">Titulares del mercado cripto, en inglés</string>
+    <string name="news_subtitle">Titulares del mercado cripto</string>
     <string name="news_status_updating">Actualizando noticias...</string>
     <string name="news_status_updated">Actualizado: %1$s</string>
     <string name="news_status_saved">Noticias guardadas de %1$s</string>
@@ -229,7 +229,7 @@
     <string name="news_expand_article">Mostrar el resumen de la noticia</string>
     <string name="news_read_in_app">Leer en la app</string>
     <string name="news_open_in_browser">Abrir en el navegador (%1$s) ↗</string>
-    <string name="news_footer">Titulares de %1$s, en inglés. Toca uno para leerlo; el artículo completo se abre en su sitio web.</string>
+    <string name="news_footer">Titulares de %1$s. Toca uno para leerlo; el artículo completo se abre en su sitio web.</string>
     <string name="news_age_now">Ahora mismo</string>
     <string name="news_age_minutes">hace %1$d min</string>
     <string name="news_age_hours">hace %1$d h</string>
@@ -260,7 +260,7 @@
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
     <string name="news_notifications_title">Notificaciones de noticias</string>
-    <string name="news_notifications_description">Nuevos titulares, en inglés, comprobados más o menos cada %1$d h</string>
+    <string name="news_notifications_description">Nuevos titulares, comprobados más o menos cada %1$d h</string>
     <string name="news_topics_title">Temas que seguir</string>
     <string name="news_topics_none">Elige al menos uno para recibir avisos</string>
 
@@ -337,7 +337,7 @@
     <string name="welcome_notifications_title">Notificaciones</string>
     <string name="welcome_notifications_text">Fija tus monedas en la barra de estado y crea alertas de precio.</string>
     <string name="welcome_news_title">Noticias</string>
-    <string name="welcome_news_text">Titulares de %1$s por tema, en inglés, dentro de la app.</string>
+    <string name="welcome_news_text">Titulares de %1$s por tema, dentro de la app.</string>
     <string name="welcome_close">Cerrar</string>
     <string name="welcome_tour">Hacer el recorrido</string>
     <string name="welcome_tour_waiting">Hacer el recorrido, disponible en un momento</string>

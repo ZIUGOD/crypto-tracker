@@ -3,6 +3,8 @@ package com.example.crypto_tracker.data.repository
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.cache.NewsCache
+import com.example.crypto_tracker.data.model.NewsEdition
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +13,9 @@ import java.util.concurrent.TimeUnit
 
 /** Where the News tab gets its headlines. */
 interface INewsRepository {
+    /** The news of the language in use now; it changes when the user picks another language. */
+    fun edition(): NewsEdition
+
     /** What is saved for [topicId], however old; null when nothing was ever fetched. */
     fun saved(topicId: String): CachedNews?
 
@@ -21,15 +26,22 @@ interface INewsRepository {
     suspend fun fetch(topicId: String): Result<CachedNews>
 }
 
-/** RSS feed of the publisher in [AppConfig.News], with the answer kept in a [NewsCache]. */
+/** RSS feeds of [AppConfig.News.EDITIONS], with each answer kept in a [NewsCache]. */
 class NewsRepository(
     private val cache: NewsCache,
+    private val language: () -> AppLanguage,
     private val http: HttpGet = RetryingGet(UrlConnectionGet),
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : INewsRepository {
 
-    override fun saved(topicId: String): CachedNews? = cache.load(topicId)
+    override fun edition(): NewsEdition = AppConfig.News.editionFor(language())
+
+    override fun saved(topicId: String): CachedNews? = cache.load(cacheKey(edition(), topicId))
+
+    /** English keeps the bare topic id it had when it was the only language, so an update loses nothing saved. */
+    private fun cacheKey(edition: NewsEdition, topicId: String): String =
+        if (edition == AppConfig.News.editionFor(AppLanguage.ENGLISH)) topicId else "${edition.id}_$topicId"
 
     override fun isFresh(news: CachedNews): Boolean {
         val age = now() - news.savedAtMillis
@@ -39,12 +51,13 @@ class NewsRepository(
 
     override suspend fun fetch(topicId: String): Result<CachedNews> = withContext(dispatcher) {
         try {
-            val xml = http.get(AppConfig.News.FEED_URL_TEMPLATE.format(topicId))
-            val articles = NewsParser.parse(xml, AppConfig.News.SOURCE_NAME)
+            // Read once: the language may change while the feed is on its way.
+            val edition = edition()
+            val articles = NewsParser.parse(http.get(edition.feedUrl(topicId)), edition.sourceName)
             // An empty answer is a failure: showing "no news" would hide a feed that changed or broke.
             check(articles.isNotEmpty()) { "The feed for $topicId has no usable articles" }
             val savedAt = now()
-            cache.save(topicId, articles, savedAt)
+            cache.save(cacheKey(edition, topicId), articles, savedAt)
             Result.success(CachedNews(articles, savedAt))
         } catch (e: CancellationException) {
             throw e

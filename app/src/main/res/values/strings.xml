@@ -240,7 +240,7 @@
     <string name="news_expand_article">Show article summary</string>
     <string name="news_read_in_app">Read in the app</string>
     <string name="news_open_in_browser">Open on %1$s in the browser ↗</string>
-    <string name="news_footer">Headlines from %1$s, in English. Tap one to read it; the full article opens on their site.</string>
+    <string name="news_footer">Headlines from %1$s. Tap one to read it; the full article opens on their site.</string>
     <string name="news_age_now">Just now</string>
     <string name="news_age_minutes">%1$d min ago</string>
     <string name="news_age_hours">%1$d h ago</string>
@@ -271,7 +271,7 @@
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
     <string name="news_notifications_title">News notifications</string>
-    <string name="news_notifications_description">New headlines, in English, checked about every %1$d h</string>
+    <string name="news_notifications_description">New headlines, checked about every %1$d h</string>
     <string name="news_topics_title">Topics to follow</string>
     <string name="news_topics_none">Choose at least one to be notified</string>
 
@@ -349,7 +349,7 @@
     <string name="welcome_notifications_title">Notifications</string>
     <string name="welcome_notifications_text">Pin your coins to the status bar and create price alerts.</string>
     <string name="welcome_news_title">News</string>
-    <string name="welcome_news_text">%1$s headlines by topic, in English, inside the app.</string>
+    <string name="welcome_news_text">%1$s headlines by topic, inside the app.</string>
     <string name="welcome_close">Close</string>
     <string name="welcome_tour">Take the tour</string>
     <string name="welcome_tour_waiting">Take the tour, available in a moment</string>

@@ -2,8 +2,10 @@ package com.example.crypto_tracker.config
 
 import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.BuildConfig
+import com.example.crypto_tracker.data.model.NewsEdition
 import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.AppLanguage
 
 /**
  * Centralized Application Configuration object.
@@ -60,6 +62,10 @@ object AppConfig {
 
         /** How long a coin card takes to close its details; a bit shorter than opening feels natural. */
         const val CARD_COLLAPSE_DURATION_MS = 350
+
+        /** Blocks shown while content loads: how faint they get and how long each fade takes. */
+        const val SKELETON_MIN_ALPHA = 0.45f
+        const val SKELETON_PULSE_MS = 900
 
         /** Height of the search bar above the coins. */
         const val SEARCH_BAR_HEIGHT_DP = 48
@@ -391,11 +397,19 @@ object AppConfig {
 
     // News tab
     object News {
-        /** Name shown under each headline and in the footer; the feed below belongs to this publisher. */
-        const val SOURCE_NAME = "Cointelegraph"
+        /**
+         * Where the headlines come from in each language of the app: the publisher's name, as shown to the user, and
+         * one tag feed per topic (%s is the topic id). A language without an entry reads the English one.
+         *
+         * Before a release: the terms of Cointelegraph ask for its written permission for commercial use.
+         */
+        val EDITIONS = mapOf(
+            AppLanguage.ENGLISH to NewsEdition("en", "Cointelegraph", "https://cointelegraph.com/rss/tag/%s"),
+            AppLanguage.PORTUGUESE_BRAZIL to NewsEdition("pt-BR", "Cointelegraph", "https://cointelegraph.com.br/rss/tag/%s"),
+            AppLanguage.SPANISH to NewsEdition("es", "Cointelegraph", "https://cointelegraph.es/rss/tag/%s")
+        )
 
-        /** One tag feed per topic; %s is the topic id. English only for now. */
-        const val FEED_URL_TEMPLATE = "https://cointelegraph.com/rss/tag/%s"
+        fun editionFor(language: AppLanguage): NewsEdition = EDITIONS[language] ?: EDITIONS.getValue(AppLanguage.Default)
 
         /** Headlines kept and shown per topic. */
         const val ARTICLES_PER_TOPIC = 5

@@ -50,7 +50,7 @@
 - **Price charts of 24 hours, 7 and 30 days** and market stats in each coin's details, with text you can select and copy.
 - **Converter** in each coin's details, from coins to money and back.
 - **News.** A few Bitcoin headlines (and other coins on request) from Cointelegraph's public feed, in
-  English, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.
+  the language of the app, refreshed at most every 12 hours. Read them in the app (Chrome Custom Tabs) or in your browser.
 - **Works offline** by showing the last prices it received.
 - **Material You design.** Follows your wallpaper colors on Android 12+, with Auto, Light, Dark and
   true-black **OLED** themes.
@@ -66,7 +66,7 @@
 |---|---|
 | Language / UI | Kotlin, Jetpack Compose, Material 3 |
 | Structure | Feature-first packages, `ViewModel` + `StateFlow`, repositories behind small interfaces |
-| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback, and [Binance](https://www.binance.com/) for the live prices of the fixed notification; news from [Cointelegraph](https://cointelegraph.com/)'s RSS feed; both cached locally |
+| Data | [CoinGecko](https://www.coingecko.com/) with [CoinPaprika](https://coinpaprika.com/) as a fallback, and [Binance](https://www.binance.com/) for the live prices of the fixed notification; news from [Cointelegraph](https://cointelegraph.com/)'s RSS feeds; both cached locally |
 | Background work | WorkManager (periodic price check at the chosen cadence, only while a coin is pinned; a separate check for price alerts, only while one is on) |
 | Images | Coil |
 | Ads | Google AdMob banners (test ads in debug builds) |

@@ -5,6 +5,7 @@ import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.cache.NewsCache
 import com.example.crypto_tracker.data.cache.NewsCacheJson
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.repository.HttpGet
 import com.example.crypto_tracker.data.repository.NewsRepository
 import kotlinx.coroutines.Dispatchers
@@ -34,12 +35,14 @@ class NewsRepositoryTest {
         <pubDate>Wed, 09 Dec 2026 11:05:16 +0000</pubDate></item></channel></rss>"""
 
     private var now = 10 * interval
+    private var language = AppLanguage.ENGLISH
     private val cache = MemoryCache()
     private val requested = mutableListOf<String>()
     private var answer: () -> String = { rss }
 
     private fun repository() = NewsRepository(
         cache = cache,
+        language = { language },
         http = HttpGet { url -> requested += url; answer() },
         now = { now },
         dispatcher = Dispatchers.Unconfined
@@ -67,6 +70,37 @@ class NewsRepositoryTest {
         assertEquals(setOf("bitcoin", "solana"), cache.saved.keys)
         assertTrue(requested.last().endsWith("/solana"))
         assertNull(repo.saved("ethereum"))
+    }
+
+    @Test
+    fun eachLanguageHasItsOwnFeedAndSavedCopy_andEnglishKeepsTheKeyOfOlderVersions() = runTest {
+        val repo = repository()
+
+        repo.fetch("bitcoin")
+        language = AppLanguage.PORTUGUESE_BRAZIL
+        assertNull(repo.saved("bitcoin"))
+        repo.fetch("bitcoin")
+        language = AppLanguage.SPANISH
+        repo.fetch("bitcoin")
+
+        assertEquals(
+            listOf(
+                "https://cointelegraph.com/rss/tag/bitcoin",
+                "https://cointelegraph.com.br/rss/tag/bitcoin",
+                "https://cointelegraph.es/rss/tag/bitcoin"
+            ),
+            requested
+        )
+        assertEquals(setOf("bitcoin", "pt-BR_bitcoin", "es_bitcoin"), cache.saved.keys)
+    }
+
+    @Test
+    fun aLanguageChangedDuringTheRequestDoesNotMixTheSavedCopies() = runTest {
+        answer = { language = AppLanguage.SPANISH; rss }
+
+        repository().fetch("bitcoin")
+
+        assertEquals(setOf("bitcoin"), cache.saved.keys)
     }
 
     @Test

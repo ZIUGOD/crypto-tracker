@@ -12,13 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,7 +87,7 @@ fun NewsScreen(
         StatusRow(state)
 
         when (val content = state.content) {
-            NewsContent.Loading -> LoadingState()
+            NewsContent.Loading -> NewsSkeleton()
             is NewsContent.Error -> ErrorState(content.reason, viewModel::retry)
             is NewsContent.Articles -> ArticleList(content, state, viewModel)
         }
@@ -117,7 +118,7 @@ private fun TopicChips(topics: List<NewsTopic>, selectedId: String, onSelected: 
     }
 }
 
-/** Progress while fetching on the left, when the shown headlines were fetched on the right. */
+/** What is being fetched on the left, when the shown headlines were fetched on the right. */
 @Composable
 private fun StatusRow(state: NewsUiState) {
     val articles = state.content as? NewsContent.Articles
@@ -128,11 +129,9 @@ private fun StatusRow(state: NewsUiState) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
             if (state.isRefreshing) {
-                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                Spacer(modifier = Modifier.width(6.dp))
-                StatusText(stringResource(R.string.news_status_updating))
+                StatusText(stringResource(if (articles == null) R.string.news_loading else R.string.news_status_updating))
             }
         }
         if (articles != null) {
@@ -179,26 +178,12 @@ private fun ColumnScope.ArticleList(content: NewsContent.Articles, state: NewsUi
             )
         }
         Text(
-            text = stringResource(R.string.news_footer, AppConfig.News.SOURCE_NAME),
+            text = stringResource(R.string.news_footer, content.articles.first().source),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
         )
         Spacer(modifier = Modifier.height(AppConfig.Design.SCREEN_MARGIN_DP.dp))
-    }
-}
-
-@Composable
-private fun ColumnScope.LoadingState() {
-    CenteredColumn {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.news_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
     }
 }
 

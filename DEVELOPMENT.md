@@ -30,7 +30,7 @@ ui/simple/     SimpleModeState + `LocalSimpleMode` (fewer coins and numbers for 
 ui/settings/   SettingsScreen, SettingsViewModel, ThemeSection, AccountSection, ProjectSection
 ui/onboarding/ WelcomeScreen (first start; reopened from Settings), switched by `MainActivity`; texts `welcome_*`, delay of its buttons in `AppConfig.Onboarding`; StartHereScreen (fears of who never bought crypto, texts `start_here_*` and `fear_*`)
 ui/tour/       The optional tour: steps in `TourStep`, `Modifier.tourTarget` marks what a step points at; ads and the notification question wait for its end
-ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per topic)
+ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from a public RSS feed, cached per language and topic)
 ```
 
 ## Where to change things
@@ -45,7 +45,7 @@ ui/news/       NewsScreen, NewsCard, NewsViewModel (headlines from a public RSS 
 | Corner radii, spacing, content width | `AppConfig.Design` |
 | Provider JSON mapping | `data/repository/CoinParser.kt` (pure, unit-tested) |
 | Coin blurbs | `data/repository/CoinDescriptions.kt` |
-| News feed, topics, refresh interval | `AppConfig.News`; parsing in `data/repository/NewsParser.kt` (pure, unit-tested); the screen only renders `NewsViewModel` state |
+| News feed of each language, topics, refresh interval | `AppConfig.News` (`EDITIONS`); parsing in `data/repository/NewsParser.kt` (pure, unit-tested); the screen only renders `NewsViewModel` state |
 | Fixed vs periodic notification | `NotificationMode` + `NotificationSettingsStore`; section in `ui/settings/NotificationSection.kt`; intervals in `AppConfig.Notifications` |
 | Look of the price notification | `notification/PriceNotificationViews.kt` (what goes where), `NotificationArt.kt` (logos and chart as bitmaps), `NotificationText.kt` (texts); layouts `res/layout/notification_*.xml`, colors and sizes in `res/values/colors.xml` and `dimens.xml`; switches in `AppConfig.Notifications` |
 | The notification coming back after a swipe | `notification/PriceReturnReceiver.kt`; delay in `AppConfig.Notifications.RETURN_DELAY_MS` |

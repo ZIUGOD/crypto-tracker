@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.notification
 
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.model.NewsArticle
@@ -16,6 +17,7 @@ class NewsCheckTest {
 
     /** Serves [feeds] and saves each answer, like the real repository. A topic without a feed fails. */
     private class FakeRepository : INewsRepository {
+        override fun edition() = AppConfig.News.editionFor(AppLanguage.ENGLISH)
         val feeds = mutableMapOf<String, List<NewsArticle>>()
         val saved = mutableMapOf<String, CachedNews>()
         var requests = 0

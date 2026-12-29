@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.repository.INewsRepository
 import com.example.crypto_tracker.ui.home.HomeError
 import kotlinx.coroutines.CompletableDeferred
@@ -28,6 +29,9 @@ class NewsViewModelTest {
     private fun news(vararg n: Int, savedAt: Long = 1L) = CachedNews(n.map(::article), savedAt)
 
     private class FakeRepository : INewsRepository {
+        var language = AppLanguage.ENGLISH
+        override fun edition() = AppConfig.News.editionFor(language)
+
         val saved = mutableMapOf<String, CachedNews>()
         val fresh = mutableSetOf<String>()
         val fetched = mutableListOf<String>()
@@ -94,6 +98,44 @@ class NewsViewModelTest {
         assertEquals(listOf(article(1), article(2)), vm.articles().articles)
         assertEquals(false, vm.articles().isStale)
         assertEquals(false, vm.uiState.value.isRefreshing)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun anotherLanguageReplacesTheHeadlinesOnTheNextVisit() {
+        repo.result = { Result.success(news(1)) }
+        val vm = viewModel().settle()
+        vm.toggleExpanded("https://e.com/1")
+
+        repo.language = AppLanguage.SPANISH
+        repo.saved.clear()
+        repo.result = { Result.success(news(2)) }
+        vm.onScreenShown()
+        assertEquals(NewsContent.Loading, vm.uiState.value.content)
+        assertNull(vm.uiState.value.expandedUrl)
+
+        vm.settle()
+        assertEquals(listOf(article(2)), vm.articles().articles)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun anAnswerInThePreviousLanguageIsNotShown() {
+        val oldAnswer = CompletableDeferred<Unit>()
+        repo.gate = oldAnswer
+        repo.result = { Result.success(news(1)) }
+        val vm = viewModel().settle()
+
+        repo.language = AppLanguage.PORTUGUESE_BRAZIL
+        repo.gate = CompletableDeferred()
+        vm.onScreenShown()
+        vm.settle()
+        oldAnswer.complete(Unit)
+        vm.settle()
+
+        assertEquals(NewsContent.Loading, vm.uiState.value.content)
+        assertTrue(vm.uiState.value.isRefreshing)
+        assertEquals(listOf("bitcoin", "bitcoin"), repo.fetched)
         vm.viewModelScope.cancel()
     }
 
@@ -297,9 +339,15 @@ class NewsConfigTest {
     }
 
     @Test
-    fun theFeedTemplateTakesExactlyTheTopicAndUsesHttps() {
-        assertTrue(AppConfig.News.FEED_URL_TEMPLATE.startsWith("https://"))
-        assertEquals(1, Regex("%s").findAll(AppConfig.News.FEED_URL_TEMPLATE).count())
+    fun everyLanguageHasItsOwnEditionWhoseFeedTakesExactlyTheTopicAndUsesHttps() {
+        val editions = AppLanguage.entries.map(AppConfig.News::editionFor)
+        assertEquals(editions.size, editions.map { it.id }.toSet().size)
+        assertEquals(editions.size, editions.map { it.feedUrlTemplate }.toSet().size)
+        editions.forEach {
+            assertTrue(it.feedUrlTemplate.startsWith("https://"))
+            assertEquals(1, Regex("%s").findAll(it.feedUrlTemplate).count())
+            assertTrue(it.sourceName.isNotBlank())
+        }
     }
 
     @Test

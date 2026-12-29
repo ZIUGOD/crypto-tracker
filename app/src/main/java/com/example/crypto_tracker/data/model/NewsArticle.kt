@@ -20,7 +20,15 @@ data class NewsArticle(
 
 /**
  * A subject the news can be about. [id] is also the tag of the publisher's feed for it
- * (see [com.example.crypto_tracker.config.AppConfig.News.FEED_URL_TEMPLATE]); [coinId] is the same coin
+ * (see [NewsEdition.feedUrlTemplate]); [coinId] is the same coin
  * in the market list, which is where its logo comes from.
  */
 data class NewsTopic(val id: String, val name: String, val coinId: String = id)
+
+/**
+ * The news in one language: who publishes them ([sourceName]) and where. [id] keeps the saved headlines of
+ * each language apart.
+ */
+data class NewsEdition(val id: String, val sourceName: String, val feedUrlTemplate: String) {
+    fun feedUrl(topicId: String): String = feedUrlTemplate.format(topicId)
+}

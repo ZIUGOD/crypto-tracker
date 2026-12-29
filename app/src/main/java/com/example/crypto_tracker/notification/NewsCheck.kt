@@ -12,6 +12,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.NewsCachePreferences
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.data.preferences.LanguagePreferences
 import com.example.crypto_tracker.data.repository.INewsRepository
 import com.example.crypto_tracker.data.repository.NewsRepository
 import java.util.concurrent.TimeUnit
@@ -58,7 +59,7 @@ internal fun newArticles(previous: List<NewsArticle>, current: List<NewsArticle>
 
 /**
  * One check of every followed topic. With none, or while notifications are blocked, it makes no network call.
- * The first check of a topic never notifies: it only learns which headlines already existed. The News tab saves
+ * The first check of a topic, or of a language, never notifies: it only learns which headlines already existed. The News tab saves
  * to the same place, so what was read there is not announced later.
  *
  * @return false when no topic could be fetched and it should be retried.
@@ -94,7 +95,7 @@ class NewsWorker(appContext: Context, params: WorkerParameters) : CoroutineWorke
     override suspend fun doWork(): Result {
         val done = checkNews(
             NewsNotificationPreferences(applicationContext),
-            NewsRepository(NewsCachePreferences(applicationContext)),
+            NewsRepository(NewsCachePreferences(applicationContext), LanguagePreferences(applicationContext)::getLanguage),
             AndroidNewsNotifier(applicationContext)
         )
         return if (done) Result.success() else retryOrWaitForNextRun()

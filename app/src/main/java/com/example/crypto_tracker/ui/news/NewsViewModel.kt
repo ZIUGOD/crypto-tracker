@@ -12,10 +12,12 @@ import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.cache.NewsCachePreferences
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.data.preferences.LanguagePreferences
 import com.example.crypto_tracker.data.repository.INewsRepository
 import com.example.crypto_tracker.data.repository.NewsRepository
 import com.example.crypto_tracker.ui.home.HomeError
 import com.example.crypto_tracker.ui.home.toHomeError
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,12 +78,29 @@ class NewsViewModel(
     /** Kept here, not in the screen, so the reading position survives a visit to another tab. */
     val scrollState = ScrollState(0)
 
+    /** Language of what is on screen, and the requests made in it. */
+    private var edition = repository.edition()
+    private val fetches = mutableListOf<Job>()
+
     init {
         open(defaultTopicId, force = false)
     }
 
     /** Called each time the tab comes on screen: refreshes the chosen topic if its headlines got old. */
-    fun onScreenShown() = open(_uiState.value.selectedTopicId, force = false)
+    fun onScreenShown() {
+        dropOtherLanguage()
+        open(_uiState.value.selectedTopicId, force = false)
+    }
+
+    /** This outlives a change of language, so headlines and requests of the previous one have to go. */
+    private fun dropOtherLanguage() {
+        val current = repository.edition()
+        if (current == edition) return
+        edition = current
+        fetches.forEach { it.cancel() }
+        fetches.clear()
+        _uiState.update { it.copy(contents = emptyMap(), refreshing = emptySet(), expandedUrl = null) }
+    }
 
     fun selectTopic(topicId: String) {
         val state = _uiState.value
@@ -106,7 +125,8 @@ class NewsViewModel(
 
         if (saved == null) setContent(topicId, NewsContent.Loading)
         _uiState.update { it.copy(refreshing = it.refreshing + topicId) }
-        viewModelScope.launch {
+        fetches.removeAll { it.isCompleted }
+        fetches += viewModelScope.launch {
             repository.fetch(topicId).fold(
                 onSuccess = { setContent(topicId, it.toContent(stale = false)) },
                 onFailure = { error ->
@@ -140,7 +160,7 @@ class NewsViewModel(
                 val app = checkNotNull(this[APPLICATION_KEY])
                 val logos = CoinCachePreferences(app).load()?.coins.orEmpty()
                     .mapNotNull { coin -> coin.imageUrl?.let { coin.id to it } }.toMap()
-                NewsViewModel(NewsRepository(NewsCachePreferences(app)), coinLogos = logos)
+                NewsViewModel(NewsRepository(NewsCachePreferences(app), LanguagePreferences(app)::getLanguage), coinLogos = logos)
             }
         }
     }
