@@ -102,29 +102,34 @@
     <string name="portfolio_average_price_hint">Opcional: por moneda, para ver la variación</string>
     <string name="portfolio_invalid">Usa solo números, mayores que cero, como 0,5</string>
 
-    <!-- Bitcoin history imported from the Phoenix wallet -->
+    <!-- Bitcoin history imported from a wallet -->
     <string name="wallet_share_label">Importar a la cartera</string>
-    <string name="wallet_title">Historial de Phoenix</string>
-    <string name="wallet_import">Importar de Phoenix</string>
-    <string name="wallet_pick_file">Importar un archivo más nuevo</string>
+    <string name="wallet_title">Historial de la cartera</string>
+    <string name="wallet_import">Importar de una cartera</string>
+    <string name="wallet_help">En tu cartera, exporta el historial de transacciones como archivo CSV. Después elige ese archivo aquí.</string>
+    <!-- 1: names of the wallets -->
+    <string name="wallet_supported">Funciona con: %1$s. Solo Bitcoin.</string>
+    <string name="wallet_help_safety">El archivo solo tiene el historial. Nunca des a nadie tus palabras de recuperación; esta app no las pide.</string>
+    <string name="wallet_choose_file">Elegir el archivo</string>
+    <string name="wallet_pick_file">Importar otro archivo</string>
     <string name="wallet_back">Volver</string>
     <string name="wallet_balance">Bitcoin</string>
     <string name="wallet_average">Precio medio pagado, en %1$s</string>
     <string name="wallet_without_price">Compras sin precio conocido, fuera de la media: %1$d</string>
-    <string name="wallet_incomplete">Salió más de lo que entró. En Phoenix, exporta el historial desde el primer pago.</string>
-    <string name="wallet_check_balance">Compruébalo: el saldo en Phoenix debe ser %1$s BTC.</string>
+    <string name="wallet_incomplete">Salió más de lo que entró. Exporta el historial desde el primer pago e importa todas las carteras desde las que moviste bitcoin.</string>
+    <string name="wallet_check_balance">Compruébalo: las carteras importadas deben sumar %1$s BTC.</string>
     <string name="wallet_purchase">Compra</string>
     <string name="wallet_transfer">Entre mis carteras</string>
     <string name="wallet_sent">Enviado</string>
     <string name="wallet_edit">Editar pago</string>
     <string name="wallet_price_missing">Sin precio: toca para escribirlo</string>
-    <string name="wallet_note">Lo que recibiste cuenta como compra, al precio que Phoenix anotó ese día. Toca una para escribir lo que pagaste de verdad. Todo se queda en este teléfono y en su copia de seguridad de Android.</string>
+    <string name="wallet_note">Lo que recibiste cuenta como compra, al precio de ese día. Toca una para escribir lo que pagaste de verdad. Todo se queda en este teléfono y en su copia de seguridad de Android.</string>
     <string name="wallet_remove">Quitar historial</string>
-    <string name="wallet_remove_body">Esto quita los pagos importados, lo que anotaste en ellos y el bitcoin de esta cartera. Phoenix no se ve afectada.</string>
+    <string name="wallet_remove_body">Esto quita los pagos importados, lo que anotaste en ellos y el bitcoin de este portafolio. Tus carteras no se ven afectadas.</string>
     <string name="wallet_remove_confirm">Quitar</string>
     <string name="wallet_reading">Leyendo el archivo…</string>
     <string name="wallet_pricing">Buscando el precio del bitcoin en cada día: moneda %1$d de %2$d</string>
-    <string name="wallet_error_format">Este archivo no es un historial de pagos de Phoenix. En Phoenix, abre los ajustes, exporta los pagos en CSV y comparte el archivo con esta app.</string>
+    <string name="wallet_error_format">Este archivo no es un historial de Bitcoin que la app pueda leer. Exporta el historial en CSV, con la cartera en inglés, desde una de estas: %1$s.</string>
     <string name="wallet_error_empty">Este archivo no tiene pagos.</string>
     <string name="wallet_error_unreadable">No se pudo abrir el archivo. Prueba a exportarlo de nuevo.</string>
     <string name="wallet_new_payments">Pagos nuevos: %1$d</string>
@@ -133,7 +138,7 @@
     <string name="wallet_is_transfer">Movido entre mis propias carteras</string>
     <string name="wallet_paid">Total pagado, en %1$s</string>
     <string name="wallet_paid_hint">Déjalo vacío para usar %1$s</string>
-    <string name="wallet_edit_in_portfolio">Esta cantidad viene de tu historial de Phoenix. Puedes cambiarla en la pestaña Cartera.</string>
+    <string name="wallet_edit_in_portfolio">Esta cantidad viene del historial de tu cartera. Puedes cambiarla en la pestaña Cartera.</string>
 
     <!-- Coin summaries -->
     <string name="coin_desc_bitcoin">Bitcoin (BTC) es dinero digital y la primera criptomoneda, en funcionamiento desde 2009. Ninguna empresa ni gobierno lo controla: ordenadores de todo el mundo guardan el mismo registro de los pagos. Nunca habrá más de 21 millones, y puedes tener solo una pequeña parte de uno.</string>
@@ -220,8 +225,8 @@
     <string name="dialog_save">Guardar</string>
 
     <!-- News -->
-    <string name="news_title">Noticias del mercado</string>
-    <string name="news_subtitle">Titulares del mercado cripto, en inglés</string>
+    <string name="news_title">Noticias de Bitcoin</string>
+    <string name="news_subtitle">Lo que cambia en Bitcoin cada semana, en inglés</string>
     <string name="news_status_updating">Actualizando noticias...</string>
     <string name="news_status_updated">Actualizado: %1$s</string>
     <string name="news_status_saved">Noticias guardadas de %1$s</string>
@@ -233,13 +238,13 @@
     <string name="news_expand_article">Mostrar el resumen de la noticia</string>
     <string name="news_read_in_app">Leer en la app</string>
     <string name="news_open_in_browser">Abrir en el navegador (%1$s) ↗</string>
-    <string name="news_footer">Titulares de %1$s, en inglés. Toca uno para leerlo; el artículo completo se abre en su sitio web.</string>
+    <string name="news_footer">De %1$s, un boletín técnico semanal en inglés bajo la licencia MIT. Toca uno para leerlo; el texto completo se abre en su sitio web.</string>
     <string name="news_age_now">Ahora mismo</string>
     <string name="news_age_minutes">hace %1$d min</string>
     <string name="news_age_hours">hace %1$d h</string>
     <string name="news_age_days">hace %1$d d</string>
     <string name="news_channel_name">Noticias</string>
-    <string name="news_channel_description">Nuevos titulares sobre los temas que sigues</string>
+    <string name="news_channel_description">Nuevas ediciones del boletín sobre Bitcoin</string>
     <string name="news_notification_title">%1$d titulares nuevos</string>
 
     <!-- Settings -->
@@ -264,7 +269,7 @@
     <string name="notification_interval_minutes">%1$d min</string>
     <string name="notification_interval_hours">%1$d h</string>
     <string name="news_notifications_title">Notificaciones de noticias</string>
-    <string name="news_notifications_description">Nuevos titulares, en inglés, comprobados más o menos cada %1$d h</string>
+    <string name="news_notifications_description">Nuevas ediciones, en inglés, comprobadas más o menos cada %1$d h</string>
     <string name="news_topics_title">Temas que seguir</string>
     <string name="news_topics_none">Elige al menos uno para recibir avisos</string>
 
@@ -342,7 +347,7 @@
     <string name="welcome_notifications_title">Notificaciones</string>
     <string name="welcome_notifications_text">Fija tus monedas en la barra de estado y crea alertas de precio.</string>
     <string name="welcome_news_title">Noticias</string>
-    <string name="welcome_news_text">Titulares de %1$s por tema, en inglés, dentro de la app.</string>
+    <string name="welcome_news_text">El boletín semanal de %1$s, en inglés, dentro de la app.</string>
     <string name="welcome_close">Cerrar</string>
     <string name="welcome_tour">Hacer el recorrido</string>
     <string name="welcome_tour_waiting">Hacer el recorrido, disponible en un momento</string>

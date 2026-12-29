@@ -14,8 +14,8 @@ import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.portfolio.PortfolioStore
 import com.example.crypto_tracker.wallet.BinanceDayPrices
 import com.example.crypto_tracker.wallet.DayPrices
-import com.example.crypto_tracker.wallet.NotPhoenixHistoryException
-import com.example.crypto_tracker.wallet.PhoenixCsv
+import com.example.crypto_tracker.wallet.UnknownHistoryException
+import com.example.crypto_tracker.wallet.WalletCsv
 import com.example.crypto_tracker.wallet.WalletEntry
 import com.example.crypto_tracker.wallet.WalletPosition
 import com.example.crypto_tracker.wallet.WalletStore
@@ -52,7 +52,7 @@ sealed interface WalletImport {
     data class Failed(val reason: WalletImportError) : WalletImport
 }
 
-enum class WalletImportError { NOT_PHOENIX, EMPTY, UNREADABLE }
+enum class WalletImportError { UNKNOWN_FORMAT, EMPTY, UNREADABLE }
 
 /** The imported Bitcoin history. Every change goes on to the portfolio, as its amount and average price of bitcoin. */
 class WalletViewModel(
@@ -69,18 +69,18 @@ class WalletViewModel(
 
     private var reading: Job? = null
 
-    /** @param uri Address of the file, picked by the user or shared by Phoenix. */
+    /** @param uri Address of the file, picked by the user or shared by a wallet. */
     fun read(uri: String) {
         reading?.cancel()
         _import.value = WalletImport.Reading
         reading = viewModelScope.launch {
             _import.value = try {
-                val imported = PhoenixCsv.parse(readText(uri))
+                val imported = WalletCsv.parse(readText(uri))
                 if (imported.isEmpty()) WalletImport.Failed(WalletImportError.EMPTY) else preview(imported)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: NotPhoenixHistoryException) {
-                WalletImport.Failed(WalletImportError.NOT_PHOENIX)
+            } catch (_: UnknownHistoryException) {
+                WalletImport.Failed(WalletImportError.UNKNOWN_FORMAT)
             } catch (_: Exception) {
                 WalletImport.Failed(WalletImportError.UNREADABLE)
             }

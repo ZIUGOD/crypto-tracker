@@ -62,6 +62,7 @@ import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.wallet.WalletHelpDialog
 import com.example.crypto_tracker.ui.wallet.WalletImportDialog
 import com.example.crypto_tracker.ui.wallet.WalletScreen
 import com.example.crypto_tracker.ui.wallet.WalletViewModel
@@ -89,6 +90,7 @@ fun PortfolioScreen(
     val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
     val walletImport by walletViewModel.import.collectAsStateWithLifecycle()
     var showWallet by rememberSaveable { mutableStateOf(false) }
+    var showWalletHelp by rememberSaveable { mutableStateOf(false) }
     // Any type: file managers do not agree on the one of a CSV. The content decides.
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) walletViewModel.read(uri.toString())
@@ -109,6 +111,15 @@ fun PortfolioScreen(
         onPauseOrDispose {}
     }
 
+    if (showWalletHelp) {
+        WalletHelpDialog(
+            onPickFile = {
+                showWalletHelp = false
+                pickFile()
+            },
+            onDismiss = { showWalletHelp = false }
+        )
+    }
     WalletImportDialog(walletImport, onAccept = walletViewModel::accept, onDismiss = walletViewModel::dismissImport)
 
     val screenModifier = modifier.fillMaxSize().padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
@@ -128,7 +139,7 @@ fun PortfolioScreen(
         return
     }
 
-    val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = pickFile)
+    val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = { showWalletHelp = true })
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
         if (holdings.isEmpty()) EmptyPortfolio(

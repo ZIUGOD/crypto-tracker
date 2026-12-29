@@ -2,106 +2,57 @@ package com.example.crypto_tracker.data.repository
 
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.NewsArticle
-import org.w3c.dom.Element
-import org.w3c.dom.Node
-import org.xml.sax.InputSource
-import java.io.StringReader
-import java.text.SimpleDateFormat
+import java.net.URI
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Locale
-import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Reads an RSS 2.0 feed into [NewsArticle]s. Feeds come from outside the app, so nothing here trusts them:
- * items without a title or a web link are skipped, text is stripped of markup and only https images are kept.
+ * Reads the page where Bitcoin Optech lists its newsletters. The page is used because the feed exists only in English and
+ * brings the full texts. It comes from outside the app, so nothing here trusts it: items without a title or a link to
+ * the same site are skipped, and text is stripped of markup.
  */
 object NewsParser {
+    private val link = Regex("""<a class="post-link" href="([^"]+)">(.*?)</a>""", RegexOption.DOT_MATCHES_ALL)
+    private val dateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
 
-    /** @throws Exception when [xml] is not a well-formed feed; the caller reports the load as failed. */
-    fun parse(xml: String, source: String, limit: Int = AppConfig.News.ARTICLES_PER_TOPIC): List<NewsArticle> {
-        val items = documentOf(xml).getElementsByTagName("item")
-        val articles = (0 until items.length)
-            .mapNotNull { articleOf(items.item(it) as Element, source) }
+    /** @param pageUrl Address of [html], which its links are relative to. */
+    fun parse(html: String, pageUrl: String, source: String, limit: Int = AppConfig.News.ARTICLES_PER_TOPIC): List<NewsArticle> =
+        html.split("<span class=\"post-meta\">").drop(1)
+            .mapNotNull { articleOf(it, URI(pageUrl), source) }
             .distinctBy { it.url }
-        // Newest first; an article whose date could not be read goes last.
-        return articles.sortedByDescending { it.publishedAtMillis ?: Long.MIN_VALUE }.take(limit)
-    }
+            // Newest first; an article whose date could not be read goes last.
+            .sortedByDescending { it.publishedAtMillis ?: Long.MIN_VALUE }
+            .take(limit)
 
-    private fun documentOf(xml: String) = DocumentBuilderFactory.newInstance().apply {
-        // No DTDs or external entities: a feed must not be able to make the app read files or open connections.
-        // Not every parser knows every switch, so each is best effort.
-        trySet("http://apache.org/xml/features/disallow-doctype-decl", true)
-        trySet("http://xml.org/sax/features/external-general-entities", false)
-        trySet("http://xml.org/sax/features/external-parameter-entities", false)
-        isExpandEntityReferences = false
-    }.newDocumentBuilder().parse(InputSource(StringReader(xml)))
-
-    private fun DocumentBuilderFactory.trySet(feature: String, value: Boolean) {
-        try {
-            setFeature(feature, value)
-        } catch (_: Exception) {
-            // Unsupported on this parser.
+    private fun articleOf(item: String, page: URI, source: String): NewsArticle? {
+        val (href, titleHtml) = link.find(item)?.destructured ?: return null
+        val title = textOf(titleHtml)
+        val url = try {
+            page.resolve(decodeHtmlEntities(href))
+        } catch (_: IllegalArgumentException) {
+            return null
         }
-    }
-
-    private fun articleOf(item: Element, source: String): NewsArticle? {
-        val title = htmlToPlainText(item.childText("title")).replace('\n', ' ')
-        val url = item.childText("link").trim()
-        if (title.isBlank() || !(url.startsWith("https://") || url.startsWith("http://"))) return null
-
-        val description = item.childText("description")
+        if (title.isEmpty() || url.scheme != "https" || url.host != page.host) return null
         return NewsArticle(
             title = title,
-            summary = htmlToPlainText(description).limitedTo(AppConfig.News.SUMMARY_MAX_CHARS),
-            url = url,
+            summary = textOf(item.substringAfter("</h3>", "").substringBefore("</li>")).limitedTo(AppConfig.News.SUMMARY_MAX_CHARS),
+            url = url.toString(),
             source = source,
-            publishedAtMillis = parseRssDate(item.childText("pubDate")),
-            imageUrl = imageOf(item, description)
+            publishedAtMillis = dateOf(item.substringBefore("</span>").trim())
         )
     }
 
-    /** Direct children only: a nested element of the same name (media credits, say) must not be picked up. */
-    private fun Element.childText(name: String): String {
-        var node: Node? = firstChild
-        while (node != null) {
-            if (node is Element && node.nodeName == name) return node.textContent.orEmpty()
-            node = node.nextSibling
-        }
-        return ""
-    }
+    /** Lines are broken anywhere in the page, so a break means nothing. */
+    private fun textOf(html: String) = htmlToPlainText(html.replace('\n', ' '))
 
-    private fun Element.childAttribute(name: String, attribute: String): String? {
-        var node: Node? = firstChild
-        while (node != null) {
-            if (node is Element && node.nodeName == name) return node.getAttribute(attribute).takeIf { it.isNotBlank() }
-            node = node.nextSibling
-        }
-        return null
-    }
-
-    private val imageInDescription = Regex("""<img[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
-
-    private fun imageOf(item: Element, description: String): String? {
-        val candidates = sequenceOf(
-            item.childAttribute("media:content", "url"),
-            item.childAttribute("enclosure", "url"),
-            imageInDescription.find(description)?.groupValues?.get(1)
-        )
-        return candidates.filterNotNull().map { decodeHtmlEntities(it.trim()) }.firstOrNull { it.startsWith("https://") }
-    }
-
-    private val rssDateFormats = listOf("EEE, dd MMM yyyy HH:mm:ss Z", "dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm Z")
-
-    /** RFC 822 dates as RSS uses them; null when the text is none of the known shapes. */
-    internal fun parseRssDate(text: String): Long? {
-        val value = text.trim()
-        if (value.isEmpty()) return null
-        return rssDateFormats.firstNotNullOfOrNull { pattern ->
-            try {
-                SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(value)?.time
-            } catch (_: Exception) {
-                null
-            }
-        }
+    /** Only the day is known: its noon keeps it the same day almost everywhere. */
+    private fun dateOf(text: String): Long? = try {
+        LocalDate.parse(text, dateFormat).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+    } catch (_: DateTimeException) {
+        null
     }
 }
 

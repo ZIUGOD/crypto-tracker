@@ -2,8 +2,10 @@ package com.example.crypto_tracker.config
 
 import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.BuildConfig
+import com.example.crypto_tracker.data.model.NewsEdition
 import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.AppLanguage
 
 /**
  * Centralized Application Configuration object.
@@ -398,11 +400,17 @@ object AppConfig {
 
     // News tab
     object News {
-        /** Name shown under each headline and in the footer; the feed below belongs to this publisher. */
-        const val SOURCE_NAME = "Cointelegraph"
+        /**
+         * Where the news come from in each language of the app. A language without an entry reads the English one.
+         * Bitcoin Optech publishes everything under the MIT license, which allows commercial use; the notice is in
+         * docs/licenses. Do not add a source whose terms were not read: most news sites forbid use beside ads.
+         */
+        val EDITIONS = mapOf(
+            AppLanguage.ENGLISH to NewsEdition("optech-en", "Bitcoin Optech", "https://bitcoinops.org/en/newsletters/"),
+            AppLanguage.PORTUGUESE_BRAZIL to NewsEdition("optech-pt", "Bitcoin Optech", "https://bitcoinops.org/pt/newsletters/")
+        )
 
-        /** One tag feed per topic; %s is the topic id. English only for now. */
-        const val FEED_URL_TEMPLATE = "https://cointelegraph.com/rss/tag/%s"
+        fun editionFor(language: AppLanguage): NewsEdition = EDITIONS[language] ?: EDITIONS.getValue(AppLanguage.Default)
 
         /** Headlines kept and shown per topic. */
         const val ARTICLES_PER_TOPIC = 5
@@ -416,15 +424,8 @@ object AppConfig {
         /** Always listed first and loaded when the tab opens. */
         const val DEFAULT_TOPIC_ID = "bitcoin"
 
-        /** Topics the user can switch between; all but the default are fetched only once chosen. */
-        val TOPICS = listOf(
-            NewsTopic("bitcoin", "Bitcoin"),
-            NewsTopic("ethereum", "Ethereum"),
-            NewsTopic("xrp", "XRP", coinId = "ripple"),
-            NewsTopic("bnb", "BNB", coinId = "binancecoin"),
-            NewsTopic("solana", "Solana"),
-            NewsTopic("dogecoin", "Dogecoin")
-        )
+        /** With only one, the app offers no choice. */
+        val TOPICS = listOf(NewsTopic("bitcoin", "Bitcoin"))
 
         /** Size of the topic's coin logo at the start of each headline. */
         const val TOPIC_LOGO_SIZE_DP = 28
@@ -433,7 +434,7 @@ object AppConfig {
         const val THREAD_LINE_DP = 2
 
         /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
-        const val SUMMARY_MAX_CHARS = 500
+        const val SUMMARY_MAX_CHARS = 900
 
         /** How often followed topics are checked for new headlines while news notifications are on. */
         const val NOTIFY_INTERVAL_HOURS = 6L

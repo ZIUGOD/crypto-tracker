@@ -157,7 +157,7 @@ private fun NewsCardSummary(
     }
 }
 
-/** "Cointelegraph · 3 h ago"; just the source when the article has no date. */
+/** "Bitcoin Optech · 3 d ago"; just the source when the article has no date. */
 @Composable
 private fun sourceLine(article: NewsArticle, nowMillis: Long): String {
     val age = when (val age = newsAge(article.publishedAtMillis, nowMillis)) {

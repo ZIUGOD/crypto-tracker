@@ -219,14 +219,10 @@ class SettingsViewModelTest {
         assertFalse(vm.uiState.value.newsNotifications)
 
         vm.setNewsNotifications(true)
-        vm.toggleNewsTopic("solana")
-        vm.toggleNewsTopic("bitcoin")
-        assertEquals(setOf("solana"), vm.uiState.value.followedTopicIds)
-        vm.toggleNewsTopic("solana")
         vm.setNewsNotifications(false)
 
         assertEquals(
-            listOf(listOf("bitcoin"), listOf("bitcoin", "solana"), listOf("solana"), emptyList(), emptyList()),
+            listOf(listOf("bitcoin"), emptyList()),
             scheduled
         )
     }

@@ -5,6 +5,7 @@ import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.cache.NewsCache
 import com.example.crypto_tracker.data.cache.NewsCacheJson
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.repository.HttpGet
 import com.example.crypto_tracker.data.repository.NewsRepository
 import kotlinx.coroutines.Dispatchers
@@ -30,16 +31,17 @@ class NewsRepositoryTest {
         }
     }
 
-    private val rss = """<rss><channel><item><title>Hello</title><link>https://e.com/1</link>
-        <pubDate>Wed, 09 Dec 2026 11:05:16 +0000</pubDate></item></channel></rss>"""
+    private val page = """<ul><li><span class="post-meta">Dec 11, 2026</span><h3><a class="post-link" href="/1">Hello</a></h3>Lead</li></ul>"""
 
     private var now = 10 * interval
+    private var language = AppLanguage.ENGLISH
     private val cache = MemoryCache()
     private val requested = mutableListOf<String>()
-    private var answer: () -> String = { rss }
+    private var answer: () -> String = { page }
 
     private fun repository() = NewsRepository(
         cache = cache,
+        language = { language },
         http = HttpGet { url -> requested += url; answer() },
         now = { now },
         dispatcher = Dispatchers.Unconfined
@@ -53,32 +55,62 @@ class NewsRepositoryTest {
 
         assertEquals("Hello", news.articles.single().title)
         assertEquals(now, news.savedAtMillis)
-        assertEquals(news, cache.saved["bitcoin"])
-        assertEquals(listOf("https://cointelegraph.com/rss/tag/bitcoin"), requested)
+        assertEquals(news, cache.saved["optech-en_bitcoin"])
+        assertEquals(listOf("https://bitcoinops.org/en/newsletters/"), requested)
     }
 
     @Test
-    fun eachTopicHasItsOwnFeedAndItsOwnSavedCopy() = runTest {
+    fun eachTopicHasItsOwnSavedCopy() = runTest {
         val repo = repository()
 
         repo.fetch("bitcoin")
         repo.fetch("solana")
 
-        assertEquals(setOf("bitcoin", "solana"), cache.saved.keys)
-        assertTrue(requested.last().endsWith("/solana"))
+        assertEquals(setOf("optech-en_bitcoin", "optech-en_solana"), cache.saved.keys)
         assertNull(repo.saved("ethereum"))
+    }
+
+    @Test
+    fun portugueseHasItsOwnPageAndSavedCopy_andSpanishReadsTheEnglishOne() = runTest {
+        val repo = repository()
+
+        repo.fetch("bitcoin")
+        language = AppLanguage.PORTUGUESE_BRAZIL
+        assertNull(repo.saved("bitcoin"))
+        repo.fetch("bitcoin")
+        language = AppLanguage.SPANISH
+        repo.fetch("bitcoin")
+
+        assertEquals(
+            listOf(
+                "https://bitcoinops.org/en/newsletters/",
+                "https://bitcoinops.org/pt/newsletters/",
+                "https://bitcoinops.org/en/newsletters/"
+            ),
+            requested
+        )
+        assertEquals(setOf("optech-en_bitcoin", "optech-pt_bitcoin"), cache.saved.keys)
+    }
+
+    @Test
+    fun aLanguageChangedDuringTheRequestDoesNotMixTheSavedCopies() = runTest {
+        answer = { language = AppLanguage.PORTUGUESE_BRAZIL; page }
+
+        repository().fetch("bitcoin")
+
+        assertEquals(setOf("optech-en_bitcoin"), cache.saved.keys)
     }
 
     @Test
     fun aFailureKeepsWhatWasSaved() = runTest {
         val repo = repository()
         repo.fetch("bitcoin")
-        val before = cache.saved["bitcoin"]
+        val before = cache.saved.getValue("optech-en_bitcoin")
         answer = { throw IOException("offline") }
         now += 20 * hour
 
         assertTrue(repo.fetch("bitcoin").isFailure)
-        assertEquals(before, cache.saved["bitcoin"])
+        assertEquals(before, cache.saved["optech-en_bitcoin"])
     }
 
     @Test

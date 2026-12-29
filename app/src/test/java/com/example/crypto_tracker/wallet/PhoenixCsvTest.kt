@@ -54,7 +54,7 @@ class PhoenixCsvTest {
     @Test
     fun anythingElseIsRefusedAsAWhole() {
         val wrong = listOf("", "a,b\n1,2\n", header + swapIn.replace("100000000", "x"), header + swapIn + "yesterday,b,c,1\n", header + sent.dropLast(3))
-        wrong.forEach { assertThrows(it, NotPhoenixHistoryException::class.java) { PhoenixCsv.parse(it) } }
+        wrong.forEach { assertThrows(it, UnknownHistoryException::class.java) { PhoenixCsv.parse(it) } }
         assertEquals(emptyList<WalletEntry>(), PhoenixCsv.parse(header))
     }
 }

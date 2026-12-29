@@ -83,7 +83,7 @@ fun NewsScreen(
             title = stringResource(R.string.news_title),
             subtitle = stringResource(R.string.news_subtitle)
         )
-        TopicChips(state.topics, state.selectedTopicId, viewModel::selectTopic)
+        if (state.topics.size > 1) TopicChips(state.topics, state.selectedTopicId, viewModel::selectTopic)
         StatusRow(state)
 
         when (val content = state.content) {
@@ -178,7 +178,7 @@ private fun ColumnScope.ArticleList(content: NewsContent.Articles, state: NewsUi
             )
         }
         Text(
-            text = stringResource(R.string.news_footer, AppConfig.News.SOURCE_NAME),
+            text = stringResource(R.string.news_footer, content.articles.first().source),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)

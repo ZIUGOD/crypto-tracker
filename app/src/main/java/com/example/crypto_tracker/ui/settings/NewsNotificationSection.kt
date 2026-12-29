@@ -41,6 +41,7 @@ internal fun NewsNotificationSection(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
+    val offersTopics = enabled && AppConfig.News.TOPICS.size > 1
     CardGroup(modifier) {
         SwitchCard(
             icon = Icons.AutoMirrored.Outlined.Article,
@@ -48,10 +49,10 @@ internal fun NewsNotificationSection(
             description = stringResource(R.string.news_notifications_description, AppConfig.News.NOTIFY_INTERVAL_HOURS.toInt()),
             checked = enabled,
             onCheckedChange = onEnabledChange,
-            shape = groupedShape(0, if (enabled) 2 else 1)
+            shape = groupedShape(0, if (offersTopics) 2 else 1)
         )
         AnimatedVisibility(
-            visible = enabled,
+            visible = offersTopics,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {

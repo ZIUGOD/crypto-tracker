@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.repository.INewsRepository
 import com.example.crypto_tracker.ui.home.HomeError
 import kotlinx.coroutines.CompletableDeferred
@@ -28,6 +30,9 @@ class NewsViewModelTest {
     private fun news(vararg n: Int, savedAt: Long = 1L) = CachedNews(n.map(::article), savedAt)
 
     private class FakeRepository : INewsRepository {
+        var language = AppLanguage.ENGLISH
+        override fun edition() = AppConfig.News.editionFor(language)
+
         val saved = mutableMapOf<String, CachedNews>()
         val fresh = mutableSetOf<String>()
         val fetched = mutableListOf<String>()
@@ -45,13 +50,19 @@ class NewsViewModelTest {
 
     private val repo = FakeRepository()
 
+    /** More than the app has today, which is a single one. */
+    private val topics = listOf(
+        NewsTopic("bitcoin", "Bitcoin"), NewsTopic("ethereum", "Ethereum"),
+        NewsTopic("xrp", "XRP", coinId = "ripple"), NewsTopic("dogecoin", "Dogecoin")
+    )
+
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = NewsViewModel(repo)
+    private fun viewModel() = NewsViewModel(repo, topics)
 
     private fun NewsViewModel.settle(): NewsViewModel {
         dispatcher.scheduler.runCurrent()
@@ -61,12 +72,12 @@ class NewsViewModelTest {
     private fun NewsViewModel.articles() = (uiState.value.content as NewsContent.Articles)
 
     @Test
-    fun startsOnBitcoinAndListsEveryConfiguredTopicWithBitcoinFirst() {
+    fun startsOnBitcoinAndListsEveryTopicWithBitcoinFirst() {
         val vm = viewModel()
 
         assertEquals("bitcoin", vm.uiState.value.selectedTopicId)
         assertEquals("bitcoin", vm.uiState.value.topics.first().id)
-        assertEquals(AppConfig.News.TOPICS, vm.uiState.value.topics)
+        assertEquals(topics, vm.uiState.value.topics)
         vm.viewModelScope.cancel()
     }
 
@@ -74,7 +85,7 @@ class NewsViewModelTest {
     fun eachTopicGetsTheLogoOfItsCoin_andATopicWithoutOneGetsNone() {
         val logos = mapOf("bitcoin" to "https://i.example/btc.png", "ripple" to "https://i.example/xrp.png")
 
-        val vm = NewsViewModel(repo, coinLogos = logos)
+        val vm = NewsViewModel(repo, topics, coinLogos = logos)
 
         // "xrp" is the news tag, "ripple" the coin id in the market list.
         assertEquals(mapOf("bitcoin" to "https://i.example/btc.png", "xrp" to "https://i.example/xrp.png"), vm.uiState.value.topicLogos)
@@ -94,6 +105,44 @@ class NewsViewModelTest {
         assertEquals(listOf(article(1), article(2)), vm.articles().articles)
         assertEquals(false, vm.articles().isStale)
         assertEquals(false, vm.uiState.value.isRefreshing)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun anotherLanguageReplacesTheHeadlinesOnTheNextVisit() {
+        repo.result = { Result.success(news(1)) }
+        val vm = viewModel().settle()
+        vm.toggleExpanded("https://e.com/1")
+
+        repo.language = AppLanguage.PORTUGUESE_BRAZIL
+        repo.saved.clear()
+        repo.result = { Result.success(news(2)) }
+        vm.onScreenShown()
+        assertEquals(NewsContent.Loading, vm.uiState.value.content)
+        assertNull(vm.uiState.value.expandedUrl)
+
+        vm.settle()
+        assertEquals(listOf(article(2)), vm.articles().articles)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun anAnswerInThePreviousLanguageIsNotShown() {
+        val oldAnswer = CompletableDeferred<Unit>()
+        repo.gate = oldAnswer
+        repo.result = { Result.success(news(1)) }
+        val vm = viewModel().settle()
+
+        repo.language = AppLanguage.PORTUGUESE_BRAZIL
+        repo.gate = CompletableDeferred()
+        vm.onScreenShown()
+        vm.settle()
+        oldAnswer.complete(Unit)
+        vm.settle()
+
+        assertEquals(NewsContent.Loading, vm.uiState.value.content)
+        assertTrue(vm.uiState.value.isRefreshing)
+        assertEquals(listOf("bitcoin", "bitcoin"), repo.fetched)
         vm.viewModelScope.cancel()
     }
 
@@ -291,15 +340,18 @@ class NewsConfigTest {
     @Test
     fun everyTopicNamesItsCoinInTheMarketList() {
         // The logos come from the market list, whose ids are CoinGecko's.
-        assertEquals("ripple", AppConfig.News.TOPICS.first { it.id == "xrp" }.coinId)
-        assertEquals("binancecoin", AppConfig.News.TOPICS.first { it.id == "bnb" }.coinId)
         assertTrue(AppConfig.News.TOPICS.all { it.coinId.isNotBlank() })
     }
 
     @Test
-    fun theFeedTemplateTakesExactlyTheTopicAndUsesHttps() {
-        assertTrue(AppConfig.News.FEED_URL_TEMPLATE.startsWith("https://"))
-        assertEquals(1, Regex("%s").findAll(AppConfig.News.FEED_URL_TEMPLATE).count())
+    fun everyLanguageHasNewsAndEditionsAreNotMixed() {
+        val editions = AppConfig.News.EDITIONS.values
+        assertEquals(editions.size, editions.map { it.id }.toSet().size)
+        assertEquals(editions.size, editions.map { it.listUrl }.toSet().size)
+        AppLanguage.entries.map(AppConfig.News::editionFor).forEach {
+            assertTrue(it.listUrl.startsWith("https://"))
+            assertTrue(it.sourceName.isNotBlank())
+        }
     }
 
     @Test

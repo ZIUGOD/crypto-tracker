@@ -1,8 +1,10 @@
 package com.example.crypto_tracker.notification
 
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.model.NewsArticle
+import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
 import com.example.crypto_tracker.data.repository.INewsRepository
 import kotlinx.coroutines.test.runTest
@@ -16,6 +18,7 @@ class NewsCheckTest {
 
     /** Serves [feeds] and saves each answer, like the real repository. A topic without a feed fails. */
     private class FakeRepository : INewsRepository {
+        override fun edition() = AppConfig.News.editionFor(AppLanguage.ENGLISH)
         val feeds = mutableMapOf<String, List<NewsArticle>>()
         val saved = mutableMapOf<String, CachedNews>()
         var requests = 0
@@ -34,6 +37,8 @@ class NewsCheckTest {
         override fun notifyNew(headlines: List<NewsHeadline>) { sent += headlines.map { it.article.title } }
     }
 
+    /** More than the app has today, which is a single one. */
+    private val topics = listOf(NewsTopic("bitcoin", "Bitcoin"), NewsTopic("ethereum", "Ethereum"), NewsTopic("solana", "Solana"))
     private val prefs = FakeSharedPreferences()
     private val store = NewsNotificationPreferences(prefs)
     private val repository = FakeRepository()
@@ -47,12 +52,12 @@ class NewsCheckTest {
 
     private fun feed(vararg numbers: Int) = numbers.sortedDescending().map { article(it) }
 
-    private suspend fun check() = checkNews(store, repository, notifier)
+    private suspend fun check() = checkNews(store, repository, notifier, topics)
 
     @Test
     fun offByDefault_soNothingIsFetched() = runTest {
         assertFalse(store.isEnabled())
-        assertTrue(store.activeTopics().isEmpty())
+        assertTrue(store.activeTopics(topics).isEmpty())
 
         assertTrue(check())
 
@@ -62,13 +67,21 @@ class NewsCheckTest {
     @Test
     fun switchedOn_followsTheDefaultTopicUntilTheUserPicks() {
         store.setEnabled(true)
-        assertEquals(listOf(AppConfig.News.DEFAULT_TOPIC_ID), store.activeTopics().map { it.id })
+        assertEquals(listOf(AppConfig.News.DEFAULT_TOPIC_ID), store.activeTopics(topics).map { it.id })
 
         store.setTopicIds(setOf("solana", "a topic that no longer exists"))
-        assertEquals(listOf("solana"), store.activeTopics().map { it.id })
+        assertEquals(listOf("solana"), store.activeTopics(topics).map { it.id })
 
         store.setTopicIds(emptySet())
-        assertTrue("no topics, nothing to schedule", store.activeTopics().isEmpty())
+        assertTrue("no topics, nothing to schedule", store.activeTopics(topics).isEmpty())
+    }
+
+    @Test
+    fun theOnlyTopicIsFollowedByWhoeverHadPickedOthers() {
+        store.setEnabled(true)
+        store.setTopicIds(setOf("solana"))
+
+        assertEquals(listOf("bitcoin"), store.activeTopics().map { it.id })
     }
 
     @Test

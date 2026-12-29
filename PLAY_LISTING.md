@@ -28,7 +28,7 @@ KEY FEATURES
 • Coin details: tap a coin for price charts of 24 hours, 7 and 30 days, 24h high and low, market cap and 24h volume. You can select and copy the text.
 • Share: send a coin to your friends as a picture with its price and chart.
 • Converter: type an amount in an open coin to see what it is worth, or how many coins your money buys.
-• News: a few fresh headlines about Bitcoin, with other coins one tap away. Read them in the app or in your browser. News are in English.
+• News: a weekly newsletter on what is changing in Bitcoin. Read them in the app or in your browser.
 • Auto-refresh: prices update every minute while the app is open and in the fixed notification while the screen is on.
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
 • Light, dark and automatic themes.
@@ -37,7 +37,7 @@ KEY FEATURES
 • No account, no sign-up. Your preferences stay on your device.
 
 DATA SOURCES
-Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup, and Binance for the fixed notification). Values may be delayed or differ slightly from other sources. News headlines come from the public feed of Cointelegraph; each article opens on its own website.
+Prices come from public market-data providers (CoinGecko, with CoinPaprika as a backup, and Binance for the fixed notification). Values may be delayed or differ slightly from other sources. News come from Bitcoin Optech; each edition opens on its own website.
 
 IMPORTANT
 Crypto Tracker is an informational app. It is not an exchange or broker, does not hold or trade funds, and does not provide financial, investment or tax advice. News are third-party content, not endorsed by us. Cryptocurrency prices are volatile; do your own research.
@@ -73,7 +73,7 @@ PRINCIPAIS RECURSOS
 • Detalhes da moeda: toque em uma moeda para ver gráficos de preço de 24 horas, 7 e 30 dias, máxima e mínima de 24h, valor de mercado e volume em 24h. Dá para selecionar e copiar o texto.
 • Compartilhar: envie uma moeda para os amigos como imagem, com preço e gráfico.
 • Conversor: digite uma quantia em uma moeda aberta e veja quanto ela vale, ou quantas moedas o seu dinheiro compra.
-• Notícias: algumas manchetes recentes sobre o Bitcoin, com as outras moedas a um toque. Leia no app ou no navegador. As notícias estão em inglês.
+• Notícias: um boletim semanal sobre o que está mudando no Bitcoin. Leia no app ou no navegador.
 • Atualização automática: os preços são atualizados a cada minuto com o app aberto e, com a tela ligada, também na notificação fixa.
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
 • Temas claro, escuro e automático.
@@ -82,7 +82,7 @@ PRINCIPAIS RECURSOS
 • Sem conta e sem cadastro. Suas preferências ficam no seu aparelho.
 
 FONTES DOS DADOS
-Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva, e Binance na notificação fixa). Os valores podem ter atraso ou diferir um pouco de outras fontes. As manchetes vêm do feed público da Cointelegraph; cada matéria abre no site dela.
+Os preços vêm de provedores públicos de dados de mercado (CoinGecko, com a CoinPaprika como reserva, e Binance na notificação fixa). Os valores podem ter atraso ou diferir um pouco de outras fontes. As notícias vêm do Bitcoin Optech; cada edição abre no site dele.
 
 IMPORTANTE
 O Crypto Tracker é um app informativo. Não é corretora nem casa de câmbio, não guarda nem negocia valores e não oferece aconselhamento financeiro, de investimento ou tributário. As notícias são conteúdo de terceiros, não endossado por nós. Os preços das criptomoedas são voláteis; faça sua própria pesquisa.
@@ -118,7 +118,7 @@ FUNCIONES PRINCIPALES
 • Detalles de la moneda: toca una moneda para ver gráficos de precio de 24 horas, 7 y 30 días, máximo y mínimo de 24 h, capitalización de mercado y volumen de 24 h. Puedes seleccionar y copiar el texto.
 • Compartir: envía una moneda a tus amigos como imagen, con su precio y su gráfico.
 • Conversor: escribe una cantidad en una moneda abierta y mira cuánto vale, o cuántas monedas compra tu dinero.
-• Noticias: algunos titulares recientes sobre Bitcoin, con las otras monedas a un toque. Léelos en la app o en tu navegador. Las noticias están en inglés.
+• Noticias: un boletín semanal, en inglés, sobre lo que cambia en Bitcoin. Léelo en la app o en tu navegador.
 • Actualización automática: los precios se actualizan cada minuto con la app abierta y, con la pantalla encendida, también en la notificación fija.
 • Funciona sin conexión: si pierdes la conexión, la app muestra los últimos precios guardados con un aviso claro.
 • Temas claro, oscuro y automático.
@@ -127,7 +127,7 @@ FUNCIONES PRINCIPALES
 • Sin cuenta y sin registro. Tus preferencias se quedan en tu dispositivo.
 
 FUENTES DE LOS DATOS
-Los precios proceden de proveedores públicos de datos de mercado (CoinGecko, con CoinPaprika como reserva, y Binance en la notificación fija). Los valores pueden llegar con retraso o diferir un poco de otras fuentes. Los titulares proceden del canal público de Cointelegraph; cada artículo se abre en su sitio web.
+Los precios proceden de proveedores públicos de datos de mercado (CoinGecko, con CoinPaprika como reserva, y Binance en la notificación fija). Los valores pueden llegar con retraso o diferir un poco de otras fuentes. Las noticias proceden de Bitcoin Optech; cada edición se abre en su sitio web.
 
 IMPORTANTE
 Crypto Tracker es una app informativa. No es una plataforma de intercambio ni un bróker, no guarda ni negocia fondos y no ofrece asesoramiento financiero, de inversión ni fiscal. Las noticias son contenido de terceros, no respaldado por nosotros. Los precios de las criptomonedas son volátiles; investiga por tu cuenta.

@@ -48,7 +48,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Takes the payment history the Phoenix wallet shares, for the portfolio (ui/wallet). Only in the versions
+        <!-- Takes the payment history a Bitcoin wallet shares, for the portfolio (ui/wallet). Only in the versions
              that offer the import (walletImport in app/build.gradle.kts). -->
         <activity-alias
             android:name=".WalletHistoryShare"

@@ -20,10 +20,12 @@ interface NewsNotificationStore {
 }
 
 /** What the background check has to look at; empty means it should not even be scheduled. */
-fun NewsNotificationStore.activeTopics(): List<NewsTopic> {
+fun NewsNotificationStore.activeTopics(topics: List<NewsTopic> = AppConfig.News.TOPICS): List<NewsTopic> {
     if (!isEnabled()) return emptyList()
+    // With a single topic there is nothing to choose, whatever was followed in older versions.
+    if (topics.size == 1) return topics
     val followed = getTopicIds()
-    return AppConfig.News.TOPICS.filter { it.id in followed }
+    return topics.filter { it.id in followed }
 }
 
 /** SharedPreferences-backed [NewsNotificationStore]. Off by default; the default topic is followed until the user picks. */
@@ -35,10 +37,8 @@ class NewsNotificationPreferences(private val prefs: SharedPreferences) : NewsNo
 
     override fun setEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
 
-    override fun getTopicIds(): Set<String> {
-        val stored = prefs.getStringSet(KEY_TOPICS, null) ?: setOf(AppConfig.News.DEFAULT_TOPIC_ID)
-        return AppConfig.News.TOPICS.map { it.id }.filterTo(LinkedHashSet()) { it in stored }
-    }
+    override fun getTopicIds(): Set<String> =
+        prefs.getStringSet(KEY_TOPICS, null)?.toSet() ?: setOf(AppConfig.News.DEFAULT_TOPIC_ID)
 
     override fun setTopicIds(topicIds: Set<String>) = prefs.edit().putStringSet(KEY_TOPICS, topicIds).apply()
 

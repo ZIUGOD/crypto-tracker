@@ -116,12 +116,12 @@ fun positionOf(entries: List<WalletEntry>, currency: PriceCurrency): WalletPosit
     )
 }
 
-/** Adds [imported] to [saved]. What the user said about a payment, and prices already found, stay. */
+/** Adds [imported] to [saved], and finds what went from one wallet to another. What the user said about a payment, and prices already found, stay. */
 fun mergeEntries(saved: List<WalletEntry>, imported: List<WalletEntry>): List<WalletEntry> {
     val savedById = saved.associateBy { it.id }
     val fresh = imported.associateBy { it.id }.mapValues { (id, entry) ->
         val old = savedById[id] ?: return@mapValues entry
         entry.copy(dayPrices = old.dayPrices, paid = old.paid, isTransfer = old.isTransfer, walletPrice = entry.walletPrice ?: old.walletPrice)
     }
-    return (savedById + fresh).values.sortedByDescending { it.atMillis }
+    return markTransfers((savedById + fresh).values.toList()).sortedByDescending { it.atMillis }
 }

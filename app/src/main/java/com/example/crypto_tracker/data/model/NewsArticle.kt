@@ -1,7 +1,7 @@
 package com.example.crypto_tracker.data.model
 
 /**
- * One headline of the News tab. The app shows only the lead the publisher puts in its feed and links to the
+ * One headline of the News tab. The app shows only the summary the publisher puts in its list and links to the
  * article, so the full text always stays on the source's own site.
  *
  * @property url Link to the article; also what tells two articles apart.
@@ -18,9 +18,8 @@ data class NewsArticle(
     val imageUrl: String? = null
 )
 
-/**
- * A subject the news can be about. [id] is also the tag of the publisher's feed for it
- * (see [com.example.crypto_tracker.config.AppConfig.News.FEED_URL_TEMPLATE]); [coinId] is the same coin
- * in the market list, which is where its logo comes from.
- */
+/** A subject the news can be about. [coinId] is the same coin in the market list, which is where its logo comes from. */
 data class NewsTopic(val id: String, val name: String, val coinId: String = id)
+
+/** The news in one language: who publishes them ([sourceName]) and the page that lists them. [id] keeps saved ones apart. */
+data class NewsEdition(val id: String, val sourceName: String, val listUrl: String)

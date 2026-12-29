@@ -37,6 +37,7 @@ import com.example.crypto_tracker.format.inputText
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberThousands
 import com.example.crypto_tracker.wallet.Money
+import com.example.crypto_tracker.wallet.WalletCsv
 import com.example.crypto_tracker.wallet.WalletEntry
 
 /** What an import found, before anything is saved, or why it failed. */
@@ -56,13 +57,11 @@ internal fun WalletImportDialog(state: WalletImport, onAccept: () -> Unit, onDis
                     WalletImport.Reading -> ProgressText(stringResource(R.string.wallet_reading))
                     is WalletImport.Pricing -> ProgressText(stringResource(R.string.wallet_pricing, state.current, state.total))
                     is WalletImport.Failed -> Text(
-                        stringResource(
-                            when (state.reason) {
-                                WalletImportError.NOT_PHOENIX -> R.string.wallet_error_format
-                                WalletImportError.EMPTY -> R.string.wallet_error_empty
-                                WalletImportError.UNREADABLE -> R.string.wallet_error_unreadable
-                            }
-                        )
+                        when (state.reason) {
+                            WalletImportError.UNKNOWN_FORMAT -> stringResource(R.string.wallet_error_format, WalletCsv.WALLETS.joinToString())
+                            WalletImportError.EMPTY -> stringResource(R.string.wallet_error_empty)
+                            WalletImportError.UNREADABLE -> stringResource(R.string.wallet_error_unreadable)
+                        }
                     )
                     is WalletImport.Preview -> {
                         Text(stringResource(R.string.wallet_new_payments, state.newCount))
@@ -79,6 +78,24 @@ internal fun WalletImportDialog(state: WalletImport, onAccept: () -> Unit, onDis
             val label = if (state is WalletImport.Failed) R.string.wallet_ok else R.string.dialog_cancel
             TextButton(onClick = onDismiss) { Text(stringResource(label)) }
         }
+    )
+}
+
+/** Which wallets can be imported and what to do in them, before the file is chosen. */
+@Composable
+internal fun WalletHelpDialog(onPickFile: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.wallet_import)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.wallet_help))
+                Text(stringResource(R.string.wallet_supported, WalletCsv.WALLETS.joinToString()))
+                Text(stringResource(R.string.wallet_help_safety))
+            }
+        },
+        confirmButton = { TextButton(onClick = onPickFile) { Text(stringResource(R.string.wallet_choose_file)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) } }
     )
 }
 

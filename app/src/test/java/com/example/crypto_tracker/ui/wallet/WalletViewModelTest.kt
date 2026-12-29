@@ -89,7 +89,7 @@ class WalletViewModelTest {
         val viewModel = viewModel()
         fun reason() = viewModel.run { read("file"); (import.value as WalletImport.Failed).reason }
         content = { "hello" }
-        assertEquals(WalletImportError.NOT_PHOENIX, reason())
+        assertEquals(WalletImportError.UNKNOWN_FORMAT, reason())
         content = { "id,date,amount_msat\n" }
         assertEquals(WalletImportError.EMPTY, reason())
         content = { throw IOException() }

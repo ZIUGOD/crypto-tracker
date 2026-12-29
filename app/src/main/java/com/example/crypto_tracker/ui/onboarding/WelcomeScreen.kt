@@ -47,6 +47,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
@@ -90,7 +92,7 @@ private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme
         WelcomeBlock(
             Icons.AutoMirrored.Outlined.Article,
             stringResource(R.string.welcome_news_title),
-            stringResource(R.string.welcome_news_text, AppConfig.News.SOURCE_NAME),
+            stringResource(R.string.welcome_news_text, AppConfig.News.editionFor(AppLanguage.fromTag(appLocale().toLanguageTag())).sourceName),
             surfaceVariant,
             onSurfaceVariant
         )
