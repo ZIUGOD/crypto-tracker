@@ -58,13 +58,14 @@ import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.theme.CreditText
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.theme.FinancialText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Trend of the last 24 hours, 7 or 30 days, as the user picks. Holding a finger on it shows the price of that moment in
+ * Trend of the last 24 hours, 7 or 30 days, as the user picks (24 hours only in the simple mode). Holding a finger on it shows the price of that moment in
  * place of the title. The high and low are in the stats below it, since hourly samples miss the real ones. Its room is the same with and without prices, so the card does
  * not jump when they arrive.
  *
@@ -75,7 +76,9 @@ import java.util.Locale
 @Composable
 internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: LongChart?, onLoadLongChart: () -> Unit) {
     if (!AppConfig.Market.SHOW_PRICE_CHART) return
-    var period by rememberSaveable(coin.id) { mutableStateOf(ChartPeriod.DAY) }
+    var picked by rememberSaveable(coin.id) { mutableStateOf(ChartPeriod.DAY) }
+    val isSimple = LocalSimpleMode.current
+    val period = if (isSimple) ChartPeriod.DAY else picked
     val isDay = period == ChartPeriod.DAY
     LaunchedEffect(isDay, coin.id, coin.currency) { if (!isDay) onLoadLongChart() }
 
@@ -166,7 +169,7 @@ internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: Long
             ProviderCredit(Modifier.weight(1f))
             if (prices.isNotEmpty()) AxisLabel(stringResource(R.string.coin_chart_end))
         }
-        PeriodPicker(period, onPick = { period = it })
+        if (!isSimple) PeriodPicker(period, onPick = { picked = it })
     }
 }
 

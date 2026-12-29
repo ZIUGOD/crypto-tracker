@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.EffectsPreferences
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.preferences.deviceLocales
 import com.example.crypto_tracker.ui.effects.EffectsState
 import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
@@ -63,6 +64,8 @@ import com.example.crypto_tracker.ui.effects.MarketBackground
 import com.example.crypto_tracker.ui.effects.Season
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.ui.home.CoinDescriptions
 import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
@@ -143,7 +146,7 @@ class MainActivity : ComponentActivity() {
     private var sharedFile by mutableStateOf<String?>(null)
 
     private fun sharedFileOf(intent: Intent): String? =
-        if (intent.action != Intent.ACTION_SEND) null
+        if (!BuildConfig.WALLET_IMPORT || intent.action != Intent.ACTION_SEND) null
         else IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.toString()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -287,6 +290,7 @@ fun CryptotrackerApp(
 ) {
     val context = LocalContext.current
     val effects = remember(context) { EffectsState(EffectsPreferences(context)) }
+    val simpleMode = remember(context) { SimpleModeState(SimpleModePreferences(context)) }
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
     val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
     // Worked out again on every return to the app, which may stay open for days.
@@ -341,7 +345,11 @@ fun CryptotrackerApp(
         currentDestination = if (isChoosing) AppDestinations.PORTFOLIO else AppDestinations.HOME
     }
 
-    CompositionLocalProvider(LocalSeeThroughCards provides effects.marketColors, LocalTourTargets provides tourTargets) {
+    CompositionLocalProvider(
+        LocalSeeThroughCards provides effects.marketColors,
+        LocalSimpleMode provides simpleMode.isOn,
+        LocalTourTargets provides tourTargets
+    ) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (effects.marketColors) MarketBackground(mood)
             Scaffold(
@@ -411,7 +419,8 @@ fun CryptotrackerApp(
                             onShowWelcome = onShowWelcome,
                             onStartHere = onStartHere,
                             onChangeAdChoice = onChangeAdChoice,
-                            effects = effects
+                            effects = effects,
+                            simpleMode = simpleMode
                         )
                     }
                     // Here and not over the whole window: nothing may cover the ad above.
@@ -422,6 +431,7 @@ fun CryptotrackerApp(
                 TourOverlay(
                     step = tourStep,
                     targets = tourTargets,
+                    simpleMode = simpleMode,
                     onNext = { onTourStep(tourStep.next) },
                     onSkip = { onTourStep(null) },
                     onStartHere = {

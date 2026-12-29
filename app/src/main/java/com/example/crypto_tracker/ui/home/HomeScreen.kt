@@ -53,6 +53,7 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.tour.HoldingGuideCard
 import com.example.crypto_tracker.ui.tour.LocalTourTargets
 import com.example.crypto_tracker.ui.wallet.FromWalletDialog
@@ -95,6 +96,8 @@ fun HomeScreen(
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
+    val showsAllCoins by viewModel.showsAllCoins.collectAsStateWithLifecycle()
+    val isSimple = LocalSimpleMode.current
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
     val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
@@ -160,6 +163,7 @@ fun HomeScreen(
             onLoadLongChart = viewModel::loadLongChart,
             onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
+            onShowAll = viewModel::showAllCoins,
             onCoinsShown = viewModel::onCoinsShown
         )
     }
@@ -181,14 +185,16 @@ fun HomeScreen(
             onEnableNotifications = enableNotifications,
             topRequests = topRequests,
             // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
-            showSummary = showSummary && !isTouring,
+            showSummary = showSummary && !isTouring && !isSimple,
             fearGreed = fearGreed,
-            isChoosing = isChoosing
+            isChoosing = isChoosing,
+            showsAllCoins = showsAllCoins
         ) { coin, isPriceRecent ->
             CoinAlerts(
                 coin = coin,
                 isPriceRecent = isPriceRecent,
                 allAlerts = alerts,
+                canCreate = !isSimple,
                 onCreate = { target ->
                     alertsViewModel.create(coin, target, isPriceRecent)
                     viewModel.remindIfNotificationsBlocked()
@@ -243,6 +249,7 @@ fun HomeContent(
     showSummary: Boolean = false,
     fearGreed: FearGreed? = null,
     isChoosing: Boolean = false,
+    showsAllCoins: Boolean = false,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -274,6 +281,7 @@ fun HomeContent(
                 showSummary = showSummary,
                 fearGreed = fearGreed,
                 isChoosing = isChoosing,
+                showsAll = showsAllCoins,
                 coinAlerts = coinAlerts
             )
         }

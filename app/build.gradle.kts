@@ -21,8 +21,13 @@ android {
         // only grows) and, for a tag, -PVERSION_NAME. A push to main keeps the default name below, so bump it
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
-        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(17).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.16").get()
+        versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(18).get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.17").get()
+
+        // The import of a Phoenix wallet history is only in the test versions ("1.17-dev") until the owner approves it.
+        val offersWalletImport = versionName.orEmpty().endsWith("-dev")
+        buildConfigField("boolean", "WALLET_IMPORT", "$offersWalletImport")
+        manifestPlaceholders["walletImport"] = offersWalletImport
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -62,6 +67,8 @@ android {
         // AdMob: debug always uses Google's sample IDs so development never produces real impressions
         // or clicks (policy violation); only release uses the production IDs.
         debug {
+            buildConfigField("boolean", "WALLET_IMPORT", "true")
+            manifestPlaceholders["walletImport"] = true
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             // Google's sample rewarded video.
             buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-3940256099942544/5224354917\"")

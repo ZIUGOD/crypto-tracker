@@ -207,13 +207,13 @@ private fun VersionCard(status: VersionStatus, shape: Shape) {
 
 /** First thing in Settings, where the tour says it is: the answers for people who are new to crypto. */
 @Composable
-internal fun StartHereCard(onClick: () -> Unit) {
+internal fun StartHereCard(onClick: () -> Unit, shape: Shape) {
     LinkCard(
         icon = Icons.Outlined.School,
         title = stringResource(R.string.start_here_title),
         description = stringResource(R.string.start_here_description),
         trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-        shape = groupedShape(0, 1),
+        shape = shape,
         onClick = onClick
     )
 }

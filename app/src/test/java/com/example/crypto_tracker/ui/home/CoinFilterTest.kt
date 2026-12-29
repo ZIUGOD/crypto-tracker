@@ -44,6 +44,16 @@ class CoinFilterTest {
     }
 
     @Test
+    fun theShortListIsBitcoinAndTheCoinsOfTheUser_butASearchFindsAll() {
+        val bitcoin = coin(2, "BTC", "Bitcoin").copy(id = CoinDescriptions.BITCOIN_ID)
+        val all = listOf(coin(1, "ETH", "Ethereum"), bitcoin, coin(3, "SOL", "Solana"))
+
+        assertEquals(listOf("BTC"), CoinFilter().applyTo(all, isShort = true).map { it.symbol })
+        assertEquals(listOf("BTC", "SOL"), CoinFilter().applyTo(all, ownIds = setOf("sol"), isShort = true).map { it.symbol })
+        assertEquals(listOf("ETH"), CoinFilter("eth").applyTo(all, isShort = true).map { it.symbol })
+    }
+
+    @Test
     fun theBestMatchComesFirstAndTiesFollowTheRanking() {
         assertEquals(listOf("BTC", "BCH", "WBTC"), found("bitcoin"))
         assertEquals(listOf("SOL", "MSOL"), found("sol"))

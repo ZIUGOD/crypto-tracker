@@ -207,6 +207,11 @@ class HomeViewModel(
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
 
+    private val _showsAllCoins = MutableStateFlow(false)
+
+    /** Whether the user asked for the whole list, which the simple mode starts without. */
+    val showsAllCoins: StateFlow<Boolean> = _showsAllCoins.asStateFlow()
+
     /** Coins listed whatever their rank: those the user chose, and the open one, so its card never vanishes under a tap. */
     val ownCoinIds: StateFlow<Set<String>> =
         combine(_pinnedCoinIds, _favoriteCoinIds, _expandedCoinId, portfolio.holdings) { pinned, favorites, open, _ ->
@@ -402,6 +407,10 @@ class HomeViewModel(
     /** The ranking does not bring these, so they are asked for by id. The others come with it, without a chart. */
     private fun ownCoinsOutsideTheRanking(): Set<String> = (_favoriteCoinIds.value + heldCoinIds()).filterTo(HashSet()) {
         (listedCoin(it)?.rank ?: 0) !in 1..AppConfig.Market.TOP_COINS_COUNT
+    }
+
+    fun showAllCoins(all: Boolean) {
+        _showsAllCoins.value = all
     }
 
     fun clearFilter() {

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.preferences.RatingReminder
@@ -70,6 +72,7 @@ fun SettingsScreen(
     onStartHere: () -> Unit = {},
     onChangeAdChoice: (() -> Unit)? = null,
     effects: EffectsState,
+    simpleMode: SimpleModeState,
     onSignedOut: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
@@ -120,7 +123,17 @@ fun SettingsScreen(
             .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
     ) {
         ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
-        StartHereCard(onStartHere)
+        CardGroup {
+            StartHereCard(onStartHere, shape = groupedShape(0, 2))
+            SwitchCard(
+                icon = Icons.Outlined.Spa,
+                title = stringResource(R.string.simple_mode_title),
+                description = stringResource(R.string.simple_mode_description),
+                checked = simpleMode.isOn,
+                onCheckedChange = { simpleMode.isOn = it },
+                shape = groupedShape(1, 2)
+            )
+        }
 
         val rate = {
             ratingReminder.markAnswered()
@@ -182,6 +195,8 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.settings_section_general))
         CardGroup {
+            // The simple mode leaves the summary out, so there is nothing to choose.
+            val cards = if (simpleMode.isOn) 2 else 3
             LanguageSection(
                 current = uiState.language,
                 isAutomatic = uiState.isLanguageAutomatic,
@@ -191,17 +206,17 @@ fun SettingsScreen(
                     val after = viewModel.uiState.value.language
                     if (after != before) onLanguageChanged(after)
                 },
-                shape = groupedShape(0, 3)
+                shape = groupedShape(0, cards)
             )
             CurrencySection(
                 current = uiState.currency,
                 isAutomatic = uiState.isCurrencyAutomatic,
                 onSelected = viewModel::setCurrency,
-                shape = groupedShape(1, 3)
+                shape = groupedShape(1, cards)
             )
             val summary = remember(context) { MarketSummaryPreferences(context) }
             var showSummary by remember { mutableStateOf(summary.isShown) }
-            SwitchCard(
+            if (!simpleMode.isOn) SwitchCard(
                 icon = Icons.Outlined.Speed,
                 title = stringResource(R.string.market_summary_title),
                 description = stringResource(R.string.market_summary_description, AppConfig.Market.LISTED_COINS_COUNT),
@@ -210,7 +225,7 @@ fun SettingsScreen(
                     summary.isShown = it
                     showSummary = it
                 },
-                shape = groupedShape(2, 3)
+                shape = groupedShape(2, cards)
             )
         }
 

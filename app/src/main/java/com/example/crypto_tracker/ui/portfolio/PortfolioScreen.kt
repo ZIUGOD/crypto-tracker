@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.BuildConfig
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency
@@ -167,6 +168,7 @@ private class WalletAction(val hasHistory: Boolean, val onOpen: () -> Unit, val 
 /** Opens the imported history or, without one, imports it. */
 @Composable
 private fun WalletButton(action: WalletAction) {
+    if (!action.hasHistory && !BuildConfig.WALLET_IMPORT) return
     TextButton(onClick = if (action.hasHistory) action.onOpen else action.onImport) {
         Text(stringResource(if (action.hasHistory) R.string.wallet_title else R.string.wallet_import))
     }

@@ -41,6 +41,8 @@
     <string name="market_total_title">Market</string>
     <string name="market_total_description">Value of the %1$d biggest coins: %2$s, %3$s in 24 hours</string>
     <string name="home_search_empty">No coin found among the top %1$d</string>
+    <string name="home_show_all">See other coins</string>
+    <string name="home_show_less">See fewer coins</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expand details</string>
@@ -101,7 +103,7 @@
     <string name="portfolio_gain">Change since you bought</string>
     <string name="portfolio_gain_partial">Change since you bought, for the coins with a purchase price in %1$s</string>
     <string name="portfolio_without_price">Not in the total, no price now: %1$s</string>
-    <string name="portfolio_note">Only what you type or import here, for your own reference. It stays on this phone and in its Android backup.</string>
+    <string name="portfolio_note">Only what you type here, for your own reference. It stays on this phone and in its Android backup.</string>
     <string name="portfolio_amount">Amount of %1$s</string>
     <string name="portfolio_worth">Worth %1$s now</string>
     <string name="portfolio_average">Average price: %1$s</string>
@@ -318,8 +320,8 @@
     <string name="project_version_open_store">Update on Google Play</string>
     <string name="project_licenses">Licenses and credits</string>
     <string name="ad_choices">Ad privacy choices</string>
-    <string name="ad_free_offer">%1$d h without ads: watch 1 video</string>
-    <string name="ad_free_body">Watch one video to the end and the app shows no ads for %1$d hours. Closing it early gives nothing.</string>
+    <string name="ad_free_offer">%1$d h without ads: watch a video</string>
+    <string name="ad_free_body">Watch a video ad to the end and the app shows no ads for %1$d hours. Sometimes there are two in a row. Closing it early gives nothing.</string>
     <string name="ad_free_failed">No video is available now. Try again later.</string>
     <string name="ad_free_watch">Watch</string>
     <string name="ad_choices_failed">The ad choices could not be opened. Check your connection and try again.</string>
@@ -365,6 +367,8 @@
     <string name="tour_portfolio_text">If you ever have a coin, write down how much and see what it is worth. The app does not buy, sell or ask for passwords.</string>
     <string name="tour_start_here_title">New to crypto?</string>
     <string name="tour_start_here_text">Start here answers the most common fears. You find it again in Settings and when you open Bitcoin.</string>
+    <string name="simple_mode_title">Simple mode</string>
+    <string name="simple_mode_description">Only Bitcoin and your own coins, with fewer numbers</string>
     <string name="start_here_title">Start here</string>
     <string name="start_here_description">Never bought crypto? Short answers to the most common fears</string>
     <string name="start_here_intro">Curious but afraid? That makes sense. Tap what worries you.</string>

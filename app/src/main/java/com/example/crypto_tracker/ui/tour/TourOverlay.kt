@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.ui.components.SwitchCard
+import com.example.crypto_tracker.ui.simple.SimpleModeState
 
 /**
  * Darkens the app but for what [step] points at, and explains it on a card beside that. A tap on the lit part goes on,
@@ -58,9 +62,17 @@ import com.example.crypto_tracker.config.AppConfig
  *
  * @param onNext Goes to the next step, or ends the tour after the last one.
  * @param onStartHere Ends the tour on the "Start here" screen.
+ * @param simpleMode Offered on the last step.
  */
 @Composable
-fun TourOverlay(step: TourStep, targets: TourTargets, onNext: () -> Unit, onSkip: () -> Unit, onStartHere: () -> Unit) {
+fun TourOverlay(
+    step: TourStep,
+    targets: TourTargets,
+    simpleMode: SimpleModeState,
+    onNext: () -> Unit,
+    onSkip: () -> Unit,
+    onStartHere: () -> Unit
+) {
     BackHandler(onBack = onSkip)
     var origin by remember { mutableStateOf(Offset.Zero) }
     val margin = with(LocalDensity.current) { AppConfig.Onboarding.TOUR_HOLE_MARGIN_DP.dp.toPx() }
@@ -110,7 +122,7 @@ fun TourOverlay(step: TourStep, targets: TourTargets, onNext: () -> Unit, onSkip
                 isBelow -> Alignment.TopCenter
                 else -> Alignment.BottomCenter
             }
-        ) { StepCard(step, onNext, onSkip, onStartHere) }
+        ) { StepCard(step, simpleMode, onNext, onSkip, onStartHere) }
     }
 }
 
@@ -118,7 +130,7 @@ fun TourOverlay(step: TourStep, targets: TourTargets, onNext: () -> Unit, onSkip
 internal fun hasMoreRoomBelow(top: Float, bottom: Float, height: Float): Boolean = height - bottom >= top
 
 @Composable
-private fun StepCard(step: TourStep, onNext: () -> Unit, onSkip: () -> Unit, onStartHere: () -> Unit) {
+private fun StepCard(step: TourStep, simpleMode: SimpleModeState, onNext: () -> Unit, onSkip: () -> Unit, onStartHere: () -> Unit) {
     Surface(
         modifier = Modifier.widthIn(max = AppConfig.Onboarding.TOUR_CARD_MAX_WIDTH_DP.dp).fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -149,6 +161,15 @@ private fun StepCard(step: TourStep, onNext: () -> Unit, onSkip: () -> Unit, onS
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (step.next == null) {
+                    SwitchCard(
+                        icon = Icons.Outlined.Spa,
+                        title = stringResource(R.string.simple_mode_title),
+                        description = stringResource(R.string.simple_mode_description),
+                        checked = simpleMode.isOn,
+                        onCheckedChange = { simpleMode.isOn = it }
+                    )
+                }
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),

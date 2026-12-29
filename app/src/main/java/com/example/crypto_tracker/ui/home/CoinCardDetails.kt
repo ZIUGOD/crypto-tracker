@@ -59,6 +59,7 @@ import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.theme.FinancialText
+import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.tour.pointedAt
 
 /** Expanded content: what can be done with the coin, its chart, summary, four market stats, the converter, its price alerts and the web-details link. */
@@ -103,7 +104,7 @@ internal fun CardDetails(
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CoinDescriptions.resFor(coin.id)?.let { CoinDescription(stringResource(it)) }
-                MarketStats(coin)
+                if (!LocalSimpleMode.current) MarketStats(coin)
             }
         }
         // Bitcoin is where most people begin, so the help for beginners is there.

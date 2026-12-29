@@ -34,6 +34,8 @@
     <string name="market_total_title">Mercado</string>
     <string name="market_total_description">Valor das %1$d maiores moedas: %2$s, %3$s em 24 horas</string>
     <string name="home_search_empty">Nenhuma moeda encontrada entre as %1$d maiores</string>
+    <string name="home_show_all">Ver outras moedas</string>
+    <string name="home_show_less">Ver menos moedas</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expandir detalhes</string>
@@ -89,7 +91,7 @@
     <string name="portfolio_gain">Variação desde a compra</string>
     <string name="portfolio_gain_partial">Variação desde a compra, das moedas com preço de compra em %1$s</string>
     <string name="portfolio_without_price">Fora do total, sem preço agora: %1$s</string>
-    <string name="portfolio_note">Só o que você digita ou importa aqui, para sua referência. Fica neste aparelho e no backup do Android.</string>
+    <string name="portfolio_note">Só o que você anota aqui, para sua referência. Fica neste aparelho e no backup do Android.</string>
     <string name="portfolio_amount">Quantidade de %1$s</string>
     <string name="portfolio_worth">Vale %1$s agora</string>
     <string name="portfolio_average">Preço médio: %1$s</string>
@@ -305,8 +307,8 @@
     <string name="project_version_open_store">Atualizar no Google Play</string>
     <string name="project_licenses">Licenças e créditos</string>
     <string name="ad_choices">Privacidade dos anúncios</string>
-    <string name="ad_free_offer">%1$d h sem anúncios: veja 1 vídeo</string>
-    <string name="ad_free_body">Veja um vídeo até o fim e o app fica %1$d horas sem nenhum anúncio. Se fechar antes, não vale.</string>
+    <string name="ad_free_offer">%1$d h sem anúncios: veja um vídeo</string>
+    <string name="ad_free_body">Veja um anúncio em vídeo até o fim e o app fica %1$d horas sem nenhum anúncio. Às vezes são dois seguidos. Se fechar antes, não vale.</string>
     <string name="ad_free_failed">Nenhum vídeo disponível agora. Tente mais tarde.</string>
     <string name="ad_free_watch">Assistir</string>
     <string name="ad_choices_failed">Não foi possível abrir as opções de anúncios. Verifique sua conexão e tente de novo.</string>
@@ -352,6 +354,8 @@
     <string name="tour_portfolio_text">Se um dia você tiver alguma moeda, anote quanto e veja quanto vale. O app não compra, não vende e não pede senhas.</string>
     <string name="tour_start_here_title">Nunca teve cripto?</string>
     <string name="tour_start_here_text">O Comece aqui responde aos medos mais comuns. Você o encontra de novo em Ajustes e ao abrir o Bitcoin.</string>
+    <string name="simple_mode_title">Modo simples</string>
+    <string name="simple_mode_description">Só o Bitcoin e as suas moedas, com menos números</string>
     <string name="start_here_title">Comece aqui</string>
     <string name="start_here_description">Nunca teve cripto? Respostas curtas para os medos mais comuns</string>
     <string name="start_here_intro">Tem vontade, mas tem medo? Faz sentido. Toque no que preocupa você.</string>
