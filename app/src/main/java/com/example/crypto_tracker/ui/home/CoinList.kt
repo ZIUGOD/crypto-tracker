@@ -78,7 +78,7 @@ class CoinListActions(
     val onSearch: (String) -> Unit = {},
     val onToggleFavorite: (String) -> Unit = {},
     val onEditHolding: (CryptoCoin) -> Unit = {},
-    val onShare: (CryptoCoin) -> Unit = {},
+    val onShare: suspend (CryptoCoin) -> Unit = {},
     val onStartHere: () -> Unit = {},
     val onLoadLongChart: (CryptoCoin) -> Unit = {},
     val onToggleOnly: (CoinGroup) -> Unit = {},
@@ -106,6 +106,7 @@ internal fun CoinList(
     topRequests: Int,
     showSummary: Boolean,
     fearGreed: FearGreed?,
+    isFearGreedLoading: Boolean,
     isChoosing: Boolean,
     showsAll: Boolean,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
@@ -236,7 +237,11 @@ internal fun CoinList(
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }
         ) {
-            if (showSummary) MarketSummary(fearGreed, remember(state.coins) { marketTotalOf(state.coins) })
+            if (showSummary) MarketSummary(
+                index = fearGreed,
+                total = remember(state.coins) { marketTotalOf(state.coins) },
+                isIndexLoading = isFearGreedLoading
+            )
             CoinSearchBar(
                 filter = filter,
                 groups = CoinGroup.entries.filter {

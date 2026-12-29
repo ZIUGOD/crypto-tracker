@@ -24,12 +24,14 @@ class BinanceDayPricesTest {
             }
         }, StandardTestDispatcher(testScheduler))
         val sent = WalletEntry("s", 5 * day, -1)
+        val steps = mutableListOf<Pair<Int, Int>>()
 
-        val filled = prices.fill(listOf(WalletEntry("a", 11 * day + 5, 1), WalletEntry("b", 10 * day, 1), sent))
+        val filled = prices.fill(listOf(WalletEntry("a", 11 * day + 5, 1), WalletEntry("b", 10 * day, 1), sent)) { current, total -> steps += current to total }
 
         assertEquals(mapOf(PriceCurrency.USD to 120.0, PriceCurrency.BRL to 600.5), filled[0].dayPrices)
         assertEquals(mapOf(PriceCurrency.USD to 100.0, PriceCurrency.BRL to 500.0), filled[1].dayPrices)
         assertEquals(sent, filled[2])
+        assertEquals(listOf(1 to 3, 2 to 3, 3 to 3), steps) // The one that failed counts too: it was looked up.
         assertEquals(3, asked.size) // One request per currency, from the first purchase on.
         assertEquals(true, asked.all { "startTime=${10 * day}&" in it })
     }
@@ -40,7 +42,7 @@ class BinanceDayPricesTest {
             val from = Regex("startTime=(\\d+)").find(url)!!.groupValues[1].toLong()
             (0 until 2).joinToString(",", "[", "]") { candle(from + it * day, "${from / day + it}") }
         }, StandardTestDispatcher(testScheduler))
-        val filled = prices.fill(listOf(WalletEntry("a", 1 * day, 1), WalletEntry("b", 5 * day, 1)))
+        val filled = prices.fill(listOf(WalletEntry("a", 1 * day, 1), WalletEntry("b", 5 * day, 1))) { _, _ -> }
         assertEquals(listOf(1.0, 5.0), filled.map { it.dayPrices[PriceCurrency.BRL] })
     }
 
@@ -48,6 +50,6 @@ class BinanceDayPricesTest {
     fun nothingIsAskedWhenEveryPriceIsKnown() = runTest {
         val known = WalletEntry("a", day, 1, dayPrices = PriceCurrency.entries.associateWith { 1.0 })
         val prices = BinanceDayPrices({ throw AssertionError(it) }, StandardTestDispatcher(testScheduler))
-        assertEquals(listOf(known), prices.fill(listOf(known)))
+        assertEquals(listOf(known), prices.fill(listOf(known)) { _, _ -> throw AssertionError("Nothing to look up") })
     }
 }

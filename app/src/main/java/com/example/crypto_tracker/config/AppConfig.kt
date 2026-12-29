@@ -61,6 +61,13 @@ object AppConfig {
         /** How long a coin card takes to close its details; a bit shorter than opening feels natural. */
         const val CARD_COLLAPSE_DURATION_MS = 350
 
+        /** Blocks shown while content loads: how faint they get and how long each fade takes. */
+        const val SKELETON_MIN_ALPHA = 0.45f
+        const val SKELETON_PULSE_MS = 900
+
+        /** Coins drawn while the first list loads: enough to fill a tall screen. */
+        const val SKELETON_COIN_ROWS = 12
+
         /** Height of the search bar above the coins. */
         const val SEARCH_BAR_HEIGHT_DP = 48
 

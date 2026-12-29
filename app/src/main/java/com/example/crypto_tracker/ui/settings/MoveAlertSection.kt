@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.format.formatPercent
@@ -126,7 +127,13 @@ private fun PercentDialog(onSelected: (Double) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val typed = parsePriceInput(text, locale, max = AppConfig.MoveAlerts.MAX_PERCENT)
         ?.takeIf { it >= AppConfig.MoveAlerts.MIN_PERCENT }
-    val save = { if (typed != null) onSelected(typed) }
+    // "1" may be the beginning of "15": too little is only wrong for who says it is ready.
+    var isDone by remember(text) { mutableStateOf(false) }
+    val isWrong = isWrongPriceInput(text, locale, max = AppConfig.MoveAlerts.MAX_PERCENT)
+    val save = {
+        isDone = true
+        if (typed != null) onSelected(typed)
+    }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
@@ -139,7 +146,7 @@ private fun PercentDialog(onSelected: (Double) -> Unit, onDismiss: () -> Unit) {
                 onValueChange = { text = it },
                 suffix = { Text("%") },
                 singleLine = true,
-                isError = text.isNotEmpty() && typed == null,
+                isError = isWrong || isDone && typed == null,
                 supportingText = {
                     Text(
                         stringResource(

@@ -2,7 +2,9 @@ package com.example.crypto_tracker.alerts
 
 import com.example.crypto_tracker.config.AppConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
 
@@ -42,6 +44,21 @@ class PriceInputTest {
                 assertEquals("$price $percent% $locale", price * (100 + percent) / 100, target, price * 0.0001)
             }
         }
+    }
+
+    @Test
+    fun aCurrencyPastedWithTheNumberIsLeftOut() {
+        assertEquals(1234.56, parsePriceInput("R$ 1.234,56", pt)!!, 0.0)
+        assertEquals(1234.56, parsePriceInput("US$1,234.56", en)!!, 0.0)
+        assertEquals(1234.56, parsePriceInput("1.234,56 €", pt)!!, 0.0)
+        assertEquals(50.0, parsePriceInput("50 usd", en)!!, 0.0)
+        listOf("50 kg", "x50", "$5$0", "-$5").forEach { assertNull(it, parsePriceInput(it, en)) }
+    }
+
+    @Test
+    fun theBeginningOfANumberIsNotAMistake() {
+        listOf("", " ", "0", "0,", "0.0", ",", "R$", "5", "0,5").forEach { assertFalse(it, isWrongPriceInput(it, pt)) }
+        listOf("abc", "-5", "1.2,3,4", "9999999999999").forEach { assertTrue(it, isWrongPriceInput(it, pt)) }
     }
 
     @Test

@@ -51,6 +51,7 @@
     <string name="coin_chart_24h">24 h</string>
     <string name="coin_chart_7d">7 d</string>
     <string name="coin_chart_30d">30 d</string>
+    <string name="coin_chart_loading">Cargando el gráfico…</string>
     <string name="coin_chart_unavailable">Gráfico no disponible en este momento</string>
     <string name="coin_chart_too_new">Esta moneda es demasiado nueva para este periodo</string>
     <string name="coin_chart_description">Gráfico del precio de %1$s. %2$s</string>
@@ -69,6 +70,7 @@
     <string name="coin_view_details_web">Ver detalles en la web</string>
     <string name="coin_pin_notification">Mostrar %1$s en las notificaciones</string>
     <string name="coin_favorite">Favorita</string>
+    <string name="share_preparing">Preparando…</string>
     <string name="share_coin">Compartir</string>
     <string name="share_message">%1$s: %2$s\n\nVisto en Crypto Tracker: %3$s</string>
     <string name="share_change">%1$s en 24 h</string>
@@ -98,7 +100,7 @@
     <string name="portfolio_average">Precio medio: %1$s</string>
     <string name="portfolio_average_price">Precio medio pagado, en %1$s</string>
     <string name="portfolio_average_price_hint">Opcional: por moneda, para ver la variación</string>
-    <string name="portfolio_invalid">Escribe un número válido</string>
+    <string name="portfolio_invalid">Usa solo números, mayores que cero, como 0,5</string>
 
     <!-- Bitcoin history imported from the Phoenix wallet -->
     <string name="wallet_share_label">Importar a la cartera</string>
@@ -120,6 +122,8 @@
     <string name="wallet_remove">Quitar historial</string>
     <string name="wallet_remove_body">Esto quita los pagos importados, lo que anotaste en ellos y el bitcoin de esta cartera. Phoenix no se ve afectada.</string>
     <string name="wallet_remove_confirm">Quitar</string>
+    <string name="wallet_reading">Leyendo el archivo…</string>
+    <string name="wallet_pricing">Buscando el precio del bitcoin en cada día: moneda %1$d de %2$d</string>
     <string name="wallet_error_format">Este archivo no es un historial de pagos de Phoenix. En Phoenix, abre los ajustes, exporta los pagos en CSV y comparte el archivo con esta app.</string>
     <string name="wallet_error_empty">Este archivo no tiene pagos.</string>
     <string name="wallet_error_unreadable">No se pudo abrir el archivo. Prueba a exportarlo de nuevo.</string>
@@ -180,7 +184,7 @@
     <string name="alert_price_now">Precio ahora: %1$s</string>
     <string name="alert_price_saved">Último precio guardado: %1$s</string>
     <string name="alert_percent">%1$+d%%</string>
-    <string name="alert_price_invalid">Escribe un precio válido</string>
+    <string name="alert_price_invalid">Usa solo números, mayores que cero, como 95000,50</string>
     <string name="alert_price_same">Elige un precio distinto del actual</string>
     <string name="alert_preview">Recibirás un solo aviso: %1$s</string>
     <string name="alert_check_note">Se comprueba más o menos cada %1$d min, también con la app cerrada. Monedas fijadas: normalmente cada %2$d min con la notificación fija activa y la pantalla encendida. Un pico rápido entre dos comprobaciones puede pasar sin aviso.</string>
@@ -310,6 +314,7 @@
     <string name="ad_choices">Privacidad de los anuncios</string>
     <string name="ad_free_offer">%1$d h sin anuncios: mira un vídeo</string>
     <string name="ad_free_body">Mira un anuncio en vídeo hasta el final y la app estará %1$d horas sin ningún anuncio. A veces son dos seguidos. Si lo cierras antes, no cuenta.</string>
+    <string name="ad_free_loading">Buscando un vídeo…</string>
     <string name="ad_free_failed">No hay ningún vídeo disponible ahora. Prueba más tarde.</string>
     <string name="ad_free_watch">Ver</string>
     <string name="ad_choices_failed">No se pudieron abrir las opciones de anuncios. Comprueba tu conexión e inténtalo de nuevo.</string>

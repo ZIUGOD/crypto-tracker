@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +38,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -55,10 +56,12 @@ import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.ui.components.SkeletonBlock
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
-import com.example.crypto_tracker.ui.theme.CreditText
+import com.example.crypto_tracker.ui.components.skeletonPulse
 import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.ui.theme.CreditText
 import com.example.crypto_tracker.ui.theme.FinancialText
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -155,8 +158,15 @@ internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: Long
                     }
             ) { drawTrend(heights, color, shown, markColor) }
             if (isDay) isDayLoading else longChart != LongChart.Failed && history == null ->
+                // Only a block: a line would look like a price.
                 Box(modifier = area, contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                    SkeletonBlock(MaterialTheme.shapes.medium, Modifier.matchParentSize().skeletonPulse())
+                    Text(
+                        text = stringResource(R.string.coin_chart_loading),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
                 }
             else -> NoChart(
                 message = stringResource(if (!isDay && history != null) R.string.coin_chart_too_new else R.string.coin_chart_unavailable),

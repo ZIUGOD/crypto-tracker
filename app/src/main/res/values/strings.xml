@@ -58,6 +58,7 @@
     <string name="coin_chart_24h">24h</string>
     <string name="coin_chart_7d">7d</string>
     <string name="coin_chart_30d">30d</string>
+    <string name="coin_chart_loading">Loading the chart…</string>
     <string name="coin_chart_unavailable">Chart unavailable right now</string>
     <string name="coin_chart_too_new">This coin is too new for this period</string>
     <!-- 2: the period, such as "Last 7 days" -->
@@ -79,6 +80,7 @@
     <string name="coin_view_details_web">View details on web</string>
     <string name="coin_pin_notification">Show %1$s in notifications</string>
     <string name="coin_favorite">Favorite</string>
+    <string name="share_preparing">Preparing…</string>
     <string name="share_coin">Share</string>
     <!-- 1: name, 2: price, 3: link to the app -->
     <string name="share_message">%1$s: %2$s\n\nSeen on Crypto Tracker: %3$s</string>
@@ -109,7 +111,7 @@
     <string name="portfolio_average">Average price: %1$s</string>
     <string name="portfolio_average_price">Average price paid, in %1$s</string>
     <string name="portfolio_average_price_hint">Optional: per coin, to see the change since then</string>
-    <string name="portfolio_invalid">Enter a valid number</string>
+    <string name="portfolio_invalid">Use only numbers, above zero, like 0.5</string>
 
     <!-- Bitcoin history imported from the Phoenix wallet -->
     <string name="wallet_share_label">Import into the portfolio</string>
@@ -131,6 +133,8 @@
     <string name="wallet_remove">Remove history</string>
     <string name="wallet_remove_body">This removes the imported payments, what you noted on them and the bitcoin in this portfolio. Phoenix is not affected.</string>
     <string name="wallet_remove_confirm">Remove</string>
+    <string name="wallet_reading">Reading the file…</string>
+    <string name="wallet_pricing">Looking up the price of bitcoin on each day: currency %1$d of %2$d</string>
     <string name="wallet_error_format">This file is not a payment history from Phoenix. In Phoenix, open the settings, export the payments as CSV and share the file with this app.</string>
     <string name="wallet_error_empty">This file has no payments.</string>
     <string name="wallet_error_unreadable">The file could not be opened. Try exporting it again.</string>
@@ -191,7 +195,7 @@
     <string name="alert_price_now">Price now: %1$s</string>
     <string name="alert_price_saved">Last saved price: %1$s</string>
     <string name="alert_percent">%1$+d%%</string>
-    <string name="alert_price_invalid">Enter a valid price</string>
+    <string name="alert_price_invalid">Use only numbers, above zero, like 95000.50</string>
     <string name="alert_price_same">Choose a price different from the current one</string>
     <string name="alert_preview">You will be notified once: %1$s</string>
     <string name="alert_check_note">Checked about every %1$d min, also with the app closed. Pinned coins: usually every %2$d min while the fixed notification is on and the screen is lit. A quick peak between two checks can go unnoticed.</string>
@@ -322,6 +326,7 @@
     <string name="ad_choices">Ad privacy choices</string>
     <string name="ad_free_offer">%1$d h without ads: watch a video</string>
     <string name="ad_free_body">Watch a video ad to the end and the app shows no ads for %1$d hours. Sometimes there are two in a row. Closing it early gives nothing.</string>
+    <string name="ad_free_loading">Looking for a video…</string>
     <string name="ad_free_failed">No video is available now. Try again later.</string>
     <string name="ad_free_watch">Watch</string>
     <string name="ad_choices_failed">The ad choices could not be opened. Check your connection and try again.</string>

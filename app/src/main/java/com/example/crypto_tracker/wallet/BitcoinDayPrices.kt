@@ -15,8 +15,11 @@ import org.json.JSONArray
 
 /** Finds what one bitcoin was worth on the day of each purchase. */
 fun interface DayPrices {
-    /** [entries] with the prices that could be found; without a connection, as they were. */
-    suspend fun fill(entries: List<WalletEntry>): List<WalletEntry>
+    /**
+     * [entries] with the prices that could be found; without a connection, as they were. [onProgress] is told which
+     * currency is being looked up, from 1, and how many there are; not called when nothing is missing.
+     */
+    suspend fun fill(entries: List<WalletEntry>, onProgress: (current: Int, total: Int) -> Unit): List<WalletEntry>
 }
 
 /**
@@ -27,12 +30,16 @@ class BinanceDayPrices(
     private val http: HttpGet = RetryingGet(UrlConnectionGet),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : DayPrices {
-    override suspend fun fill(entries: List<WalletEntry>): List<WalletEntry> = withContext(dispatcher) {
+    override suspend fun fill(
+        entries: List<WalletEntry>,
+        onProgress: (current: Int, total: Int) -> Unit
+    ): List<WalletEntry> = withContext(dispatcher) {
         val missing = entries.filter { it.msat > 0 && it.dayPrices.size < PriceCurrency.entries.size }
         if (missing.isEmpty()) return@withContext entries
         val first = missing.minOf { dayOf(it.atMillis) }
         val last = missing.maxOf { dayOf(it.atMillis) }
         val found = PriceCurrency.entries.associateWith { currency ->
+            onProgress(currency.ordinal + 1, PriceCurrency.entries.size)
             try {
                 closes(currency, first, last)
             } catch (e: CancellationException) {

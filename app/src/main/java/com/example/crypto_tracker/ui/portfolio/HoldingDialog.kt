@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
@@ -32,6 +34,7 @@ import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.components.rememberThousands
 
 /** What the dialog starts from for a coin that is not in the portfolio: no amount yet. */
 internal fun newHolding(coin: CryptoCoin) =
@@ -62,7 +65,12 @@ internal fun HoldingDialog(
     val amount = parsePriceInput(amountText, locale, AppConfig.Converter.MAX_AMOUNT)
     val price = parsePriceInput(priceText, locale)
     val isValid = amount != null && (priceText.isBlank() || price != null)
+    // "0" may be the beginning of "0.5": it is only wrong for who says it is ready.
+    var isDone by remember(amountText, priceText) { mutableStateOf(false) }
+    val isAmountWrong = amount == null && (isWrongPriceInput(amountText, locale, AppConfig.Converter.MAX_AMOUNT) || isDone)
+    val isPriceWrong = price == null && (isWrongPriceInput(priceText, locale) || isDone && priceText.isNotBlank())
     val save = {
+        isDone = true
         if (amount != null && isValid) {
             haptics.perform(Haptic.CONFIRM)
             onSave(holding.copy(amount = amount, averagePrice = price, currency = currency))
@@ -81,7 +89,7 @@ internal fun HoldingDialog(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = stringResource(R.string.portfolio_amount, holding.symbol),
-                    isError = amountText.isNotBlank() && amount == null,
+                    isError = isAmountWrong,
                     help = if (amount == null || coin == null) null else stringResource(
                         R.string.portfolio_worth,
                         formatSmartPrice(amount * coin.currentPrice, coin.currency, locale)
@@ -92,7 +100,7 @@ internal fun HoldingDialog(
                     value = priceText,
                     onValueChange = { priceText = it },
                     label = stringResource(R.string.portfolio_average_price, currency.code),
-                    isError = priceText.isNotBlank() && price == null,
+                    isError = isPriceWrong,
                     help = if (price == null) stringResource(R.string.portfolio_average_price_hint)
                     else formatExactPrice(price, currency, locale),
                     imeAction = ImeAction.Done,
@@ -128,6 +136,7 @@ private fun NumberField(
         singleLine = true,
         isError = isError,
         supportingText = { Text(if (isError) stringResource(R.string.portfolio_invalid) else help.orEmpty()) },
+        visualTransformation = rememberThousands(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = Modifier.fillMaxWidth()
