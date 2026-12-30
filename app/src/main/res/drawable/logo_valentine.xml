@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- Two hearts. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#FF4D7D"
+            android:fillType="evenOdd"
+            android:pathData="M900,455C700,320 600,200 640,70C680,-50 840,-60 900,70C960,-60 1120,-50 1160,70C1200,200 1100,320 900,455Z" />
+        <path
+            android:fillColor="#FF9DB8"
+            android:fillType="evenOdd"
+            android:pathData="M700,130C700,60 750,20 800,25C760,50 735,90 735,150C735,175 700,175 700,130Z" />
+        <path
+            android:fillColor="#FF86A6"
+            android:fillType="evenOdd"
+            android:pathData="M1330,330C1215,250 1160,180 1182,105C1205,38 1295,33 1330,105C1365,33 1455,38 1478,105C1500,180 1445,250 1330,330Z" />
+    </group>
+</vector>

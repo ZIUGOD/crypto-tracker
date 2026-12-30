@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A straw hat with a red ribbon. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#D9A441"
+            android:fillType="evenOdd"
+            android:pathData="M740,440C730,150 790,20 966,20C1142,20 1202,150 1192,440Z" />
+        <path
+            android:fillColor="#F0C368"
+            android:fillType="evenOdd"
+            android:pathData="M800,400C790,170 850,60 966,60C930,120 900,250 905,400Z" />
+        <path
+            android:fillColor="#D8342B"
+            android:fillType="evenOdd"
+            android:pathData="M737,300C880,350 1052,350 1195,300L1194,410C1052,460 880,460 738,410Z" />
+        <path
+            android:fillColor="#E8B654"
+            android:fillType="evenOdd"
+            android:pathData="M470,440C620,400 700,395 740,400C880,455 1052,455 1192,400C1232,395 1312,400 1462,440L1420,470L1450,505L1395,515L1410,550C1120,610 812,610 522,550L537,515L482,505L512,470Z" />
+        <path
+            android:fillColor="#C48E30"
+            android:fillType="evenOdd"
+            android:pathData="M560,500C820,565 1112,565 1372,500L1366,522C1110,585 822,585 566,522Z" />
+    </group>
+</vector>

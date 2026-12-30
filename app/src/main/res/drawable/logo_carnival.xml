@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A jester hat with bells. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#8E44EC"
+            android:fillType="evenOdd"
+            android:pathData="M700,470C690,300 640,190 470,200C520,20 760,-10 880,190L966,470Z" />
+        <path
+            android:fillColor="#1FA971"
+            android:fillType="evenOdd"
+            android:pathData="M1232,470C1242,300 1292,190 1462,200C1412,20 1172,-10 1052,190L966,470Z" />
+        <path
+            android:fillColor="#FFC93C"
+            android:fillType="evenOdd"
+            android:pathData="M780,470C800,260 860,60 966,-120C1072,60 1132,260 1152,470Z" />
+        <path
+            android:fillColor="#FFE08A"
+            android:fillType="evenOdd"
+            android:pathData="M414,232a56,56 0 1 0 112,0a56,56 0 1 0 -112,0Z" />
+        <path
+            android:fillColor="#FFE08A"
+            android:fillType="evenOdd"
+            android:pathData="M1406,232a56,56 0 1 0 112,0a56,56 0 1 0 -112,0Z" />
+        <path
+            android:fillColor="#FF5C5C"
+            android:fillType="evenOdd"
+            android:pathData="M906,-150a60,60 0 1 0 120,0a60,60 0 1 0 -120,0Z" />
+        <path
+            android:fillColor="#E0457B"
+            android:fillType="evenOdd"
+            android:pathData="M690,430H1242A52,52 0 0 1 1242,534H690A52,52 0 0 1 690,430Z" />
+    </group>
+</vector>

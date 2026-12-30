@@ -285,7 +285,10 @@ fun HomeContent(
 
         when (uiState) {
             is HomeUiState.Loading -> CoinListSkeleton(showSummary, hasIndex = fearGreed != null || isFearGreedLoading)
-            is HomeUiState.Error -> ErrorState(reason = uiState.reason, onRetry = onRetry)
+            is HomeUiState.Error -> {
+                AppTitle()
+                ErrorState(reason = uiState.reason, onRetry = onRetry)
+            }
             is HomeUiState.Success -> CoinList(
                 state = uiState,
                 filter = filter,

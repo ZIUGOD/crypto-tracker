@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A slice of pizza, for the first one paid in bitcoins. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#FFC94D"
+            android:fillType="evenOdd"
+            android:pathData="M640,20Q966,-80 1292,20L1010,520Q966,570 922,520Z" />
+        <path
+            android:fillColor="#E8962E"
+            android:fillType="evenOdd"
+            android:pathData="M615,40A62,62 0 0 1 640,-75Q966,-180 1292,-75A62,62 0 0 1 1317,40Q966,-70 615,40Z" />
+        <path
+            android:fillColor="#FFC94D"
+            android:fillType="evenOdd"
+            android:pathData="M800,250V360A35,35 0 0 0 870,360V300Z" />
+        <path
+            android:fillColor="#D9402B"
+            android:fillType="evenOdd"
+            android:pathData="M769,100a66,66 0 1 0 132,0a66,66 0 1 0 -132,0Z" />
+        <path
+            android:fillColor="#D9402B"
+            android:fillType="evenOdd"
+            android:pathData="M1010,120a70,70 0 1 0 140,0a70,70 0 1 0 -140,0Z" />
+        <path
+            android:fillColor="#D9402B"
+            android:fillType="evenOdd"
+            android:pathData="M896,310a64,64 0 1 0 128,0a64,64 0 1 0 -128,0Z" />
+        <path
+            android:fillColor="#F2684F"
+            android:fillType="evenOdd"
+            android:pathData="M800,84a18,18 0 1 0 36,0a18,18 0 1 0 -36,0Z" />
+        <path
+            android:fillColor="#F2684F"
+            android:fillType="evenOdd"
+            android:pathData="M1044,102a18,18 0 1 0 36,0a18,18 0 1 0 -36,0Z" />
+        <path
+            android:fillColor="#F2684F"
+            android:fillType="evenOdd"
+            android:pathData="M926,294a18,18 0 1 0 36,0a18,18 0 1 0 -36,0Z" />
+        <path
+            android:fillColor="#4C9A3F"
+            android:fillType="evenOdd"
+            android:pathData="M919,60a36,18 0 1 0 72,0a36,18 0 1 0 -72,0Z" />
+        <path
+            android:fillColor="#4C9A3F"
+            android:fillType="evenOdd"
+            android:pathData="M1032,250a18,34 0 1 0 36,0a18,34 0 1 0 -36,0Z" />
+    </group>
+</vector>

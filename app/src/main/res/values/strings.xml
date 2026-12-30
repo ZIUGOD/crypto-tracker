@@ -301,7 +301,7 @@
     <string name="market_colors_title">Market colors</string>
     <string name="market_colors_description">Soft lights in the background: green when your coins rose in the last 30 days, red when they fell</string>
     <string name="seasonal_effects_title">Seasonal effects</string>
-    <string name="seasonal_effects_description">Snow at Christmas, bunnies at Easter and other surprises through the year</string>
+    <string name="seasonal_effects_description">Snow and a hat on the logo at Christmas, bunny ears at Easter and other surprises through the year</string>
     <string name="market_summary_title">Market summary</string>
     <string name="market_summary_description">Fear &amp; Greed index and value of the %1$d biggest coins at the top of Home</string>
     <string name="dialog_cancel">Cancel</string>

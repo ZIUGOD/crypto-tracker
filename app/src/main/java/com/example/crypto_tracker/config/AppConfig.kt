@@ -32,6 +32,9 @@ object AppConfig {
         /** Empty space between the screen edges and the cards. */
         const val SCREEN_MARGIN_DP = 16
 
+        /** Height of the "C" of the logo in the name of the app, on Home. In sp: it grows with the text. */
+        const val TITLE_LOGO_SP = 22
+
         /** Widest the content grows on tablets and landscape; it stays centered beyond this. */
         const val MAX_CONTENT_WIDTH_DP = 640
 

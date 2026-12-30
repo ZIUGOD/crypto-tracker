@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A Santa hat, its tip falling to the right. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#E53935"
+            android:fillType="evenOdd"
+            android:pathData="M690,440C700,150 860,-90 1120,-90C1330,-90 1450,60 1490,250L1400,290C1360,200 1300,150 1225,150C1255,250 1262,340 1262,430Z" />
+        <path
+            android:fillColor="#B71C1C"
+            android:fillType="evenOdd"
+            android:pathData="M1225,150C1300,150 1360,200 1400,290L1490,250C1482,210 1470,172 1454,137C1390,70 1290,60 1200,85Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M1360,318a92,92 0 1 0 184,0a92,92 0 1 0 -184,0Z"
+            android:strokeColor="#B4BCC8"
+            android:strokeWidth="16" />
+        <path
+            android:fillColor="#DDE3EA"
+            android:fillType="evenOdd"
+            android:pathData="M1370,360A92,92 0 0 0 1540,346A92,92 0 0 1 1370,360Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M668,390H1272A84,84 0 0 1 1272,558H668A84,84 0 0 1 668,390Z"
+            android:strokeColor="#B4BCC8"
+            android:strokeWidth="16" />
+        <path
+            android:fillColor="#DDE3EA"
+            android:fillType="evenOdd"
+            android:pathData="M600,500A84,84 0 0 0 668,558H1272A84,84 0 0 0 1340,500A100,60 0 0 1 1272,522H668A100,60 0 0 1 600,500Z" />
+    </group>
+</vector>

@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A party hat. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#5E6BFF"
+            android:fillType="evenOdd"
+            android:pathData="M966,-110L1235,470H697Z" />
+        <path
+            android:fillColor="#FFD54F"
+            android:fillType="evenOdd"
+            android:pathData="M911,8L1111,203L1161,311L861,117Z" />
+        <path
+            android:fillColor="#FFD54F"
+            android:fillType="evenOdd"
+            android:pathData="M810,226L1205,405L1235,470H1110L765,323Z" />
+        <path
+            android:fillColor="#FF5C8A"
+            android:fillType="evenOdd"
+            android:pathData="M926,-120a40,40 0 1 0 80,0a40,40 0 1 0 -80,0Z" />
+        <path
+            android:fillColor="#FFD54F"
+            android:fillType="evenOdd"
+            android:pathData="M966,-245L988,-165L1066,-190L1015,-125L1075,-70L995,-78L966,-5L937,-78L857,-70L917,-125L866,-190L944,-165Z" />
+        <path
+            android:fillColor="#3D48C9"
+            android:fillType="evenOdd"
+            android:pathData="M697,470A269,62 0 0 0 1235,470A269,40 0 0 1 697,470Z" />
+    </group>
+</vector>

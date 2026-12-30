@@ -1,22 +1,29 @@
 package com.example.crypto_tracker.ui.effects
 
+import androidx.annotation.DrawableRes
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.example.crypto_tracker.R
 import java.time.LocalDate
 
 /**
- * A time of the year with a decoration of its own. To add one: an entry here and its dates in [seasonOn].
+ * A time of the year with a decoration of its own. To add one: an entry here and its dates in [seasonOn], and its ornament in res/drawable.
  *
  * @property symbols What falls over the screen, or none for snow.
+ * @property ornament What sits on the logo at the top of Home, drawn in the units of the logo.
  */
-enum class Season(val symbols: List<String>) {
-    CHRISTMAS(emptyList()),
-    NEW_YEAR(listOf("🎆", "🥂", "✨")),
-    CARNIVAL(listOf("🎭", "🎉", "🎊")),
-    VALENTINE(listOf("❤️", "💕", "🌹")),
-    EASTER(listOf("🐰", "🥚", "🍫")),
-    PIZZA_DAY(listOf("🍕")),
-    JUNE_FESTIVAL(listOf("🌽", "🔥", "🎏")),
-    HALLOWEEN(listOf("🎃", "👻", "🦇"))
+enum class Season(val symbols: List<String>, @DrawableRes val ornament: Int) {
+    CHRISTMAS(emptyList(), R.drawable.logo_christmas),
+    NEW_YEAR(listOf("🎆", "🥂", "✨"), R.drawable.logo_new_year),
+    CARNIVAL(listOf("🎭", "🎉", "🎊"), R.drawable.logo_carnival),
+    VALENTINE(listOf("❤️", "💕", "🌹"), R.drawable.logo_valentine),
+    EASTER(listOf("🐰", "🥚", "🍫"), R.drawable.logo_easter),
+    PIZZA_DAY(listOf("🍕"), R.drawable.logo_pizza),
+    JUNE_FESTIVAL(listOf("🌽", "🔥", "🎏"), R.drawable.logo_june),
+    HALLOWEEN(listOf("🎃", "👻", "🦇"), R.drawable.logo_halloween)
 }
+
+/** The season the app is decorated for: null on an ordinary day, or if the user switched the decorations off. */
+val LocalSeason = staticCompositionLocalOf<Season?> { null }
 
 /** The season of [date], or null on an ordinary day. [country] is the region of the phone: some dates are local. */
 fun seasonOn(date: LocalDate, country: String): Season? {

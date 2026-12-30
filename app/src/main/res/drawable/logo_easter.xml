@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- Bunny ears, one on each stroke of the logo. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#F4EFEA"
+            android:fillType="evenOdd"
+            android:pathData="M745,470C660,250 690,-60 800,-210C900,-100 960,220 915,470Z"
+            android:strokeColor="#B4BCC8"
+            android:strokeWidth="16" />
+        <path
+            android:fillColor="#FF9FB2"
+            android:fillType="evenOdd"
+            android:pathData="M785,440C735,250 750,20 802,-90C855,20 895,250 872,440Z" />
+        <path
+            android:fillColor="#F4EFEA"
+            android:fillType="evenOdd"
+            android:pathData="M1017,470C980,250 1060,0 1180,-90C1290,-70 1330,20 1290,90C1250,170 1200,300 1187,470Z"
+            android:strokeColor="#B4BCC8"
+            android:strokeWidth="16" />
+        <path
+            android:fillColor="#DCD3CB"
+            android:fillType="evenOdd"
+            android:pathData="M1180,-90C1290,-70 1330,20 1290,90C1255,60 1215,-10 1180,-90Z" />
+        <path
+            android:fillColor="#FF9FB2"
+            android:fillType="evenOdd"
+            android:pathData="M1060,440C1040,270 1095,90 1170,0C1205,60 1228,90 1246,110C1190,200 1160,320 1145,440Z" />
+    </group>
+</vector>

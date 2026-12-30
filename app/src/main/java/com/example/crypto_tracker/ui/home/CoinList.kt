@@ -241,6 +241,7 @@ internal fun CoinList(
                 .offset { IntOffset(0, bar.offset.roundToInt()) }
                 .onSizeChanged { bar.height = it.height }
         ) {
+            AppTitle()
             if (showSummary) MarketSummary(
                 index = fearGreed,
                 total = remember(state.coins) { marketTotalOf(state.coins) },

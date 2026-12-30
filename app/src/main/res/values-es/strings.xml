@@ -290,7 +290,7 @@
     <string name="market_colors_title">Colores del mercado</string>
     <string name="market_colors_description">Luces suaves en el fondo: verdes si tus monedas subieron en los últimos 30 días, rojas si bajaron</string>
     <string name="seasonal_effects_title">Efectos de temporada</string>
-    <string name="seasonal_effects_description">Nieve en Navidad, conejitos en Pascua y otras sorpresas durante el año</string>
+    <string name="seasonal_effects_description">Nieve y gorro en el logo en Navidad, orejitas de conejo en Pascua y otras sorpresas durante el año</string>
     <string name="market_summary_title">Resumen del mercado</string>
     <string name="market_summary_description">Índice de Miedo y Codicia y valor de las %1$d mayores monedas en la parte superior de Inicio</string>
     <string name="dialog_cancel">Cancelar</string>

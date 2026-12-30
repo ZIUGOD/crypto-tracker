@@ -68,6 +68,7 @@ import com.example.crypto_tracker.ui.effects.EffectsState
 import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
 import com.example.crypto_tracker.ui.effects.MarketBackground
 import com.example.crypto_tracker.ui.effects.Season
+import com.example.crypto_tracker.ui.effects.LocalSeason
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
@@ -376,6 +377,7 @@ fun CryptotrackerApp(
     CompositionLocalProvider(
         LocalSeeThroughCards provides effects.marketColors,
         LocalHiddenParts provides hidden,
+        LocalSeason provides season.takeIf { effects.seasonal },
         LocalTourTargets provides tourTargets
     ) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -457,7 +459,7 @@ fun CryptotrackerApp(
                         )
                     }
                     // Here and not over the whole window: nothing may cover the ad above.
-                    season?.takeIf { effects.seasonal }?.let { SeasonalEffect(it) }
+                    LocalSeason.current?.let { SeasonalEffect(it) }
                 } }
             }
             if (tourStep != null && tourTargets != null) {

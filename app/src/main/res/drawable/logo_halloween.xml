@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="193.2dp"
+    android:height="193.2dp"
+    android:viewportWidth="1932"
+    android:viewportHeight="1932">
+    <!-- A witch hat. Placed over logo.xml by ui/home/AppTitle.kt, in the same units, 250 lower to have room above. -->
+    <group android:translateY="250">
+        <path
+            android:fillColor="#7E57C2"
+            android:fillType="evenOdd"
+            android:pathData="M715,440C790,250 850,60 1010,-160C1040,-200 1130,-190 1230,-110C1150,-110 1110,-80 1110,-40C1130,150 1170,300 1217,440Z" />
+        <path
+            android:fillColor="#5E35B1"
+            android:fillType="evenOdd"
+            android:pathData="M1010,-160C1040,-200 1130,-190 1230,-110C1150,-110 1110,-80 1110,-40C1080,-90 1040,-130 1010,-160Z" />
+        <path
+            android:fillColor="#FF8F1F"
+            android:fillType="evenOdd"
+            android:pathData="M755,330C890,375 1042,375 1180,330L1217,440C1052,490 880,490 715,440Z" />
+        <path
+            android:fillColor="#7E57C2"
+            android:fillType="evenOdd"
+            android:pathData="M446,470a520,82 0 1 0 1040,0a520,82 0 1 0 -1040,0Z" />
+        <path
+            android:fillColor="#5E35B1"
+            android:fillType="evenOdd"
+            android:pathData="M446,470A520,82 0 0 0 1486,470A520,50 0 0 1 446,470Z" />
+        <path
+            android:fillColor="#FFD54F"
+            android:fillType="evenOdd"
+            android:pathData="M890,335H1042V462H890ZM925,368V429H1007V368Z" />
+    </group>
+</vector>

@@ -37,7 +37,7 @@ import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.ui.theme.FinancialText
 
 /**
- * The first list on its way: the market summary, the search bar and the closed cards, where [CoinList] puts them.
+ * The first list on its way: the name of the app, the market summary, the search bar and the closed cards, where [CoinList] puts them.
  *
  * @param hasIndex Whether the mood of the market is known or may still come.
  */
@@ -58,6 +58,7 @@ internal fun ColumnScope.CoinListSkeleton(showSummary: Boolean, hasIndex: Boolea
         verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp)
     ) {
         Column {
+            AppTitle()
             if (showSummary) MarketSummary(index = null, total = null, isIndexLoading = hasIndex, isTotalLoading = true)
             Surface(
                 modifier = Modifier
