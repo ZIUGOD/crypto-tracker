@@ -1,7 +1,7 @@
 name: Update the Play Store listing
 
-# Publishes the texts of PLAY_LISTING.md (name, short and full description; English and Portuguese) to the
-# Play Console whenever that file changes on main. Screenshots and the icon are not touched: they stay manual.
+# Publishes the texts of PLAY_LISTING.md (name, short and full description; English, Portuguese and Spanish) and the
+# pictures of distribution/store (icon, feature graphic, screenshots) to the Play Console whenever they change on main.
 # Needs the same PLAY_SERVICE_ACCOUNT_JSON secret as the release (see issue #9), with the
 # "Manage store presence" permission.
 on:

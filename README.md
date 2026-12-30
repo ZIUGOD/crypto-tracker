@@ -14,11 +14,11 @@
 </p>
 
 <p align="center">
-  <img src=".github/images/home.png" width="250" alt="Ranking with the pinned coin">
+  <img src=".github/images/home.png" width="250" alt="Home: the ranking, with Bitcoin and Ethereum pinned">
   &nbsp;
-  <img src=".github/images/settings.png" width="250" alt="Settings: theme, wallpaper colors and language">
+  <img src=".github/images/settings.png" width="250" alt="Settings: the simple mode and what it hides">
   &nbsp;
-  <img src=".github/images/about.png" width="250" alt="About the project">
+  <img src=".github/images/start-here.png" width="250" alt="Start here: short answers for who never bought crypto">
 </p>
 
 ## What it does
