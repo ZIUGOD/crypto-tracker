@@ -39,6 +39,7 @@ import com.example.crypto_tracker.notification.isNotificationPermissionMissing
 import com.example.crypto_tracker.notification.notificationAccess
 import com.example.crypto_tracker.notification.notificationSettingsIntent
 import com.example.crypto_tracker.notification.openBatterySettings
+import com.example.crypto_tracker.notification.opensAppInfoForBattery
 import com.example.crypto_tracker.ui.components.GroupCard
 import java.util.concurrent.TimeUnit
 
@@ -169,7 +170,7 @@ private fun BatteryDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         icon = { Icon(imageVector = Icons.Outlined.BatteryAlert, contentDescription = null) },
         title = { Text(stringResource(R.string.battery_alert_title)) },
-        text = { Text(stringResource(R.string.battery_alert_body, minutes)) },
+        text = { Text(stringResource(if (opensAppInfoForBattery()) R.string.battery_alert_body_app_info else R.string.battery_alert_body, minutes)) },
         confirmButton = {
             TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.battery_open_settings)) }
         },

@@ -183,6 +183,7 @@
     <string name="notification_loading">Updating prices…</string>
     <string name="battery_alert_title">The notification stopped updating</string>
     <string name="battery_alert_body">Android is optimizing this app\'s battery use and may stop it in the background. For the fixed notification to keep updating every %1$d min, turn this off: in the settings that open, tap “Allow background usage”, if it is there, and choose “Unrestricted”.</string>
+    <string name="battery_alert_body_app_info">Android is optimizing this app\'s battery use and may stop it in the background. For the fixed notification to keep updating every %1$d min, turn this off: in the settings that open, tap “Battery” and choose “Unrestricted”.</string>
     <string name="battery_open_settings">Open settings</string>
     <string name="notifications_off_title">Notifications are off</string>
     <string name="notifications_off_body">Turn them on to see your pinned prices in the status bar and get your price alerts.</string>
@@ -272,6 +273,7 @@
     <string name="settings_section_alerts">Alerts and news</string>
     <string name="battery_title">No battery optimization</string>
     <string name="battery_optimized">Android may stop the fixed notification. Tap, open “Allow background usage” and choose “Unrestricted”.</string>
+    <string name="battery_optimized_app_info">Android may stop the fixed notification. Tap, open “Battery” and choose “Unrestricted”.</string>
     <string name="battery_unrestricted">The fixed notification can keep updating in the background</string>
 
     <string name="notification_mode_title">Price notification</string>

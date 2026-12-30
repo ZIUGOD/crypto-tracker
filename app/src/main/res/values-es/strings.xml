@@ -173,6 +173,7 @@
     <string name="notification_loading">Actualizando precios…</string>
     <string name="battery_alert_title">La notificación dejó de actualizarse</string>
     <string name="battery_alert_body">Android está optimizando el uso de batería de esta app y puede detenerla en segundo plano. Para que la notificación fija siga actualizándose cada %1$d min, desactiva esto: en los ajustes que se abren, toca “Permitir uso en segundo plano”, si aparece, y elige “Sin restricciones”.</string>
+    <string name="battery_alert_body_app_info">Android está optimizando el uso de batería de esta app y puede detenerla en segundo plano. Para que la notificación fija siga actualizándose cada %1$d min, desactiva esto: en los ajustes que se abren, toca “Batería” y elige “Sin restricciones”.</string>
     <string name="battery_open_settings">Abrir ajustes</string>
     <string name="notifications_off_title">Notificaciones desactivadas</string>
     <string name="notifications_off_body">Actívalas para ver los precios fijados en la barra de estado y recibir tus alertas de precio.</string>
@@ -262,6 +263,7 @@
     <string name="settings_section_alerts">Alertas y noticias</string>
     <string name="battery_title">Sin optimización de batería</string>
     <string name="battery_optimized">Android puede detener la notificación fija. Toca, abre “Permitir uso en segundo plano” y elige “Sin restricciones”.</string>
+    <string name="battery_optimized_app_info">Android puede detener la notificación fija. Toca, abre “Batería” y elige “Sin restricciones”.</string>
     <string name="battery_unrestricted">La notificación fija puede seguir actualizándose en segundo plano</string>
 
     <string name="notification_mode_title">Notificación de precios</string>

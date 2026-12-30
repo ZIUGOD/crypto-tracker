@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.notification.isBatteryOptimized
 import com.example.crypto_tracker.notification.openBatterySettings
+import com.example.crypto_tracker.notification.opensAppInfoForBattery
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.SwitchCard
 
@@ -34,7 +35,13 @@ internal fun BatterySection() {
         SwitchCard(
             icon = Icons.Outlined.BatterySaver,
             title = stringResource(R.string.battery_title),
-            description = stringResource(if (optimized) R.string.battery_optimized else R.string.battery_unrestricted),
+            description = stringResource(
+                when {
+                    !optimized -> R.string.battery_unrestricted
+                    opensAppInfoForBattery() -> R.string.battery_optimized_app_info
+                    else -> R.string.battery_optimized
+                }
+            ),
             checked = !optimized,
             onCheckedChange = { openBatterySettings(context) },
             checkedIcon = Icons.Default.BatteryFull,
