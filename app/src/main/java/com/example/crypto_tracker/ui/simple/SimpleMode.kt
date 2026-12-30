@@ -8,9 +8,8 @@ import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 
 /**
- * The simple mode: Home lists Bitcoin and the coins of the user, without the summary of the market, and an open coin
- * leaves out the market numbers, the longer charts and the button for a new price alert. The user can also hide whole
- * parts of the app, which then stop working too.
+ * The simple mode: while it is on, the parts of the app the user picked are hidden and stop working too.
+ * Nothing else is left out.
  *
  * The app reads it, Settings and the tour change it, so all of them share one.
  *
@@ -33,9 +32,9 @@ class SimpleModeState(private val prefs: SimpleModePreferences, private val onHi
             state = value
         }
 
-    fun setHidden(part: HideablePart, isHidden: Boolean) = change {
-        chosen = if (isHidden) chosen + part else chosen - part
-        prefs.chosen = chosen
+    fun choose(parts: Set<HideablePart>) = change {
+        prefs.chosen = parts
+        chosen = parts
     }
 
     private fun change(block: () -> Unit) {
@@ -44,9 +43,6 @@ class SimpleModeState(private val prefs: SimpleModePreferences, private val onHi
         if (hidden != before) onHiddenChanged()
     }
 }
-
-/** True while the app shows less. */
-val LocalSimpleMode = staticCompositionLocalOf { false }
 
 /** The parts of the app that are hidden now. */
 val LocalHiddenParts = staticCompositionLocalOf { emptySet<HideablePart>() }

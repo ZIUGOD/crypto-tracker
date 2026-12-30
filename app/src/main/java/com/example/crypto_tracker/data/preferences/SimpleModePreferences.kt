@@ -5,12 +5,23 @@ import android.content.SharedPreferences
 import com.example.crypto_tracker.config.AppConfig
 
 /** What the user can take out of the app in the simple mode. */
-enum class HideablePart { OTHER_COINS, NEWS, PORTFOLIO, ALERTS }
+enum class HideablePart {
+    /** The ranking in the list of Home, but for Bitcoin and the coins of the user. The others stay a tap away. */
+    RANKING,
+
+    /** Every coin but Bitcoin, in the whole app. */
+    OTHER_COINS,
+
+    /** The summary of the market, the market numbers of a coin and its longer charts. */
+    NUMBERS,
+    NEWS,
+    PORTFOLIO,
+    ALERTS
+}
 
 /**
- * Whether the app shows less, for people who are new to crypto, and what it leaves out altogether. Off until the user
- * switches it on. A hidden part does not run either: whoever fetches or notifies asks [hides] first. What the user
- * saved in it stays.
+ * The simple mode: a switch and, under it, what the user takes out of the app while it is on. A hidden part does not
+ * run either: whoever fetches or notifies asks [hides] first. What the user saved in it stays.
  */
 class SimpleModePreferences(private val prefs: SharedPreferences) {
     constructor(context: Context) : this(
@@ -21,10 +32,10 @@ class SimpleModePreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(KEY_ON, false)
         set(value) = prefs.edit().putBoolean(KEY_ON, value).apply()
 
-    /** What to hide while the mode is on. */
+    /** What to hide while the mode is on: a gentle start until the user picks, the same it hid before there was a choice. */
     var chosen: Set<HideablePart>
         get() {
-            val names = prefs.getStringSet(KEY_HIDDEN, null).orEmpty()
+            val names = prefs.getStringSet(KEY_HIDDEN, null) ?: return FIRST_CHOICE
             return HideablePart.entries.filterTo(LinkedHashSet()) { it.name in names }
         }
         set(value) = prefs.edit().putStringSet(KEY_HIDDEN, value.mapTo(HashSet()) { it.name }).apply()
@@ -34,6 +45,7 @@ class SimpleModePreferences(private val prefs: SharedPreferences) {
     private companion object {
         const val KEY_ON = "simple_mode"
         const val KEY_HIDDEN = "simple_mode_hidden"
+        val FIRST_CHOICE = setOf(HideablePart.RANKING, HideablePart.NUMBERS)
     }
 }
 

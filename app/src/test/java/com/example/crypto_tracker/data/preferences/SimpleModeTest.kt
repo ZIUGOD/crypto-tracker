@@ -4,9 +4,11 @@ import com.example.crypto_tracker.data.preferences.HideablePart.NEWS
 import com.example.crypto_tracker.data.preferences.HideablePart.OTHER_COINS
 import com.example.crypto_tracker.notification.NewsNotificationPreferences
 import com.example.crypto_tracker.notification.activeTopics
+import com.example.crypto_tracker.ui.simple.CoinChoice
 import com.example.crypto_tracker.ui.simple.SimpleModeState
+import com.example.crypto_tracker.ui.simple.coinChoiceOf
+import com.example.crypto_tracker.ui.simple.withCoins
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,31 +16,49 @@ class SimpleModeTest {
     private val prefs = SimpleModePreferences(FakeSharedPreferences())
 
     @Test
-    fun nothingIsHiddenUntilTheUserPicks_norWhileTheModeIsOff() {
+    fun onlyWhatTheUserPickedIsHidden_andOnlyWhileTheModeIsOn() {
+        prefs.chosen = setOf(NEWS)
         assertTrue(HideablePart.entries.none(prefs::hides))
         prefs.isOn = true
-        assertTrue(HideablePart.entries.none(prefs::hides))
-        prefs.chosen = setOf(NEWS)
         assertEquals(listOf(NEWS), HideablePart.entries.filter(prefs::hides))
         prefs.isOn = false
-        assertFalse(prefs.hides(NEWS))
         assertEquals("kept for the next time", setOf(NEWS), prefs.chosen)
+        prefs.isOn = true
+        prefs.chosen = emptySet()
+        assertTrue("with nothing marked, no coin may be missing", HideablePart.entries.none(prefs::hides))
+    }
+
+    /** Also what who switched it on before there was a choice goes on seeing. */
+    @Test
+    fun startsHidingMostOfTheRankingAndTheNumbers() {
+        prefs.isOn = true
+        assertEquals(listOf(HideablePart.RANKING, HideablePart.NUMBERS), HideablePart.entries.filter(prefs::hides))
     }
 
     @Test
-    fun onlyAChangeOfWhatIsHiddenIsTold_afterItWasSaved() {
+    fun coinsAreOneChoiceOfThree() {
+        CoinChoice.entries.forEach { before ->
+            CoinChoice.entries.forEach { after ->
+                val hidden = setOf(NEWS).withCoins(before).withCoins(after)
+                assertEquals(after, coinChoiceOf(hidden))
+                assertEquals(setOfNotNull(NEWS, after.part), hidden)
+            }
+        }
+    }
+
+    @Test
+    fun onlyAChangeIsTold_afterItWasSaved() {
         val told = mutableListOf<Boolean>()
         val state = SimpleModeState(prefs) { told += prefs.hides(NEWS) }
 
+        state.choose(setOf(NEWS))
+        assertTrue("the mode is off", told.isEmpty())
         state.isOn = true
-        assertTrue("nothing chosen yet", told.isEmpty())
-        state.setHidden(NEWS, true)
-        state.setHidden(NEWS, true)
+        state.choose(setOf(NEWS))
+        state.choose(emptySet())
         state.isOn = false
-        state.setHidden(NEWS, false)
 
         assertEquals(listOf(true, false), told)
-        assertTrue(state.hidden.isEmpty())
     }
 
     @Test
@@ -66,11 +86,11 @@ class SimpleModeTest {
 
     @Test
     fun hiddenNewsHaveNothingToCheckAndKeepTheChoice() {
-        prefs.isOn = true
         val store = NewsNotificationPreferences(FakeSharedPreferences()) { prefs.hides(NEWS) }
         store.setEnabled(true)
         assertEquals(1, store.activeTopics().size)
 
+        prefs.isOn = true
         prefs.chosen = setOf(NEWS, OTHER_COINS)
 
         assertTrue(store.activeTopics().isEmpty())

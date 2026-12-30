@@ -59,7 +59,6 @@ internal fun CoinAlerts(
     coin: CryptoCoin,
     isPriceRecent: Boolean,
     allAlerts: List<PriceAlert>,
-    canCreate: Boolean,
     onCreate: (Double) -> Unit,
     onActiveChange: (PriceAlert, Boolean) -> Unit,
     onDelete: (PriceAlert) -> Unit
@@ -67,20 +66,19 @@ internal fun CoinAlerts(
     var creating by rememberSaveable(coin.id) { mutableStateOf(false) }
     val isFull = allAlerts.size >= AppConfig.Alerts.MAX_ALERTS
     val coinAlerts = allAlerts.filter { it.coinId == coin.id }
-    if (coinAlerts.isEmpty() && !canCreate) return
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         coinAlerts.forEach { alert ->
             key(alert.id) { AlertRow(alert, onActiveChange, onDelete, showCoin = false) }
         }
-        if (canCreate) FilledTonalButton(
+        FilledTonalButton(
             onClick = { creating = true },
             enabled = !isFull,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.alert_create))
         }
-        if (canCreate && isFull) {
+        if (isFull) {
             Text(
                 text = stringResource(R.string.alert_limit_reached, AppConfig.Alerts.MAX_ALERTS),
                 style = MaterialTheme.typography.bodySmall,

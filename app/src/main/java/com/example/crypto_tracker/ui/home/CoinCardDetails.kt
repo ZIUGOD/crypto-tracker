@@ -60,7 +60,6 @@ import com.example.crypto_tracker.ui.components.isAppDark
 import com.example.crypto_tracker.ui.components.openInApp
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
-import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.theme.FinancialText
@@ -105,7 +104,7 @@ internal fun CardDetails(
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CoinDescriptions.resFor(coin.id)?.let { CoinDescription(stringResource(it)) }
-                if (!LocalSimpleMode.current) MarketStats(coin)
+                if (HideablePart.NUMBERS !in LocalHiddenParts.current) MarketStats(coin)
             }
         }
         // Bitcoin is where most people begin, so the help for beginners is there.

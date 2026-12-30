@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -67,9 +69,11 @@ import com.example.crypto_tracker.ui.effects.MarketBackground
 import com.example.crypto_tracker.ui.effects.Season
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
-import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
+import com.example.crypto_tracker.ui.simple.CoinChoice
 import com.example.crypto_tracker.ui.simple.SimpleModeState
+import com.example.crypto_tracker.ui.simple.coinChoiceOf
+import com.example.crypto_tracker.ui.simple.withCoins
 import com.example.crypto_tracker.ui.home.CoinDescriptions
 import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
@@ -302,6 +306,12 @@ fun CryptotrackerApp(
         }
     }
     val hidden = simpleMode.hidden
+    // Whoever asks for the other coins changes the choice itself, so Settings never says otherwise.
+    val showAllCoins = {
+        val before = coinChoiceOf(simpleMode.chosen)
+        simpleMode.choose(simpleMode.chosen.withCoins(CoinChoice.ALL));
+        { simpleMode.choose(simpleMode.chosen.withCoins(before)) }
+    }
     val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
     // Worked out again on every return to the app, which may stay open for days.
     var season by remember { mutableStateOf<Season?>(null) }
@@ -328,10 +338,12 @@ fun CryptotrackerApp(
     }
     LaunchedEffect(sharedFile) {
         if (sharedFile == null) return@LaunchedEffect
+        // Whoever sends a file to the portfolio wants it back.
         if (HideablePart.PORTFOLIO in hidden) {
-            Toast.makeText(context, R.string.portfolio_is_hidden, Toast.LENGTH_LONG).show()
-            onSharedFileRead()
-        } else currentDestination = AppDestinations.PORTFOLIO
+            simpleMode.choose(simpleMode.chosen - HideablePart.PORTFOLIO)
+            Toast.makeText(context, R.string.portfolio_is_back, Toast.LENGTH_LONG).show()
+        }
+        currentDestination = AppDestinations.PORTFOLIO
     }
 
     val isTouring = tourStep != null
@@ -362,7 +374,6 @@ fun CryptotrackerApp(
 
     CompositionLocalProvider(
         LocalSeeThroughCards provides effects.marketColors,
-        LocalSimpleMode provides simpleMode.isOn,
         LocalHiddenParts provides hidden,
         LocalTourTargets provides tourTargets
     ) {
@@ -412,13 +423,15 @@ fun CryptotrackerApp(
                             onStartHere = onStartHere,
                             isChoosing = isChoosing,
                             onChosen = { currentDestination = AppDestinations.PORTFOLIO },
-                            onStopChoosing = { isChoosing = false }
+                            onStopChoosing = { isChoosing = false },
+                            onShowAllCoins = showAllCoins
                         )
                         AppDestinations.PORTFOLIO -> PortfolioScreen(
                             onChooseCoin = {
                                 isChoosing = true
                                 currentDestination = AppDestinations.HOME
                             },
+                            onShowAllCoins = { showAllCoins() },
                             sharedFile = sharedFile,
                             onSharedFileRead = onSharedFileRead,
                             modifier = screenModifier
@@ -437,7 +450,8 @@ fun CryptotrackerApp(
                             onStartHere = onStartHere,
                             onChangeAdChoice = onChangeAdChoice,
                             effects = effects,
-                            simpleMode = simpleMode
+                            simpleMode = simpleMode,
+                            isAtTop = innerPadding.calculateTopPadding() <= WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                         )
                     }
                     // Here and not over the whole window: nothing may cover the ad above.

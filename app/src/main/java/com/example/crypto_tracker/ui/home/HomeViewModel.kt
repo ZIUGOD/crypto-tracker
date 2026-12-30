@@ -213,11 +213,6 @@ class HomeViewModel(
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
 
-    private val _showsAllCoins = MutableStateFlow(false)
-
-    /** Whether the user asked for the whole list, which the simple mode starts without. */
-    val showsAllCoins: StateFlow<Boolean> = _showsAllCoins.asStateFlow()
-
     /** Changes each time the user hides or brings back a part of the app. */
     private val hiddenChanges = MutableStateFlow(0)
 
@@ -282,14 +277,21 @@ class HomeViewModel(
         _pinnedCoinIds.value = pinnedStore.getSelectedCoinIds()
         _favoriteCoinIds.value = favoriteStore.load().orEmpty()
         hiddenChanges.update { it + 1 }
-        startChoosing()
+        if (hides(HideablePart.OTHER_COINS)) startChoosing()
         val shown = (_uiState.value as? HomeUiState.Success)?.let { it.withoutHidden() ?: HomeUiState.Loading }
         if (shown != null) _uiState.value = shown
         priceSync.setEnabled(_pinnedCoinIds.value.isNotEmpty())
         if (_pinnedCoinIds.value.isEmpty()) notifier.cancel() else postFreshPrices()
         widget.onCoinsChanged()
-        refresh()
+        // Several taps in a row are not several requests: only other coins need new prices.
+        val needed = hiddenCoins()
+        if (needed != askedWithHidden) refresh()
+        askedWithHidden = needed
     }
+
+    private fun hiddenCoins() = setOf(HideablePart.OTHER_COINS, HideablePart.PORTFOLIO).filter(hides)
+
+    private var askedWithHidden = hiddenCoins()
 
     /** Null when nothing is left to show. */
     private fun HomeUiState.Success.withoutHidden(): HomeUiState.Success? =
@@ -437,10 +439,6 @@ class HomeViewModel(
     /** The ranking does not bring these, so they are asked for by id. The others come with it, without a chart. */
     private fun ownCoinsOutsideTheRanking(): Set<String> = (_favoriteCoinIds.value + heldCoinIds()).filterTo(HashSet()) {
         (listedCoin(it)?.rank ?: 0) !in 1..AppConfig.Market.TOP_COINS_COUNT
-    }
-
-    fun showAllCoins(all: Boolean) {
-        _showsAllCoins.value = all
     }
 
     fun clearFilter() {

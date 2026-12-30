@@ -68,7 +68,6 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.marketTotalOf
 import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.components.groupedShape
-import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.tour.pointedAt
@@ -87,13 +86,13 @@ class CoinListActions(
     val onLoadLongChart: (CryptoCoin) -> Unit = {},
     val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
-    val onShowAll: (Boolean) -> Unit = {},
+    val onShowAll: () -> Unit = {},
     val onCoinsShown: (List<String>) -> Unit = {}
 )
 
 /**
- * The ranking under its search bar, which leaves while the user scrolls down and returns on the way up. In the simple mode
- * it is short until [showsAll].
+ * The ranking under its search bar, which leaves while the user scrolls down and returns on the way up. It is short
+ * while the user hides the ranking.
  */
 @Composable
 internal fun CoinList(
@@ -112,13 +111,13 @@ internal fun CoinList(
     fearGreed: FearGreed?,
     isFearGreedLoading: Boolean,
     isChoosing: Boolean,
-    showsAll: Boolean,
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
-    val isSimple = LocalSimpleMode.current
-    val onlyBitcoin = HideablePart.OTHER_COINS in LocalHiddenParts.current
+    val hidden = LocalHiddenParts.current
+    val onlyBitcoin = HideablePart.OTHER_COINS in hidden
+    val hidesRanking = HideablePart.RANKING in hidden && !onlyBitcoin
     // Whoever is choosing a coin for the portfolio sees them all.
-    val isShort = isSimple && !showsAll && !isChoosing
+    val isShort = hidesRanking && !isChoosing
     val coins = remember(state.coins, filter, ownCoinIds, isShort) { filter.applyTo(state.coins, ownCoinIds, isShort) }
     val focus = LocalFocusManager.current
     val listState = rememberLazyListState()
@@ -129,7 +128,6 @@ internal fun CoinList(
         listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
-    BackHandler(enabled = isSimple && showsAll && !isChoosing) { actions.onShowAll(false) }
     BackHandler(enabled = filter.isActive) {
         focus.clearFocus()
         actions.onClearFilter()
@@ -232,8 +230,8 @@ internal fun CoinList(
                     alerts = { coinAlerts(coin, isPriceRecent) }
                 )
             }
-            if (isSimple && !onlyBitcoin && !isChoosing && !filter.isActive) {
-                item(key = "more", contentType = "more") { MoreCoinsButton(isShort, onClick = { actions.onShowAll(isShort) }) }
+            if (hidesRanking && !isChoosing && !filter.isActive) {
+                item(key = "more", contentType = "more") { MoreCoinsButton(actions.onShowAll) }
             }
         }
         if (coins.isEmpty()) NothingFound(Modifier.padding(top = barHeight))
@@ -326,12 +324,12 @@ private fun Modifier.steppedBack(isBack: Boolean): Modifier {
     return blur((AppConfig.Design.UNFOCUSED_BLUR_DP * amount).dp).alpha(1f - (1f - AppConfig.Design.UNFOCUSED_ALPHA) * amount)
 }
 
-/** Under the list of the simple mode: opens the whole ranking, or goes back to the short one. */
+/** Under the list while the ranking is hidden: the ranking is not hidden any more, here and in Settings. */
 @Composable
-private fun MoreCoinsButton(isShort: Boolean, onClick: () -> Unit) {
+private fun MoreCoinsButton(onClick: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
         OutlinedButton(onClick = onClick) {
-            Text(stringResource(if (isShort) R.string.home_show_all else R.string.home_show_less))
+            Text(stringResource(R.string.home_show_all))
         }
     }
 }

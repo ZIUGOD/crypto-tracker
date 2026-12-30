@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,7 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.ui.components.SwitchCard
+import com.example.crypto_tracker.ui.components.groupedShape
+import com.example.crypto_tracker.ui.simple.SimpleModeCard
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 
 /**
@@ -162,13 +161,7 @@ private fun StepCard(step: TourStep, simpleMode: SimpleModeState, onNext: () -> 
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (step.next == null) {
-                    SwitchCard(
-                        icon = Icons.Outlined.Spa,
-                        title = stringResource(R.string.simple_mode_title),
-                        description = stringResource(R.string.simple_mode_description),
-                        checked = simpleMode.isOn,
-                        onCheckedChange = { simpleMode.isOn = it }
-                    )
+                    SimpleModeCard(simpleMode, shape = groupedShape(0, 1))
                 }
             }
             FlowRow(

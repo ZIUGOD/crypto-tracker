@@ -14,8 +14,10 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +54,6 @@ import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
-import com.example.crypto_tracker.ui.simple.LocalSimpleMode
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.ui.tour.HoldingGuideCard
@@ -71,6 +72,7 @@ import kotlinx.coroutines.launch
  * @param onStartHere Opens the answers for people who are new to crypto.
  * @param isChoosing Whether the user came from the portfolio to choose a coin for it, and is shown how.
  * @param onChosen The coin is in the portfolio. [onStopChoosing]: the user wants no more help.
+ * @param onShowAllCoins Takes the coins out of what the user hides, and returns how to undo it.
  */
 @Composable
 fun HomeScreen(
@@ -80,6 +82,7 @@ fun HomeScreen(
     isChoosing: Boolean = false,
     onChosen: () -> Unit = {},
     onStopChoosing: () -> Unit = {},
+    onShowAllCoins: () -> (() -> Unit) = { {} },
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
@@ -98,14 +101,13 @@ fun HomeScreen(
     val expandedCoinId by viewModel.expandedCoinId.collectAsStateWithLifecycle()
     val loadingChartId by viewModel.loadingChartId.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
-    val showsAllCoins by viewModel.showsAllCoins.collectAsStateWithLifecycle()
-    val isSimple = LocalSimpleMode.current
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val alerts by alertsViewModel.alerts.collectAsStateWithLifecycle()
     val longCharts by viewModel.longCharts.collectAsStateWithLifecycle()
     val walletEntries by walletViewModel.entries.collectAsStateWithLifecycle()
     val holdings by portfolioViewModel.holdings.collectAsStateWithLifecycle()
     val hidden = LocalHiddenParts.current
+    val showsNumbers = HideablePart.NUMBERS !in hidden
     val heldCoinIds = remember(holdings, hidden) {
         if (HideablePart.PORTFOLIO in hidden) emptySet() else holdings.mapTo(HashSet()) { it.coinId }
     }
@@ -122,9 +124,9 @@ fun HomeScreen(
         onBatteryRefused = viewModel::refuseBatteryPrompt
     )
 
-    LifecycleResumeEffect(viewModel, isSimple) {
+    LifecycleResumeEffect(viewModel, showsNumbers) {
         viewModel.onScreenShown()
-        if (!isSimple) summaryViewModel.refresh()
+        if (showsNumbers) summaryViewModel.refresh()
         onPauseOrDispose {}
     }
 
@@ -155,6 +157,7 @@ fun HomeScreen(
         if (!shareCoin(context, coin, pricesAt, locale)) scope.launch { snackbar.showSnackbar(shareFailed) }
     }
     val onShare by rememberUpdatedState(share)
+    val showAllCoins by rememberUpdatedState(onShowAllCoins)
     val openStartHere by rememberUpdatedState(onStartHere)
 
     val listActions = remember(viewModel) {
@@ -169,7 +172,18 @@ fun HomeScreen(
             onLoadLongChart = viewModel::loadLongChart,
             onToggleOnly = viewModel::toggleOnly,
             onClearFilter = viewModel::clearFilter,
-            onShowAll = viewModel::showAllCoins,
+            onShowAll = {
+                val undo = showAllCoins()
+                scope.launch {
+                    snackbar.currentSnackbarData?.dismiss()
+                    val answer = snackbar.showSnackbar(
+                        message = resources.getString(R.string.home_showing_all),
+                        actionLabel = resources.getString(R.string.undo),
+                        duration = SnackbarDuration.Short
+                    )
+                    if (answer == SnackbarResult.ActionPerformed) undo()
+                }
+            },
             onCoinsShown = viewModel::onCoinsShown
         )
     }
@@ -191,17 +205,15 @@ fun HomeScreen(
             onEnableNotifications = enableNotifications,
             topRequests = topRequests,
             // Left out of the tour: it needs the room on small screens, and it is a lot for a beginner.
-            showSummary = showSummary && !isTouring && !isSimple,
+            showSummary = showSummary && !isTouring && showsNumbers,
             fearGreed = fearGreed,
             isFearGreedLoading = isFearGreedLoading,
-            isChoosing = isChoosing,
-            showsAllCoins = showsAllCoins
+            isChoosing = isChoosing
         ) { coin, isPriceRecent ->
             if (HideablePart.ALERTS !in hidden) CoinAlerts(
                 coin = coin,
                 isPriceRecent = isPriceRecent,
                 allAlerts = alerts,
-                canCreate = !isSimple,
                 onCreate = { target ->
                     alertsViewModel.create(coin, target, isPriceRecent)
                     viewModel.remindIfNotificationsBlocked()
@@ -257,7 +269,6 @@ fun HomeContent(
     fearGreed: FearGreed? = null,
     isFearGreedLoading: Boolean = false,
     isChoosing: Boolean = false,
-    showsAllCoins: Boolean = false,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -290,7 +301,6 @@ fun HomeContent(
                 fearGreed = fearGreed,
                 isFearGreedLoading = isFearGreedLoading,
                 isChoosing = isChoosing,
-                showsAll = showsAllCoins,
                 coinAlerts = coinAlerts
             )
         }

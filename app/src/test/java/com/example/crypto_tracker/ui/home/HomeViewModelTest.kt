@@ -1170,6 +1170,11 @@ class HomeViewModelTest {
             assertEquals("all", repo.requests.last())
             assertEquals(all, (vm.uiState.value as HomeUiState.Success).coins)
             assertEquals(setOf("coin2"), vm.ownCoinIds.value)
+
+            val requests = repo.requests.size
+            hidden += HideablePart.NUMBERS
+            vm.onHiddenChanged()
+            assertEquals("the coins are the same", requests, repo.requests.size)
         } finally {
             vm.viewModelScope.cancel() // Or a failure would go on polling for ever.
         }

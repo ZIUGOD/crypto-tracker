@@ -1,11 +1,18 @@
 package com.example.crypto_tracker.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -31,6 +39,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.simple.SimpleModeCard
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.HideablePart
@@ -73,6 +82,8 @@ fun SettingsScreen(
     onChangeAdChoice: (() -> Unit)? = null,
     effects: EffectsState,
     simpleMode: SimpleModeState,
+    /** Whether nothing, such as an ad, is between this screen and the status bar. */
+    isAtTop: Boolean = false,
     onSignedOut: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory)
@@ -115,24 +126,19 @@ fun SettingsScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
-            .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
-    ) {
-        ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
-        CardGroup { StartHereCard(onStartHere, shape = groupedShape(0, 1)) }
-        SimpleModeSection(simpleMode, modifier = Modifier.padding(top = 12.dp))
-
-        val rate = {
-            ratingReminder.markAnswered()
-            showRating = false
-            openStorePage(context)
-        }
-        if (showRating) {
+    val rate = {
+        ratingReminder.markAnswered()
+        showRating = false
+        openStorePage(context)
+    }
+    Column(modifier = modifier.fillMaxSize()) {
+        // It leaves upwards, where it hangs from, and the settings follow it.
+        AnimatedVisibility(
+            visible = showRating,
+            exit = shrinkVertically(shrinkTowards = Alignment.Bottom, clip = false)
+        ) {
             RatingCard(
+                isAtTop = isAtTop,
                 onRate = rate,
                 onDismiss = {
                     ratingReminder.markAnswered()
@@ -140,170 +146,209 @@ fun SettingsScreen(
                 }
             )
         }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+                .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+        ) {
+            ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
+            CardGroup {
+                StartHereCard(onStartHere, shape = groupedShape(0, 2))
+                SimpleModeCard(simpleMode, shape = groupedShape(1, 2))
+            }
 
-        SectionHeader(stringResource(R.string.settings_section_display))
-        CardGroup {
-            val cards = if (supportsDynamicColor) 4 else 3
-            ThemeSection(
-                selected = uiState.themeMode,
-                onSelected = { mode ->
-                    viewModel.setThemeMode(mode)
-                    onThemeChanged(mode)
-                },
-                shape = groupedShape(0, cards)
-            )
-            // Wallpaper colors do not exist before Android 12, so the option is not offered there.
-            if (supportsDynamicColor) {
-                SwitchCard(
-                    icon = Icons.Outlined.Palette,
-                    title = stringResource(R.string.dynamic_color_title),
-                    description = stringResource(R.string.dynamic_color_description),
-                    checked = uiState.dynamicColor,
-                    onCheckedChange = { enabled ->
-                        viewModel.setDynamicColor(enabled)
-                        onDynamicColorChanged(enabled)
+            SectionHeader(stringResource(R.string.settings_section_display))
+            CardGroup {
+                val cards = if (supportsDynamicColor) 4 else 3
+                ThemeSection(
+                    selected = uiState.themeMode,
+                    onSelected = { mode ->
+                        viewModel.setThemeMode(mode)
+                        onThemeChanged(mode)
                     },
-                    shape = groupedShape(1, cards)
+                    shape = groupedShape(0, cards)
+                )
+                // Wallpaper colors do not exist before Android 12, so the option is not offered there.
+                if (supportsDynamicColor) {
+                    SwitchCard(
+                        icon = Icons.Outlined.Palette,
+                        title = stringResource(R.string.dynamic_color_title),
+                        description = stringResource(R.string.dynamic_color_description),
+                        checked = uiState.dynamicColor,
+                        onCheckedChange = { enabled ->
+                            viewModel.setDynamicColor(enabled)
+                            onDynamicColorChanged(enabled)
+                        },
+                        shape = groupedShape(1, cards)
+                    )
+                }
+                SwitchCard(
+                    icon = Icons.Outlined.Gradient,
+                    title = stringResource(R.string.market_colors_title),
+                    description = stringResource(R.string.market_colors_description),
+                    checked = effects.marketColors,
+                    onCheckedChange = { effects.marketColors = it },
+                    shape = groupedShape(cards - 2, cards)
+                )
+                SwitchCard(
+                    icon = Icons.Outlined.AcUnit,
+                    title = stringResource(R.string.seasonal_effects_title),
+                    description = stringResource(R.string.seasonal_effects_description),
+                    checked = effects.seasonal,
+                    onCheckedChange = { effects.seasonal = it },
+                    shape = groupedShape(cards - 1, cards)
                 )
             }
-            SwitchCard(
-                icon = Icons.Outlined.Gradient,
-                title = stringResource(R.string.market_colors_title),
-                description = stringResource(R.string.market_colors_description),
-                checked = effects.marketColors,
-                onCheckedChange = { effects.marketColors = it },
-                shape = groupedShape(cards - 2, cards)
-            )
-            SwitchCard(
-                icon = Icons.Outlined.AcUnit,
-                title = stringResource(R.string.seasonal_effects_title),
-                description = stringResource(R.string.seasonal_effects_description),
-                checked = effects.seasonal,
-                onCheckedChange = { effects.seasonal = it },
-                shape = groupedShape(cards - 1, cards)
-            )
-        }
 
-        SectionHeader(stringResource(R.string.settings_section_general))
-        CardGroup {
-            // The simple mode leaves the summary out, so there is nothing to choose.
-            val cards = if (simpleMode.isOn) 2 else 3
-            LanguageSection(
-                current = uiState.language,
-                isAutomatic = uiState.isLanguageAutomatic,
-                onSelected = { choice ->
-                    val before = uiState.language
-                    viewModel.setLanguage(choice)
-                    val after = viewModel.uiState.value.language
-                    if (after != before) onLanguageChanged(after)
+            SectionHeader(stringResource(R.string.settings_section_general))
+            CardGroup {
+                // With the numbers hidden the summary is out, so there is nothing to choose.
+                val showsNumbers = HideablePart.NUMBERS !in simpleMode.hidden
+                val cards = if (showsNumbers) 3 else 2
+                LanguageSection(
+                    current = uiState.language,
+                    isAutomatic = uiState.isLanguageAutomatic,
+                    onSelected = { choice ->
+                        val before = uiState.language
+                        viewModel.setLanguage(choice)
+                        val after = viewModel.uiState.value.language
+                        if (after != before) onLanguageChanged(after)
+                    },
+                    shape = groupedShape(0, cards)
+                )
+                CurrencySection(
+                    current = uiState.currency,
+                    isAutomatic = uiState.isCurrencyAutomatic,
+                    onSelected = viewModel::setCurrency,
+                    shape = groupedShape(1, cards)
+                )
+                val summary = remember(context) { MarketSummaryPreferences(context) }
+                var showSummary by remember { mutableStateOf(summary.isShown) }
+                Connected(showsNumbers) {
+                    SwitchCard(
+                        icon = Icons.Outlined.Speed,
+                        title = stringResource(R.string.market_summary_title),
+                        description = stringResource(R.string.market_summary_description, AppConfig.Market.LISTED_COINS_COUNT),
+                        checked = showSummary,
+                        onCheckedChange = {
+                            summary.isShown = it
+                            showSummary = it
+                        },
+                        shape = groupedShape(2, cards)
+                    )
+                }
+            }
+
+            SectionHeader(stringResource(R.string.settings_section_notifications))
+            NotificationSection(
+                mode = uiState.notificationMode,
+                intervalMinutes = uiState.notificationIntervalMinutes,
+                onModeSelected = viewModel::setNotificationMode,
+                onIntervalSelected = viewModel::setNotificationInterval
+            )
+            Footnote(
+                stringResource(
+                    R.string.settings_prices_note,
+                    TimeUnit.MILLISECONDS.toMinutes(AppConfig.Timing.UI_POLLING_INTERVAL_MS).toInt(),
+                    TimeUnit.MILLISECONDS.toMinutes(AppConfig.LivePrices.UPDATE_INTERVAL_MS).toInt()
+                )
+            )
+            DailySummarySection(
+                enabled = uiState.dailySummary,
+                minuteOfDay = uiState.summaryMinuteOfDay,
+                onEnabledChange = { enabled ->
+                    viewModel.setDailySummary(enabled)
+                    if (enabled && isNotificationPermissionMissing(context)) {
+                        askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 },
-                shape = groupedShape(0, cards)
+                onTimeSelected = viewModel::setSummaryTime
             )
-            CurrencySection(
-                current = uiState.currency,
-                isAutomatic = uiState.isCurrencyAutomatic,
-                onSelected = viewModel::setCurrency,
-                shape = groupedShape(1, cards)
-            )
-            val summary = remember(context) { MarketSummaryPreferences(context) }
-            var showSummary by remember { mutableStateOf(summary.isShown) }
-            if (!simpleMode.isOn) SwitchCard(
-                icon = Icons.Outlined.Speed,
-                title = stringResource(R.string.market_summary_title),
-                description = stringResource(R.string.market_summary_description, AppConfig.Market.LISTED_COINS_COUNT),
-                checked = showSummary,
-                onCheckedChange = {
-                    summary.isShown = it
-                    showSummary = it
-                },
-                shape = groupedShape(2, cards)
+            SectionHeader(stringResource(R.string.settings_section_battery))
+            BatterySection()
+
+            val hidden = simpleMode.hidden
+            val showsAlerts = HideablePart.ALERTS !in hidden
+            val showsNews = HideablePart.NEWS !in hidden
+            Connected(showsAlerts || showsNews) {
+                SectionHeader(
+                    stringResource(
+                        when {
+                            !showsNews -> R.string.settings_section_only_alerts
+                            !showsAlerts -> R.string.news_title
+                            else -> R.string.settings_section_alerts
+                        }
+                    )
+                )
+            }
+            Connected(showsAlerts) {
+                Column {
+                    PriceAlertsSection(
+                        alerts = if (HideablePart.OTHER_COINS in hidden) alerts.filter { it.coinId == AppConfig.Market.BITCOIN_ID } else alerts,
+                        onActiveChange = alertsViewModel::setActive,
+                        onDelete = alertsViewModel::delete,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                    MoveAlertSection(
+                        enabled = uiState.moveAlerts,
+                        percent = uiState.movePercent,
+                        onEnabledChange = { enabled ->
+                            viewModel.setMoveAlerts(enabled)
+                            if (enabled && isNotificationPermissionMissing(context)) {
+                                askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                        onPercentSelected = viewModel::setMovePercent,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            }
+            Connected(showsNews) {
+                NewsNotificationSection(
+                    enabled = uiState.newsNotifications,
+                    followedTopicIds = uiState.followedTopicIds,
+                    onEnabledChange = { enabled ->
+                        viewModel.setNewsNotifications(enabled)
+                        if (enabled && isNotificationPermissionMissing(context)) {
+                            askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    onTopicToggled = viewModel::toggleNewsTopic,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+
+            if (googleSignIn != null) {
+                AccountSection(
+                    account = uiState.account,
+                    privacyAccepted = uiState.privacyAccepted,
+                    isSigningIn = uiState.isSigningIn,
+                    canSignIn = uiState.canSignIn,
+                    onPrivacyAcceptedChange = viewModel::setPrivacyAccepted,
+                    onSignIn = { viewModel.signIn(googleSignIn) },
+                    onSignOut = {
+                        viewModel.signOut()
+                        onSignedOut()
+                    }
+                )
+            }
+
+            ProjectSection(
+                language = uiState.language,
+                versionStatus = uiState.versionStatus,
+                onShowWelcome = onShowWelcome,
+                onRate = rate,
+                onChangeAdChoice = onChangeAdChoice
             )
         }
-
-        SectionHeader(stringResource(R.string.settings_section_notifications))
-        NotificationSection(
-            mode = uiState.notificationMode,
-            intervalMinutes = uiState.notificationIntervalMinutes,
-            onModeSelected = viewModel::setNotificationMode,
-            onIntervalSelected = viewModel::setNotificationInterval
-        )
-        Footnote(
-            stringResource(
-                R.string.settings_prices_note,
-                TimeUnit.MILLISECONDS.toMinutes(AppConfig.Timing.UI_POLLING_INTERVAL_MS).toInt(),
-                TimeUnit.MILLISECONDS.toMinutes(AppConfig.LivePrices.UPDATE_INTERVAL_MS).toInt()
-            )
-        )
-        DailySummarySection(
-            enabled = uiState.dailySummary,
-            minuteOfDay = uiState.summaryMinuteOfDay,
-            onEnabledChange = { enabled ->
-                viewModel.setDailySummary(enabled)
-                if (enabled && isNotificationPermissionMissing(context)) {
-                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            },
-            onTimeSelected = viewModel::setSummaryTime
-        )
-        SectionHeader(stringResource(R.string.settings_section_battery))
-        BatterySection()
-
-        val hidden = simpleMode.hidden
-        val showsAlerts = HideablePart.ALERTS !in hidden
-        val showsNews = HideablePart.NEWS !in hidden
-        if (showsAlerts || showsNews) SectionHeader(stringResource(R.string.settings_section_alerts))
-        if (showsAlerts) PriceAlertsSection(
-            alerts = if (HideablePart.OTHER_COINS in hidden) alerts.filter { it.coinId == AppConfig.Market.BITCOIN_ID } else alerts,
-            onActiveChange = alertsViewModel::setActive,
-            onDelete = alertsViewModel::delete,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-        if (showsAlerts) MoveAlertSection(
-            enabled = uiState.moveAlerts,
-            percent = uiState.movePercent,
-            onEnabledChange = { enabled ->
-                viewModel.setMoveAlerts(enabled)
-                if (enabled && isNotificationPermissionMissing(context)) {
-                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            },
-            onPercentSelected = viewModel::setMovePercent,
-            modifier = Modifier.padding(top = 12.dp)
-        )
-        if (showsNews) NewsNotificationSection(
-            enabled = uiState.newsNotifications,
-            followedTopicIds = uiState.followedTopicIds,
-            onEnabledChange = { enabled ->
-                viewModel.setNewsNotifications(enabled)
-                if (enabled && isNotificationPermissionMissing(context)) {
-                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            },
-            onTopicToggled = viewModel::toggleNewsTopic,
-            modifier = Modifier.padding(top = 12.dp)
-        )
-
-        if (googleSignIn != null) {
-            AccountSection(
-                account = uiState.account,
-                privacyAccepted = uiState.privacyAccepted,
-                isSigningIn = uiState.isSigningIn,
-                canSignIn = uiState.canSignIn,
-                onPrivacyAcceptedChange = viewModel::setPrivacyAccepted,
-                onSignIn = { viewModel.signIn(googleSignIn) },
-                onSignOut = {
-                    viewModel.signOut()
-                    onSignedOut()
-                }
-            )
-        }
-
-        ProjectSection(
-            language = uiState.language,
-            versionStatus = uiState.versionStatus,
-            onShowWelcome = onShowWelcome,
-            onRate = rate,
-            onChangeAdChoice = onChangeAdChoice
-        )
     }
+}
+
+/** Settings of a part the simple mode can hide: they leave and come back with it, before the eyes of the user. */
+@Composable
+private fun ColumnScope.Connected(isShown: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(visible = isShown, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { content() }
 }

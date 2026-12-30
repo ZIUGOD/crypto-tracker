@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +83,7 @@ import com.example.crypto_tracker.ui.wallet.WalletViewModel
 fun PortfolioScreen(
     onChooseCoin: () -> Unit,
     modifier: Modifier = Modifier,
+    onShowAllCoins: () -> Unit = {},
     sharedFile: String? = null,
     onSharedFileRead: () -> Unit = {},
     homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
@@ -157,7 +159,10 @@ fun PortfolioScreen(
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
         // Otherwise they would seem lost.
-        if (holdings.size < allHoldings.size) Footnote(stringResource(R.string.portfolio_hidden_coins))
+        if (holdings.size < allHoldings.size) {
+            Footnote(stringResource(R.string.portfolio_hidden_coins))
+            TextButton(onClick = onShowAllCoins) { Text(stringResource(R.string.home_show_all)) }
+        }
         if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin = chooseCoin, walletAction = walletAction)
         else PortfolioContent(
             summary,

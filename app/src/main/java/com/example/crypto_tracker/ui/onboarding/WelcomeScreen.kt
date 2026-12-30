@@ -46,6 +46,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.data.preferences.SimpleModePreferences
+import com.example.crypto_tracker.data.preferences.HideablePart
+import androidx.compose.ui.platform.LocalContext
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.ui.components.appLocale
@@ -63,8 +66,8 @@ private class WelcomeBlock(
 )
 
 @Composable
-private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme) {
-    listOf(
+private fun welcomeBlocks(hidesNews: Boolean): List<WelcomeBlock> = with(MaterialTheme.colorScheme) {
+    listOfNotNull(
         WelcomeBlock(
             Icons.AutoMirrored.Outlined.ShowChart,
             stringResource(R.string.welcome_prices_title),
@@ -95,12 +98,12 @@ private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme
             stringResource(R.string.welcome_news_text, AppConfig.News.editionFor(AppLanguage.fromTag(appLocale().toLanguageTag())).sourceName),
             surfaceVariant,
             onSurfaceVariant
-        )
+        ).takeUnless { hidesNews }
     )
 }
 
 /**
- * A word of thanks and how the app works, in four short blocks told apart by color. Shown on the first start and again from Settings.
+ * A word of thanks and how the app works, in a few short blocks told apart by color. Shown on the first start and again from Settings.
  *
  * @param firstTime On the first start the buttons wait [AppConfig.Onboarding.BUTTON_DELAY_MS], so the screen is not
  * dismissed by a stray tap; reopened from Settings it can be closed right away.
@@ -108,6 +111,8 @@ private fun welcomeBlocks(): List<WelcomeBlock> = with(MaterialTheme.colorScheme
  */
 @Composable
 fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val hidesNews = remember(context) { SimpleModePreferences(context).hides(HideablePart.NEWS) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -140,7 +145,7 @@ fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    welcomeBlocks().forEach { BlockCard(it) }
+                    welcomeBlocks(hidesNews).forEach { BlockCard(it) }
                 }
                 WelcomeButtons(firstTime, onTour, onDone)
             }

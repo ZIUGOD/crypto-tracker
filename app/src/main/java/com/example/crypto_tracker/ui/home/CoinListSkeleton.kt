@@ -32,7 +32,8 @@ import com.example.crypto_tracker.ui.components.SkeletonLine
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.skeletonPulse
 import com.example.crypto_tracker.ui.effects.cardColor
-import com.example.crypto_tracker.ui.simple.LocalSimpleMode
+import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.ui.theme.FinancialText
 
 /**
@@ -43,8 +44,8 @@ import com.example.crypto_tracker.ui.theme.FinancialText
 @Composable
 internal fun ColumnScope.CoinListSkeleton(showSummary: Boolean, hasIndex: Boolean) {
     val description = stringResource(R.string.home_loading)
-    // The simple mode begins with Bitcoin alone.
-    val rows = if (LocalSimpleMode.current) 1 else AppConfig.Design.SKELETON_COIN_ROWS
+    val hidden = LocalHiddenParts.current
+    val rows = if (HideablePart.RANKING in hidden || HideablePart.OTHER_COINS in hidden) 1 else AppConfig.Design.SKELETON_COIN_ROWS
     Column(
         modifier = Modifier
             .weight(1f)

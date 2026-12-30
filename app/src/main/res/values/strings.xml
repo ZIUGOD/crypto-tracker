@@ -42,7 +42,8 @@
     <string name="market_total_description">Value of the %1$d biggest coins: %2$s, %3$s in 24 hours</string>
     <string name="home_search_empty">No coin found among the top %1$d</string>
     <string name="home_show_all">See other coins</string>
-    <string name="home_show_less">See fewer coins</string>
+    <string name="home_showing_all">Showing all coins</string>
+    <string name="undo">Undo</string>
 
     <!-- Coin card -->
     <string name="coin_expand_details">Expand details</string>
@@ -381,18 +382,24 @@
     <string name="tour_start_here_title">New to crypto?</string>
     <string name="tour_start_here_text">Start here answers the most common fears. You find it again in Settings and when you open Bitcoin.</string>
     <string name="simple_mode_title">Simple mode</string>
-    <string name="simple_mode_description">Only Bitcoin and your own coins, with fewer numbers</string>
-    <string name="hide_other_coins">Hide the other coins</string>
-    <string name="hide_other_coins_description">Only Bitcoin in the whole app: list, notification, widget, portfolio and alerts</string>
+    <string name="simple_mode_description">Choose what to hide from the app</string>
+    <string name="simple_mode_on">What you mark disappears and stops running. Nothing is deleted.</string>
+    <string name="simple_mode_nothing">Nothing is hidden yet: mark what should disappear</string>
+    <string name="hide_coins">Coins</string>
+    <string name="hide_coins_none">Show them all</string>
+    <string name="hide_coins_ranking">Only Bitcoin and mine</string>
+    <string name="hide_coins_ranking_description">The others stay a tap away</string>
+    <string name="hide_coins_others">Only Bitcoin</string>
+    <string name="hide_coins_others_description">The others leave the whole app</string>
+    <string name="hide_numbers">Hide the market numbers</string>
+    <string name="hide_numbers_description">Summary, statistics and longer charts</string>
     <string name="hide_news">Hide the news</string>
-    <string name="hide_news_description">No News tab and no news notifications</string>
     <string name="hide_portfolio">Hide the portfolio</string>
-    <string name="hide_portfolio_description">No Portfolio tab. What you added stays saved</string>
     <string name="hide_alerts">Hide the alerts</string>
-    <string name="hide_alerts_description">No price alerts: you will not be told while they are hidden</string>
-    <string name="hide_note">What you hide stops working and uses no internet. Nothing is deleted: it all comes back when you show it again.</string>
+    <string name="hide_alerts_description">No price alert will reach you</string>
+    <string name="settings_section_only_alerts">Alerts</string>
     <string name="portfolio_hidden_coins">Only Bitcoin is shown: your other coins are saved, hidden by the simple mode.</string>
-    <string name="portfolio_is_hidden">The portfolio is hidden. Show it in Settings, under Simple mode, to import the file.</string>
+    <string name="portfolio_is_back">The portfolio is visible again, to import your file</string>
     <string name="start_here_title">Start here</string>
     <string name="start_here_description">Never bought crypto? Short answers to the most common fears</string>
     <string name="start_here_intro">Curious but afraid? That makes sense. Tap what worries you.</string>

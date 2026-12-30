@@ -21,7 +21,7 @@ data class CoinFilter(val query: String = "", val onlyIds: Set<String>? = null, 
      * in it. A search looks at all of them, the best matches first: the symbol itself, then what starts with the text,
      * then what contains it; each by rank.
      *
-     * @param isShort Of the ranking, only Bitcoin: what the simple mode starts with.
+     * @param isShort Of the ranking, only Bitcoin: what the list starts with while the user hides the ranking.
      */
     fun applyTo(coins: List<CryptoCoin>, ownIds: Set<String> = emptySet(), isShort: Boolean = false): List<CryptoCoin> {
         val candidates = if (onlyIds == null) coins else coins.filter { it.id in onlyIds }
