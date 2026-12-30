@@ -3,16 +3,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Themed icon layer (Android 13+): the system uses only the alpha and tints it with the
-         wallpaper colors, so this is the plain silhouette of the "C" and its four strokes. -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M69.32,66.86A20,20 0 1 1 69.32,41.14"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="12" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M47.5,19V34M58.5,19V34M47.5,74V89M58.5,74V89"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4.5" />
+    <!-- Themed icon (Android 13+): the system tints it with the colors of the wallpaper and only the alpha counts, so gaps
+         tell the parts of the "C" apart instead of shades. -->
+    <group
+        android:scaleX="0.040373"
+        android:scaleY="0.040373"
+        android:translateX="15"
+        android:translateY="15">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M795,496V358A37,37 0 0 1 832,321H878A37,37 0 0 1 915,358V489H949.6A436,511 0 0 0 949.6,1443H915V1573A37,37 0 0 1 878,1610H832A37,37 0 0 1 795,1573V1436A402,477 0 0 1 795,496Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M1016,466V358A37,37 0 0 1 1053,321H1100A37,37 0 0 1 1137,358V456.3A436,511 0 0 0 1016,466ZM1016,1466V1573A37,37 0 0 0 1053,1610H1100A37,37 0 0 0 1137,1573V1475.7A436,511 0 0 1 1016,1466Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M1461,742C1486,794 1470,845 1430,845C1414,845 1402,830 1391.2,806A314,382.5 0 1 0 1391.2,1126C1402,1102 1414,1087 1430,1087C1470,1087 1486,1138 1461,1190A402,477 0 1 1 1461,742Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M1018.4,635A314,382.5 0 0 1 1141,793Q1165,845 1222,845H1368.6A280,348.5 0 0 0 1018.4,635ZM1018.4,1297A314,382.5 0 0 0 1141,1139Q1165,1087 1222,1087H1368.6A280,348.5 0 0 1 1018.4,1297Z" />
+    </group>
 </vector>

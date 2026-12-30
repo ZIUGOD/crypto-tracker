@@ -40,6 +40,7 @@ ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from
 | Colors | Wallpaper colors (Android 12+, Material You); fallback palette and OLED surfaces in `ui/theme/Color.kt`, chosen in `ui/theme/Theme.kt` |
 | Appearance modes (Auto, Light, Dark, OLED) | `ThemeMode` in `data/preferences/ThemePreferences.kt`; picker: `ui/settings/ThemeSection.kt` |
 | Type scale / figures | `ui/theme/Type.kt` (Material 3 defaults; `FinancialText` uses tabular digits) |
+| App icon | `res/drawable/ic_launcher_foreground.xml` (color), `ic_launcher_background.xml`, `ic_launcher_monochrome.xml` (themed icons) and `ic_notification.xml` (status bar): the same drawing, change them together. For the store: `distribution/store/icon-512.png`, made from `icon.svg` beside it |
 | Cards, section headers, switches | `ui/components/GroupedList.kt` |
 | Options that depend on another | **Always a tree**, `ui/components/Tree.kt`: `SwitchTree` (the root is a switch), `TreeCard` (any other root), `TreeItem` and `TreeBranch` for what hangs from it by a line. Never a separate card under the one it depends on. Sizes in `AppConfig.Design.TREE_*` |
 | Touch feedback (haptics) | `ui/components/Haptics.kt`: pick a `Haptic` by what the user did and play it with `rememberHaptics()`. `AppSwitch`, `SwitchCard` and `OptionRow` already do it. Strength of the composed effects: `AppConfig.Haptics` |

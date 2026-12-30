@@ -3,16 +3,24 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Same "C" with the two Bitcoin strokes above and below as the launcher icon.
-         Status-bar icons are alpha masks: the system tints them, so only the shape counts. -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M16.0,15.34A5.2,5.2 0 1 1 16.0,8.66"
-        android:strokeColor="@android:color/white"
-        android:strokeWidth="2.6" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M10.7,2.2V6.8M13.7,2.2V6.8M10.7,17.2V21.8M13.7,17.2V21.8"
-        android:strokeColor="@android:color/white"
-        android:strokeWidth="1.6" />
+    <!-- The "C" of the launcher icon in one color, with wider gaps to survive the size of the status bar. Android tints it:
+         only the shape counts. -->
+    <group
+        android:scaleX="0.017054"
+        android:scaleY="0.017054"
+        android:translateX="-4.474"
+        android:translateY="-4.474">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M795,496V358A37,37 0 0 1 832,321H878A37,37 0 0 1 915,358V489H893.8A462,537 0 0 0 893.8,1443H915V1573A37,37 0 0 1 878,1610H832A37,37 0 0 1 795,1573V1436A402,477 0 0 1 795,496Z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M1016,439.3V358A37,37 0 0 1 1053,321H1100A37,37 0 0 1 1137,358V430.2A462,537 0 0 0 1016,439.3ZM1016,1492.7V1573A37,37 0 0 0 1053,1610H1100A37,37 0 0 0 1137,1573V1501.8A462,537 0 0 1 1016,1492.7Z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M1461,742C1486,794 1470,845 1430,845C1414,845 1402,830 1391.2,806A314,382.5 0 1 0 1391.2,1126C1402,1102 1414,1087 1430,1087C1470,1087 1486,1138 1461,1190A402,477 0 1 1 1461,742Z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M1042.4,653.7A314,382.5 0 0 1 1141,793Q1165,845 1222,845H1341.4A254,322.5 0 0 0 1042.4,653.7ZM1042.4,1278.3A314,382.5 0 0 0 1141,1139Q1165,1087 1222,1087H1341.4A254,322.5 0 0 1 1042.4,1278.3Z" />
+    </group>
 </vector>
