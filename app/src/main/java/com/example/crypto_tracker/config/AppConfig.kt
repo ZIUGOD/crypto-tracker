@@ -46,6 +46,18 @@ object AppConfig {
 
         /** Round tinted background behind a card's leading icon, and the icon inside it. */
         const val ICON_BADGE_SIZE_DP = 32
+
+        /** The tree of options that depend on another (ui/components/Tree.kt), also the line beside an open article. */
+        const val TREE_LINE_DP = 2
+
+        /** From a line of the tree to what hangs from it: its step to the side. */
+        const val TREE_BRANCH_DP = 20
+
+        /** Radius of the curve where an item leaves the line. */
+        const val TREE_BEND_DP = 10
+
+        /** Logo of a coin that hangs from a line, smaller than that of a card. */
+        const val TREE_COIN_SIZE_DP = 28
         const val ICON_BADGE_ICON_SIZE_DP = 18
 
         /** From this system font scale on, a coin row puts the price under the name instead of beside it. */
@@ -435,9 +447,6 @@ object AppConfig {
 
         /** Size of the topic's coin logo at the start of each headline. */
         const val TOPIC_LOGO_SIZE_DP = 28
-
-        /** Thickness of the line that runs down from the logo along an open article, like a comment thread. */
-        const val THREAD_LINE_DP = 2
 
         /** Longest lead shown for an article, in characters; a longer one ends in an ellipsis. */
         const val SUMMARY_MAX_CHARS = 900

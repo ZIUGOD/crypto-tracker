@@ -36,7 +36,8 @@ internal fun <T> ChoicePicker(
     labels: List<String>,
     selected: T,
     onSelected: (T) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    margin: Dp = 12.dp
 ) {
     val labelStyle = MaterialTheme.typography.labelLarge
     val textMeasurer = rememberTextMeasurer()
@@ -49,7 +50,7 @@ internal fun <T> ChoicePicker(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+            .padding(start = margin, end = margin, bottom = margin)
     ) {
         val textSpace = maxWidth / labels.size - SegmentPadding * 2
         if (widestLabel > textSpace) {

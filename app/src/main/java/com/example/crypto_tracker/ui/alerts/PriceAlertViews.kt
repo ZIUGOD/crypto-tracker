@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.ui.components.TreeBranch
+import com.example.crypto_tracker.ui.components.TreeCard
 import com.example.crypto_tracker.alerts.AlertDirection
 import com.example.crypto_tracker.alerts.PriceAlert
 import com.example.crypto_tracker.config.AppConfig
@@ -35,11 +37,8 @@ import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.ui.components.AppSwitch
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.CoinBadge
-import com.example.crypto_tracker.ui.components.GroupCard
 import com.example.crypto_tracker.ui.components.Haptic
-import com.example.crypto_tracker.ui.components.PreferenceRow
 import com.example.crypto_tracker.ui.components.appLocale
-import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
 
 /** "Rises to $100,000.00". */
@@ -109,22 +108,23 @@ internal fun PriceAlertsSection(
     modifier: Modifier = Modifier
 ) {
     CardGroup(modifier) {
-        GroupCard(shape = groupedShape(0, alerts.size + 1)) {
-            PreferenceRow(
-                icon = Icons.Outlined.AddAlert,
-                title = stringResource(R.string.alerts_title),
-                description = if (alerts.isEmpty()) stringResource(R.string.alerts_empty) else stringResource(
-                    R.string.alerts_count,
-                    alerts.size,
-                    AppConfig.Alerts.MAX_ALERTS,
-                    AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt()
-                )
-            )
-        }
-        alerts.forEachIndexed { index, alert ->
-            key(alert.id) {
-                GroupCard(shape = groupedShape(index + 1, alerts.size + 1)) {
-                    AlertRow(alert, onActiveChange, onDelete, showCoin = true, Modifier.padding(start = 12.dp, end = 4.dp))
+        // Each alert hangs from the card that counts them.
+        TreeCard(
+            icon = Icons.Outlined.AddAlert,
+            title = stringResource(R.string.alerts_title),
+            description = if (alerts.isEmpty()) stringResource(R.string.alerts_empty) else stringResource(
+                R.string.alerts_count,
+                alerts.size,
+                AppConfig.Alerts.MAX_ALERTS,
+                AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt()
+            ),
+            isOpen = alerts.isNotEmpty()
+        ) {
+            alerts.forEachIndexed { index, alert ->
+                key(alert.id) {
+                    TreeBranch(isLast = index == alerts.lastIndex) {
+                        AlertRow(alert, onActiveChange, onDelete, showCoin = true, Modifier.padding(end = 4.dp))
+                    }
                 }
             }
         }
@@ -150,7 +150,7 @@ private fun AlertRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (showCoin) CoinBadge(alert.imageUrl, alert.symbol.take(1), AppConfig.Design.ICON_BADGE_SIZE_DP.dp)
+        if (showCoin) CoinBadge(alert.imageUrl, alert.symbol.take(1), AppConfig.Design.TREE_COIN_SIZE_DP.dp)
         Column(modifier = Modifier.weight(1f)) {
             if (showCoin) Text(alert.name, style = MaterialTheme.typography.bodyLarge)
             Text(

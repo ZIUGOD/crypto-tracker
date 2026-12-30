@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.ui.components.treeLineColor
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.effects.cardColor
 import com.example.crypto_tracker.data.model.NewsArticle
@@ -188,10 +189,10 @@ private fun NewsCardDetails(article: NewsArticle, onCollapse: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .width(AppConfig.News.THREAD_LINE_DP.dp)
+                    .width(AppConfig.Design.TREE_LINE_DP.dp)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
+                    .background(treeLineColor())
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {

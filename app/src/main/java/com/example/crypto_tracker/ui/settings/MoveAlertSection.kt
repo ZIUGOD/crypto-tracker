@@ -1,14 +1,8 @@
 package com.example.crypto_tracker.ui.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -34,17 +28,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
+import com.example.crypto_tracker.ui.components.TreeIcon
+import com.example.crypto_tracker.ui.components.TreeItem
+import com.example.crypto_tracker.ui.components.SwitchTree
 import com.example.crypto_tracker.alerts.isWrongPriceInput
 import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.format.formatPercent
 import com.example.crypto_tracker.ui.components.CardGroup
-import com.example.crypto_tracker.ui.components.GroupCard
 import com.example.crypto_tracker.ui.components.Haptic
-import com.example.crypto_tracker.ui.components.PreferenceRow
-import com.example.crypto_tracker.ui.components.SwitchCard
 import com.example.crypto_tracker.ui.components.appLocale
-import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
 
 /** Switch for the alert of big moves and, while it is on, the change that sets it off: a suggested one or any other. */
@@ -58,27 +51,20 @@ internal fun MoveAlertSection(
 ) {
     val locale = appLocale()
     CardGroup(modifier) {
-        SwitchCard(
+        SwitchTree(
             icon = Icons.Outlined.SwapVert,
             title = stringResource(R.string.move_title),
             description = stringResource(R.string.move_description, formatPercent(percent, locale)),
             checked = enabled,
-            onCheckedChange = onEnabledChange,
-            shape = groupedShape(0, if (enabled) 2 else 1)
-        )
-        AnimatedVisibility(
-            visible = enabled,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
+            onCheckedChange = onEnabledChange
         ) {
-            GroupCard(shape = groupedShape(1, 2)) {
-                PreferenceRow(
-                    icon = Icons.Outlined.Percent,
-                    title = stringResource(R.string.move_percent_title),
-                    description = stringResource(R.string.move_percent_description)
-                )
-                PercentChips(percent, onPercentSelected, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
-            }
+            TreeItem(
+                title = stringResource(R.string.move_percent_title),
+                description = stringResource(R.string.move_percent_description),
+                isLast = true,
+                control = { TreeIcon(Icons.Outlined.Percent) },
+                below = { PercentChips(percent, onPercentSelected) }
+            )
         }
     }
 }

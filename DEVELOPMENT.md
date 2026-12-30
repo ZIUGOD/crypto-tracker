@@ -41,6 +41,7 @@ ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from
 | Appearance modes (Auto, Light, Dark, OLED) | `ThemeMode` in `data/preferences/ThemePreferences.kt`; picker: `ui/settings/ThemeSection.kt` |
 | Type scale / figures | `ui/theme/Type.kt` (Material 3 defaults; `FinancialText` uses tabular digits) |
 | Cards, section headers, switches | `ui/components/GroupedList.kt` |
+| Options that depend on another | **Always a tree**, `ui/components/Tree.kt`: `SwitchTree` (the root is a switch), `TreeCard` (any other root), `TreeItem` and `TreeBranch` for what hangs from it by a line. Never a separate card under the one it depends on. Sizes in `AppConfig.Design.TREE_*` |
 | Touch feedback (haptics) | `ui/components/Haptics.kt`: pick a `Haptic` by what the user did and play it with `rememberHaptics()`. `AppSwitch`, `SwitchCard` and `OptionRow` already do it. Strength of the composed effects: `AppConfig.Haptics` |
 | Corner radii, spacing, content width | `AppConfig.Design` |
 | Provider JSON mapping | `data/repository/CoinParser.kt` (pure, unit-tested) |
