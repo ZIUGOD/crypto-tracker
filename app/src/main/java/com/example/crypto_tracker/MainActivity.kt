@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
@@ -406,12 +407,13 @@ fun CryptotrackerApp(
                 }
             ) { innerPadding ->
                 // Content stays centered and readable on wide windows (tablets, landscape).
-                Box(
+                // The bar floats over the end of each screen, which leaves room for it (LocalBarRoom).
+                val aroundScreen = PaddingValues(top = innerPadding.calculateTopPadding())
+                CompositionLocalProvider(LocalBarRoom provides innerPadding.calculateBottomPadding()) { Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        // Already includes the display cutout; without this it would be counted twice, off-center in landscape.
-                        .consumeWindowInsets(innerPadding)
+                        .padding(aroundScreen)
+                        .consumeWindowInsets(aroundScreen)
                         .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
                     contentAlignment = Alignment.TopCenter
                 ) {
@@ -456,7 +458,7 @@ fun CryptotrackerApp(
                     }
                     // Here and not over the whole window: nothing may cover the ad above.
                     season?.takeIf { effects.seasonal }?.let { SeasonalEffect(it) }
-                }
+                } }
             }
             if (tourStep != null && tourTargets != null) {
                 TourOverlay(

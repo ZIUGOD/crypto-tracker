@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.screenEndRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
@@ -152,7 +153,7 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
-                .padding(bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+                .padding(bottom = screenEndRoom())
         ) {
             ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
             CardGroup {

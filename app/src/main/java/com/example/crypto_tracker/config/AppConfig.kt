@@ -189,15 +189,15 @@ object AppConfig {
 
     // Bottom Navigation Bar Configuration
     object Navigation {
-        /**
-         * Boolean flag controlling whether to display text labels under bottom navigation icons.
-         * Set to true to display screen titles under icons, or false for icon-only navigation bar.
-         */
-        const val SHOW_NAVIGATION_LABELS = false
-
         const val ICON_SIZE_DP = 26
 
-        /** Largest text size of those labels; above it "Configurações" breaks in the middle of the word. */
+        /** Height of a tab, and the width of one that shows only its icon. */
+        const val TAB_HEIGHT_DP = 48
+
+        /** From the floating bar to the bottom of the screen, or to the buttons of Android. */
+        const val BAR_MARGIN_DP = 12
+
+        /** Largest text size of the name of the open tab, so that the bar still fits on a narrow phone. */
         const val LABEL_MAX_FONT_SCALE = 1.3f
     }
 

@@ -62,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.LocalBarRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
@@ -194,7 +195,7 @@ internal fun CoinList(
             // Room at the end for the pill, so it never hides the last coin.
             contentPadding = PaddingValues(
                 top = barHeight,
-                bottom = if (state.isStale) 56.dp else AppConfig.Design.SCREEN_MARGIN_DP.dp
+                bottom = LocalBarRoom.current + if (state.isStale) 56.dp else AppConfig.Design.SCREEN_MARGIN_DP.dp
             )
         ) {
             itemsIndexed(items = coins, key = { _, coin -> coin.id }, contentType = { _, _ -> "coin" }) { index, coin ->
@@ -264,7 +265,7 @@ internal fun CoinList(
             visible = state.isStale,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp),
+                .padding(bottom = LocalBarRoom.current + 12.dp),
             enter = fadeIn(),
             exit = fadeOut()
         ) { SavedDataPill(state.lastUpdated) }
@@ -307,7 +308,7 @@ private suspend fun LazyListState.bringToMiddle(key: String, bar: HidingBar, pee
         val now = withFrameNanos { it }
         val item = layoutInfo.visibleItemsInfo.find { it.key == key } ?: break
         val top = layoutInfo.viewportStartOffset + bar.height + bar.offset
-        val room = layoutInfo.viewportEndOffset - top
+        val room = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding - top
         val wanted = top + maxOf(peek, (room - item.size) / 2)
         // Closes the same share of what is left in the same time, whatever the frame rate.
         val share = 1f - exp(-(now - last) / 90_000_000f)

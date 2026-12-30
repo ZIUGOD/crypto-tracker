@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.LocalBarRoom
+import com.example.crypto_tracker.screenEndRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.NewsTopic
@@ -183,7 +185,7 @@ private fun ColumnScope.ArticleList(content: NewsContent.Articles, state: NewsUi
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
         )
-        Spacer(modifier = Modifier.height(AppConfig.Design.SCREEN_MARGIN_DP.dp))
+        Spacer(modifier = Modifier.height(screenEndRoom()))
     }
 }
 
@@ -230,7 +232,8 @@ private fun ColumnScope.CenteredColumn(content: @Composable ColumnScope.() -> Un
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .weight(1f),
+            .weight(1f)
+            .padding(bottom = LocalBarRoom.current),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)

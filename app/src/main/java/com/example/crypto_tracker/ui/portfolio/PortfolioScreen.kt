@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.BuildConfig
+import com.example.crypto_tracker.LocalBarRoom
+import com.example.crypto_tracker.screenEndRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency
@@ -229,7 +231,7 @@ private fun PortfolioContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+        contentPadding = PaddingValues(top = 8.dp, bottom = screenEndRoom())
     ) {
         item(key = "total") { TotalCard(summary, savedAt, Modifier.padding(bottom = 12.dp)) }
         itemsIndexed(summary.items, key = { _, item -> item.holding.coinId }) { index, item ->
@@ -342,7 +344,7 @@ private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction)
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 24.dp),
+            .padding(top = 24.dp, bottom = 24.dp + LocalBarRoom.current),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
     ) {

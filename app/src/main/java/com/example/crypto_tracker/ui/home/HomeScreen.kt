@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crypto_tracker.LocalBarRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
@@ -223,9 +224,9 @@ fun HomeScreen(
             )
         }
         if (isChoosing && uiState is HomeUiState.Success) {
-            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter))
+            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
         }
-        SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
     }
 
     (uiState as? HomeUiState.Success)?.coins?.find { it.id == editedCoinId }?.let { coin ->
@@ -340,7 +341,8 @@ private fun ColumnScope.CenteredColumn(content: @Composable ColumnScope.() -> Un
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .weight(1f),
+            .weight(1f)
+            .padding(bottom = LocalBarRoom.current),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)

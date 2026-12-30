@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.screenEndRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency
@@ -76,7 +77,7 @@ internal fun WalletScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(AppConfig.Design.GROUP_ITEM_GAP_DP.dp),
-            contentPadding = PaddingValues(top = 8.dp, bottom = AppConfig.Design.SCREEN_MARGIN_DP.dp)
+            contentPadding = PaddingValues(top = 8.dp, bottom = screenEndRoom())
         ) {
             item(key = "position") {
                 GroupCard(modifier = Modifier.padding(bottom = 12.dp)) {

@@ -12,7 +12,7 @@ Optional Gradle properties (see `app/build.gradle.kts`):
 
 ## Project layout (feature-first)
 ```
-AppNavigationBar.kt  Material 3 bottom navigation bar (labels toggle in AppConfig.Navigation)
+AppNavigationBar.kt  Floating bottom bar, as wide as what it shows (sizes in AppConfig.Navigation). Screens go on behind it: end what scrolls with `screenEndRoom()` and raise what sits at the bottom by `LocalBarRoom`
 config/        AppConfig - every tweakable number, flag, URL and ID
 auth/          GoogleSignIn (interface) + GoogleSignInClient (Credential Manager)
 data/          model/, repository/ (CryptoRepository, CachingCryptoRepository, CoinParser, CoinDescriptions, NewsRepository, NewsParser), cache/ (CoinCache, NewsCache: last results saved offline), preferences/
