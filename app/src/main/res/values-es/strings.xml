@@ -389,7 +389,7 @@
     <string name="hide_alerts">Ocultar las alertas</string>
     <string name="hide_alerts_description">No te llegará ninguna alerta de precio</string>
     <string name="settings_section_only_alerts">Alertas</string>
-    <string name="portfolio_hidden_coins">Solo se muestra Bitcoin: tus otras monedas están guardadas, ocultas por el modo simple.</string>
+    <string name="portfolio_hidden_coins">Solo se muestra Bitcoin: tus otras monedas están guardadas, ocultas por el modo sencillo.</string>
     <string name="portfolio_is_back">La cartera vuelve a verse, para importar el archivo</string>
     <string name="start_here_title">Empieza aquí</string>
     <string name="start_here_description">¿Nunca has tenido cripto? Respuestas cortas a los miedos más comunes</string>

@@ -236,6 +236,7 @@ private fun ColumnScope.CenteredColumn(content: @Composable ColumnScope.() -> Un
             .padding(bottom = LocalBarRoom.current),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)
+        // It scrolls where the window is too low for the button.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }
 }

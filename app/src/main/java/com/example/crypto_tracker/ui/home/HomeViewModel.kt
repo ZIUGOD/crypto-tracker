@@ -285,7 +285,13 @@ class HomeViewModel(
         widget.onCoinsChanged()
         // Several taps in a row are not several requests: only other coins need new prices.
         val needed = hiddenCoins()
-        if (needed != askedWithHidden) refresh()
+        if (needed != askedWithHidden) {
+            // The saved ones first, so the list does not wait for the network to come back.
+            if (HideablePart.OTHER_COINS in askedWithHidden && HideablePart.OTHER_COINS !in needed) {
+                cache.load()?.toState()?.let { _uiState.value = it }
+            }
+            refresh()
+        }
         askedWithHidden = needed
     }
 
@@ -603,7 +609,14 @@ class HomeViewModel(
     private suspend fun fetchBitcoin(): Result<List<CryptoCoin>> =
         repository.fetchCoins(setOf(CoinDescriptions.BITCOIN_ID))
             .mapCatching { it.ifEmpty { throw IOException("No price for Bitcoin") } }
-            .onSuccess { cache.save(it, now()) }
+            .onSuccess { cache.save(withSavedOthers(it), now()) }
+
+    /** The hidden coins keep their last prices, marked as old, to be there when they are shown again, even offline. */
+    private fun withSavedOthers(bitcoin: List<CryptoCoin>): List<CryptoCoin> {
+        val saved = cache.load() ?: return bitcoin
+        val others = saved.coins.filter { it.id != CoinDescriptions.BITCOIN_ID && it.currency == bitcoin.first().currency }
+        return bitcoin + others.map { it.copy(priceAtMillis = it.priceAtMillis ?: saved.savedAtMillis) }
+    }
 
     private fun onMarketDataLoaded(coins: List<CryptoCoin>) {
         val fetchedAt = now()

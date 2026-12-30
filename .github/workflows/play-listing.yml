@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "PLAY_LISTING.md"
+      - "distribution/store/**"
       - "scripts/play-listing.mjs"
   workflow_dispatch:
 

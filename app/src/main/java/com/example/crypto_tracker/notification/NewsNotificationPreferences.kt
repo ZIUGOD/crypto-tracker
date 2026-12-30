@@ -45,9 +45,15 @@ class NewsNotificationPreferences(
 
     override fun isHidden(): Boolean = hidden()
 
-    override fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
+    /** Whoever had taken every topic out, when there were several to pick, wanted no news: the single one is not forced on them. */
+    override fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false) && !hasNoTopic()
 
-    override fun setEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
+    override fun setEnabled(enabled: Boolean) {
+        val forgetsTopics = enabled && hasNoTopic()
+        prefs.edit().putBoolean(KEY_ENABLED, enabled).apply { if (forgetsTopics) remove(KEY_TOPICS) }.apply()
+    }
+
+    private fun hasNoTopic(): Boolean = AppConfig.News.TOPICS.size == 1 && prefs.getStringSet(KEY_TOPICS, null)?.isEmpty() == true
 
     override fun getTopicIds(): Set<String> =
         prefs.getStringSet(KEY_TOPICS, null)?.toSet() ?: setOf(AppConfig.News.DEFAULT_TOPIC_ID)

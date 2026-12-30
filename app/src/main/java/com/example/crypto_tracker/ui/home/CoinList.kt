@@ -244,7 +244,8 @@ internal fun CoinList(
             AppTitle()
             if (showSummary) MarketSummary(
                 index = fearGreed,
-                total = remember(state.coins) { marketTotalOf(state.coins) },
+                // Bitcoin alone is not the market.
+                total = if (onlyBitcoin) null else remember(state.coins) { marketTotalOf(state.coins) },
                 isIndexLoading = isFearGreedLoading
             )
             // With a single coin there is nothing to look for.

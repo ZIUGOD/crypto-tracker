@@ -1,5 +1,7 @@
 package com.example.crypto_tracker.ui.home
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -214,7 +216,8 @@ fun HomeScreen(
             if (HideablePart.ALERTS !in hidden) CoinAlerts(
                 coin = coin,
                 isPriceRecent = isPriceRecent,
-                allAlerts = alerts,
+                // The hidden ones take no place here, as the user cannot see nor delete them.
+                allAlerts = if (HideablePart.OTHER_COINS in hidden) alerts.filter { it.coinId == coin.id } else alerts,
                 onCreate = { target ->
                     alertsViewModel.create(coin, target, isPriceRecent)
                     viewModel.remindIfNotificationsBlocked()
@@ -348,6 +351,7 @@ private fun ColumnScope.CenteredColumn(content: @Composable ColumnScope.() -> Un
             .padding(bottom = LocalBarRoom.current),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, content = content)
+        // It scrolls where the window is too low for the button.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }
 }

@@ -1,5 +1,7 @@
 package com.example.crypto_tracker
 
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.navigationBars
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -416,7 +418,8 @@ fun CryptotrackerApp(
                         .fillMaxSize()
                         .padding(aroundScreen)
                         .consumeWindowInsets(aroundScreen)
-                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+                        // In landscape the buttons of Android may be at the side.
+                        .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)

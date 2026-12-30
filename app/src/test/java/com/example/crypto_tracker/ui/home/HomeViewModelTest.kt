@@ -1181,6 +1181,36 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun hiddenCoinsKeepTheirSavedPrices_andComeBackWithoutTheNetwork() = runTest(dispatcher) {
+        val hidden = mutableSetOf(HideablePart.OTHER_COINS)
+        val all = listOf(coin("bitcoin", 1), coin("coin2", 2))
+        val cache = object : CoinCache {
+            var saved = CachedCoins(all, 5_000L)
+            override fun load() = saved
+            override fun save(coins: List<CryptoCoin>, savedAtMillis: Long) {
+                saved = CachedCoins(coins, savedAtMillis)
+            }
+        }
+        val repo = object : ICryptoRepository by BitcoinRepository(all) {
+            override suspend fun fetchTopCryptos(focus: Set<String>): Result<List<CryptoCoin>> = Result.failure(java.io.IOException())
+        }
+        val vm = HomeViewModel(repo, FakeStore(), notifier, appActive, cache, favoriteStore = InMemoryFavorites(emptySet()), hides = { it in hidden })
+        try {
+            vm.settle()
+            assertEquals(listOf("bitcoin"), (vm.uiState.value as HomeUiState.Success).coins.map { it.id })
+            assertEquals(listOf(null, 5_000L), cache.saved.coins.map { it.priceAtMillis })
+
+            hidden.clear()
+            vm.onHiddenChanged()
+            vm.settle()
+
+            assertEquals(listOf("bitcoin", "coin2"), (vm.uiState.value as HomeUiState.Success).coins.map { it.id })
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun coinsOfAHiddenPortfolioAreNotAskedFor() = runTest(dispatcher) {
         val portfolio = PortfolioStore(listOf(Holding("far", "FAR", "Far", 1.0)))
         val vm = HomeViewModel(repository, FakeStore(), notifier, appActive, portfolio = portfolio, hides = { it == HideablePart.PORTFOLIO })

@@ -85,6 +85,16 @@ class SimpleModeTest {
     }
 
     @Test
+    fun whoHadTakenEveryTopicOutGetsNoNewsUntilAskingAgain() {
+        val store = NewsNotificationPreferences(FakeSharedPreferences())
+        store.setEnabled(true)
+        store.setTopicIds(emptySet())
+        assertTrue(!store.isEnabled() && store.activeTopics().isEmpty())
+        store.setEnabled(true)
+        assertEquals(1, store.activeTopics().size)
+    }
+
+    @Test
     fun hiddenNewsHaveNothingToCheckAndKeepTheChoice() {
         val store = NewsNotificationPreferences(FakeSharedPreferences()) { prefs.hides(NEWS) }
         store.setEnabled(true)

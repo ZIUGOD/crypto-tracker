@@ -36,11 +36,12 @@ class PriceAlertStore(
     @Synchronized
     fun forgetSidesOfHidden() = set(_alerts.value.map { if (isHidden(it)) it.copy(direction = null) else it })
 
-    /** Adds [alert], or replaces the same one. Returns false when the limit was reached. */
+    /** Adds [alert], or replaces the same one. Returns false when the limit was reached, not counting the hidden ones,
+     * which the user could not delete to make room. */
     @Synchronized
     fun add(alert: PriceAlert): Boolean {
         val others = _alerts.value.filter { it.id != alert.id }
-        if (others.size >= AppConfig.Alerts.MAX_ALERTS) return false
+        if (others.count { !isHidden(it) } >= AppConfig.Alerts.MAX_ALERTS) return false
         set(others + alert)
         return true
     }

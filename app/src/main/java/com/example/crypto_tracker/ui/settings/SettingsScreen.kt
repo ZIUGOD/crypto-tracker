@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.settings
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -132,21 +133,18 @@ fun SettingsScreen(
         showRating = false
         openStorePage(context)
     }
+    val dismissRating = {
+        ratingReminder.markAnswered()
+        showRating = false
+    }
+    // In a low window, such as a phone on its side, it would take the room of the settings: there it scrolls with them.
+    val hangsRating = LocalConfiguration.current.screenHeightDp >= AppConfig.Rating.HANGING_MIN_HEIGHT_DP
     Column(modifier = modifier.fillMaxSize()) {
         // It leaves upwards, where it hangs from, and the settings follow it.
         AnimatedVisibility(
-            visible = showRating,
+            visible = showRating && hangsRating,
             exit = shrinkVertically(shrinkTowards = Alignment.Bottom, clip = false)
-        ) {
-            RatingCard(
-                isAtTop = isAtTop,
-                onRate = rate,
-                onDismiss = {
-                    ratingReminder.markAnswered()
-                    showRating = false
-                }
-            )
-        }
+        ) { RatingCard(isAtTop = isAtTop, onRate = rate, onDismiss = dismissRating) }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -155,6 +153,7 @@ fun SettingsScreen(
                 .padding(horizontal = AppConfig.Design.SCREEN_MARGIN_DP.dp)
                 .padding(bottom = screenEndRoom())
         ) {
+            if (showRating && !hangsRating) RatingCard(isAtTop = false, onRate = rate, onDismiss = dismissRating)
             ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
             CardGroup {
                 StartHereCard(onStartHere, shape = groupedShape(0, 2))

@@ -146,6 +146,9 @@ object AppConfig {
 
         /** Days since the installation before it shows: only someone who knows the app can rate it. */
         const val REMINDER_AFTER_DAYS = 5L
+
+        /** Lowest window in which the card hangs from the top, out of the scrolling settings. */
+        const val HANGING_MIN_HEIGHT_DP = 480
     }
 
     /** The Fear & Greed index above the search. Its source asks for its name right beside the number. */
@@ -732,6 +735,11 @@ object AppConfig {
         const val SNOWFLAKES = 26
         const val SEASON_SYMBOLS = 9
         const val SEASON_ALPHA = 0.45f
+
+        /** The ornament on the logo: how far it rocks, and the little shake it gives every so often. */
+        const val ORNAMENT_SWAY_DEGREES = 3f
+        const val ORNAMENT_SHAKE_DEGREES = 9f
+        const val ORNAMENT_SHAKE_SECONDS = 6f
 
         /** Time the nearest of them take from top to bottom. */
         const val FALL_SECONDS = 14f

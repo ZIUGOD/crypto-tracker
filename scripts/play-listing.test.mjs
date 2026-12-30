@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { accessToken, LIMITS, parseListing, publish } from "./play-listing.mjs";
+import { accessToken, LIMITS, parseListing, pngInfo, publish } from "./play-listing.mjs";
 
 const real = readFileSync(new URL("../PLAY_LISTING.md", import.meta.url), "utf8");
 
@@ -106,4 +106,31 @@ test("the access token request is a signed RS256 JWT for the Play scope", async 
   const claims = JSON.parse(Buffer.from(assertion[1], "base64url"));
   assert.equal(claims.iss, "sa@x.iam");
   assert.equal(claims.scope, "https://www.googleapis.com/auth/androidpublisher");
+});
+
+test("replaces only the pictures that changed, in order, before the commit", async () => {
+  const { createHash } = await import("node:crypto");
+  const same = Buffer.from("same"), one = Buffer.from("one"), two = Buffer.from("two");
+  const calls = [];
+  const fetchImpl = async (url, { method, body }) => {
+    calls.push([method, url.split("/edits")[1] ?? "", body]);
+    const images = url.includes("/icon") ? [{ sha1: createHash("sha1").update(same).digest("hex") }] : [];
+    return { ok: true, status: 200, json: async () => (method === "GET" ? { images } : { id: "7" }) };
+  };
+  await publish([], {
+    packageName: "app", token: "t", fetchImpl,
+    pictures: [{ language: "en-US", type: "icon", images: [same] }, { language: "en-US", type: "phoneScreenshots", images: [one, two] }],
+  });
+  assert.deepEqual(calls.map(([method, url]) => `${method} ${url}`), [
+    "POST ", "GET /7/listings/en-US/icon", "GET /7/listings/en-US/phoneScreenshots", "DELETE /7/listings/en-US/phoneScreenshots",
+    "POST /7/listings/en-US/phoneScreenshots?uploadType=media", "POST /7/listings/en-US/phoneScreenshots?uploadType=media", "POST /7:commit",
+  ]);
+  assert.deepEqual([calls[4][2], calls[5][2]], [one, two]);
+});
+
+test("reads the size of a PNG and refuses anything else", () => {
+  const png = Buffer.alloc(26);
+  png.writeUInt32BE(0x89504e47, 0); png.writeUInt32BE(1024, 16); png.writeUInt32BE(500, 20); png[25] = 2;
+  assert.deepEqual(pngInfo(png), { width: 1024, height: 500, hasAlpha: false });
+  assert.throws(() => pngInfo(Buffer.from("jpeg")));
 });

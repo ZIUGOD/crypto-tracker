@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.home
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -59,8 +60,8 @@ internal fun ColumnScope.CoinListSkeleton(showSummary: Boolean, hasIndex: Boolea
     ) {
         Column {
             AppTitle()
-            if (showSummary) MarketSummary(index = null, total = null, isIndexLoading = hasIndex, isTotalLoading = true)
-            Surface(
+            if (showSummary) MarketSummary(index = null, total = null, isIndexLoading = hasIndex, isTotalLoading = HideablePart.OTHER_COINS !in hidden)
+            if (HideablePart.OTHER_COINS in hidden) Spacer(Modifier.height(8.dp)) else Surface(
                 modifier = Modifier
                     .padding(vertical = 8.dp)
                     .fillMaxWidth()

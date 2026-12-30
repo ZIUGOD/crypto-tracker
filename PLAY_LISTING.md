@@ -1,7 +1,7 @@
 # Crypto Tracker - Textos da ficha da Play Store
 
 Copie e cole na Play Console (*Presença na loja → Ficha principal da loja*). Limites: nome 30, descrição curta 80, descrição completa 4000 caracteres.
-As imagens (ícone 512, imagem de destaque 1024×500, capturas de tela) ficam em `%USERPROFILE%\Pictures\crypto-tracker-play\`.
+As imagens (ícone 512, imagem de destaque 1024×500, capturas de tela) ficam em `distribution/store/` e são publicadas junto com estes textos.
 
 ## English (default language)
 
@@ -18,7 +18,7 @@ KEY FEATURES
 • Search: find any of the top 250 coins by its name or symbol, or show only your favorites or the ones you pinned.
 • Portfolio: note down how much you have of each coin and see the total value, the change of the day and, if you add what you paid, the change since you bought. It stays on your phone and in its Android backup.
 • Favorites: mark as many coins as you like with a star.
-• Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small ₿ icon appears in the status bar while a coin is pinned.
+• Notification pins: pin up to 5 coins and see their price at a glance, without opening the app. A small icon appears in the status bar while a coin is pinned.
 • Your kind of notification: keep it fixed in the status bar, or switch to a periodic one every 30 minutes to 12 hours.
 • Home-screen widget: your favorite coins, with price and 24h change.
 • Fear & Greed index: the mood of the crypto market, by alternative.me.
@@ -31,6 +31,7 @@ KEY FEATURES
 • News: a weekly newsletter on what is changing in Bitcoin. Read them in the app or in your browser.
 • Auto-refresh: prices update every minute while the app is open and in the fixed notification while the screen is on.
 • Works offline: if you lose your connection, the last saved prices are shown with a clear notice.
+• Simple mode: hide what you do not use (other coins, market numbers, news, portfolio or alerts); it stops running too.
 • Light, dark and automatic themes.
 • English, Brazilian Portuguese and Spanish.
 • Prices in US dollars, euros or Brazilian reais.
@@ -63,7 +64,7 @@ PRINCIPAIS RECURSOS
 • Busca: encontre qualquer uma das 250 maiores moedas pelo nome ou pela sigla, ou veja só as favoritas ou as que você fixou.
 • Carteira: anote quanto você tem de cada moeda e veja o valor total, a variação do dia e, se informar quanto pagou, a variação desde a compra. Fica no seu aparelho e no backup do Android.
 • Favoritas: marque com uma estrela quantas moedas quiser.
-• Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone ₿ aparece na barra de status enquanto uma moeda estiver fixada.
+• Notificações fixadas: fixe até 5 moedas e veja o preço de relance, sem abrir o app. Um pequeno ícone aparece na barra de status enquanto uma moeda estiver fixada.
 • Do seu jeito: mantenha a notificação fixa na barra de status ou use uma periódica, a cada 30 minutos até 12 horas.
 • Widget na tela inicial: suas moedas favoritas, com preço e variação em 24h.
 • Índice de Medo e Ganância: o humor do mercado cripto, pela alternative.me.
@@ -76,6 +77,7 @@ PRINCIPAIS RECURSOS
 • Notícias: um boletim semanal sobre o que está mudando no Bitcoin. Leia no app ou no navegador.
 • Atualização automática: os preços são atualizados a cada minuto com o app aberto e, com a tela ligada, também na notificação fixa.
 • Funciona offline: sem conexão, o app mostra os últimos preços salvos com um aviso claro.
+• Modo simples: esconda o que não usa (outras moedas, números do mercado, notícias, carteira ou alertas), e isso para de funcionar.
 • Temas claro, escuro e automático.
 • Inglês, português do Brasil e espanhol.
 • Preços em dólar, euro ou real.
@@ -108,7 +110,7 @@ FUNCIONES PRINCIPALES
 • Búsqueda: encuentra cualquiera de las 250 mayores monedas por su nombre o símbolo, o mira solo tus favoritas o las que fijaste.
 • Cartera: anota cuánto tienes de cada moneda y mira el valor total, la variación del día y, si añades lo que pagaste, la variación desde la compra. Se queda en tu teléfono y en su copia de seguridad de Android.
 • Favoritas: marca con una estrella todas las monedas que quieras.
-• Notificaciones fijadas: fija hasta 5 monedas y mira su precio de un vistazo, sin abrir la app. Un pequeño icono ₿ aparece en la barra de estado mientras haya una moneda fijada.
+• Notificaciones fijadas: fija hasta 5 monedas y mira su precio de un vistazo, sin abrir la app. Un pequeño icono aparece en la barra de estado mientras haya una moneda fijada.
 • A tu manera: deja la notificación fija en la barra de estado o usa una periódica, cada 30 minutos hasta 12 horas.
 • Widget en la pantalla de inicio: tus monedas favoritas, con precio y variación en 24 h.
 • Índice de Miedo y Codicia: el ánimo del mercado cripto, por alternative.me.
@@ -121,6 +123,7 @@ FUNCIONES PRINCIPALES
 • Noticias: un boletín semanal, en inglés, sobre lo que cambia en Bitcoin. Léelo en la app o en tu navegador.
 • Actualización automática: los precios se actualizan cada minuto con la app abierta y, con la pantalla encendida, también en la notificación fija.
 • Funciona sin conexión: si pierdes la conexión, la app muestra los últimos precios guardados con un aviso claro.
+• Modo sencillo: oculta lo que no usas (otras monedas, números del mercado, noticias, cartera o alertas), y eso deja de funcionar.
 • Temas claro, oscuro y automático.
 • Español, inglés y portugués de Brasil.
 • Precios en euros, dólares o reales.

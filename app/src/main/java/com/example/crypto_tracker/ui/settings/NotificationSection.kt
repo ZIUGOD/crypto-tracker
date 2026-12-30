@@ -1,5 +1,6 @@
 package com.example.crypto_tracker.ui.settings
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
@@ -50,44 +51,46 @@ internal fun NotificationSection(
     val haptics = rememberHaptics()
     CardGroup {
         TreeCard(icon = Icons.Outlined.Notifications, title = stringResource(R.string.notification_mode_title), isOpen = true) {
-            NotificationMode.entries.forEachIndexed { index, option ->
-                val isSelected = option == mode
-                val isPeriodic = option == NotificationMode.PERIODIC
-                val isLast = index == NotificationMode.entries.lastIndex
-                TreeItem(
-                    title = stringResource(option.label),
-                    description = stringResource(
-                        if (isPeriodic) R.string.notification_mode_periodic_description
-                        else R.string.notification_mode_fixed_description
-                    ),
-                    isLast = isLast,
-                    hasBranches = isPeriodic && isSelected,
-                    modifier = Modifier.selectable(isSelected, role = Role.RadioButton) {
-                        if (!isSelected) haptics.perform(Haptic.SELECT)
-                        onModeSelected(option)
-                    },
-                    control = { RadioButton(selected = isSelected, onClick = null) }
-                )
-                if (isPeriodic) Branches(isSelected) {
-                    Column {
-                        TreeItem(
-                            title = stringResource(R.string.notification_interval_title),
-                            description = stringResource(R.string.notification_interval_description),
-                            isLast = true,
-                            level = 2,
-                            passesRoot = !isLast,
-                            control = { TreeIcon(Icons.Outlined.Schedule) },
-                            below = {
-                                val options = AppConfig.Notifications.PERIODIC_INTERVAL_OPTIONS_MINUTES
-                                ChoicePicker(
-                                    options = options,
-                                    labels = options.map { intervalLabel(it) },
-                                    selected = intervalMinutes,
-                                    onSelected = onIntervalSelected,
-                                    margin = 0.dp
-                                )
-                            }
-                        )
+            Column(modifier = Modifier.selectableGroup()) {
+                NotificationMode.entries.forEachIndexed { index, option ->
+                    val isSelected = option == mode
+                    val isPeriodic = option == NotificationMode.PERIODIC
+                    val isLast = index == NotificationMode.entries.lastIndex
+                    TreeItem(
+                        title = stringResource(option.label),
+                        description = stringResource(
+                            if (isPeriodic) R.string.notification_mode_periodic_description
+                            else R.string.notification_mode_fixed_description
+                        ),
+                        isLast = isLast,
+                        hasBranches = isPeriodic && isSelected,
+                        modifier = Modifier.selectable(isSelected, role = Role.RadioButton) {
+                            if (!isSelected) haptics.perform(Haptic.SELECT)
+                            onModeSelected(option)
+                        },
+                        control = { RadioButton(selected = isSelected, onClick = null) }
+                    )
+                    if (isPeriodic) Branches(isSelected) {
+                        Column {
+                            TreeItem(
+                                title = stringResource(R.string.notification_interval_title),
+                                description = stringResource(R.string.notification_interval_description),
+                                isLast = true,
+                                level = 2,
+                                passesRoot = !isLast,
+                                control = { TreeIcon(Icons.Outlined.Schedule) },
+                                below = {
+                                    val options = AppConfig.Notifications.PERIODIC_INTERVAL_OPTIONS_MINUTES
+                                    ChoicePicker(
+                                        options = options,
+                                        labels = options.map { intervalLabel(it) },
+                                        selected = intervalMinutes,
+                                        onSelected = onIntervalSelected,
+                                        margin = 0.dp
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }

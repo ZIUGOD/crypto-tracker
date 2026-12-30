@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.alerts
 
 import org.junit.Assert.assertNull
+import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.CoinPriceSource
@@ -36,6 +37,17 @@ class PriceAlertCheckTest {
 
     private fun alert(target: Double, now: Double = 100.0, id: String = "bitcoin", currency: PriceCurrency = PriceCurrency.USD) =
         PriceAlert.of(CryptoCoin(id, 1, "BTC", "Bitcoin", now, 0.0, currency = currency), target, isPriceRecent = true)
+
+    @Test
+    fun hiddenAlertsLeaveRoomForOthers() {
+        var isHidden = true
+        val full = (1..AppConfig.Alerts.MAX_ALERTS).map { alert(100.0 + it, id = "coin$it") }
+        val store = PriceAlertStore(full, isHidden = { isHidden && it.coinId != "bitcoin" })
+        assertTrue(store.add(alert(500.0, id = "bitcoin")))
+        assertEquals("none was lost", full.size + 1, store.alerts.value.size)
+        isHidden = false
+        assertEquals(false, store.add(alert(600.0, id = "bitcoin")))
+    }
 
     @Test
     fun risingAlertFiresOnceAndSwitchesOff() = runTest {
