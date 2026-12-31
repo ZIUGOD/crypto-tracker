@@ -1,18 +1,15 @@
 package com.example.crypto_tracker.alerts
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.background.retryOrWaitForNextRun
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.repository.CoinPriceRepository
 import com.example.crypto_tracker.data.repository.CoinPriceSource
-import com.example.crypto_tracker.notification.retryOrWaitForNextRun
 import java.util.concurrent.TimeUnit
 
 /** Tells the user that an alert was reached. */
@@ -82,14 +79,8 @@ class WorkManagerPriceAlertSync(private val context: Context) : PriceAlertSync {
             workManager.cancelUniqueWork(AppConfig.Alerts.CHECK_WORK_NAME)
             return
         }
-        val request = PeriodicWorkRequestBuilder<PriceAlertWorker>(AppConfig.Alerts.CHECK_INTERVAL_MINUTES, TimeUnit.MINUTES)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        // UPDATE keeps the running schedule, so adding an alert does not postpone the next check.
-        workManager.enqueueUniquePeriodicWork(
-            AppConfig.Alerts.CHECK_WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
+        workManager.runPeriodically<PriceAlertWorker>(
+            AppConfig.Alerts.CHECK_WORK_NAME, AppConfig.Alerts.CHECK_INTERVAL_MINUTES, TimeUnit.MINUTES
         )
     }
 }

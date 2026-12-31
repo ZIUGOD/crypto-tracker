@@ -2,13 +2,11 @@ package com.example.crypto_tracker.alerts
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.background.retryOrWaitForNextRun
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.data.preferences.SimpleModePreferences
@@ -19,7 +17,6 @@ import com.example.crypto_tracker.format.roundedChange
 import com.example.crypto_tracker.notification.NotificationMode
 import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.notification.PinnedCoinsStore
-import com.example.crypto_tracker.notification.retryOrWaitForNextRun
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
 import java.util.concurrent.TimeUnit
@@ -174,8 +171,7 @@ fun updateMoveAlertSchedule(context: Context) {
         workManager.cancelUniqueWork(AppConfig.MoveAlerts.CHECK_WORK_NAME)
         return
     }
-    val request = PeriodicWorkRequestBuilder<MoveAlertWorker>(AppConfig.Alerts.CHECK_INTERVAL_MINUTES, TimeUnit.MINUTES)
-        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-        .build()
-    workManager.enqueueUniquePeriodicWork(AppConfig.MoveAlerts.CHECK_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+    workManager.runPeriodically<MoveAlertWorker>(
+        AppConfig.MoveAlerts.CHECK_WORK_NAME, AppConfig.Alerts.CHECK_INTERVAL_MINUTES, TimeUnit.MINUTES
+    )
 }

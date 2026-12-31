@@ -1,13 +1,11 @@
 package com.example.crypto_tracker.notification
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.background.retryOrWaitForNextRun
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.NewsCachePreferences
 import com.example.crypto_tracker.data.model.NewsArticle
@@ -113,14 +111,6 @@ class WorkManagerNewsSync(
             workManager.cancelUniqueWork(AppConfig.News.CHECK_WORK_NAME)
             return
         }
-        val request = PeriodicWorkRequestBuilder<NewsWorker>(AppConfig.News.NOTIFY_INTERVAL_HOURS, TimeUnit.HOURS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        // UPDATE keeps the running schedule, so following another topic does not postpone the next check.
-        workManager.enqueueUniquePeriodicWork(
-            AppConfig.News.CHECK_WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
-        )
+        workManager.runPeriodically<NewsWorker>(AppConfig.News.CHECK_WORK_NAME, AppConfig.News.NOTIFY_INTERVAL_HOURS, TimeUnit.HOURS)
     }
 }

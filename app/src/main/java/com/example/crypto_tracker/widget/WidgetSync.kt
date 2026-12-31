@@ -1,22 +1,18 @@
 package com.example.crypto_tracker.widget
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.background.retryOrWaitForNextRun
+import com.example.crypto_tracker.background.runOnce
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.FavoriteCoinsStore
 import com.example.crypto_tracker.data.preferences.FavoritePreferences
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.widgetCoinCache
-import com.example.crypto_tracker.notification.retryOrWaitForNextRun
 import java.util.concurrent.TimeUnit
 
 /**
@@ -26,7 +22,6 @@ import java.util.concurrent.TimeUnit
 class WidgetSync(context: Context) {
     private val app = context.applicationContext
     private val workManager = WorkManager.getInstance(app)
-    private val needsNetwork = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     private fun isWanted() = AndroidPriceWidget(app).isPlaced() && !FavoritePreferences(app).load().isNullOrEmpty()
 
@@ -36,18 +31,13 @@ class WidgetSync(context: Context) {
             workManager.cancelUniqueWork(AppConfig.Widget.SYNC_WORK_NAME)
             return
         }
-        val request = PeriodicWorkRequestBuilder<WidgetWorker>(AppConfig.Widget.SYNC_INTERVAL_MINUTES, TimeUnit.MINUTES)
-            .setConstraints(needsNetwork)
-            .build()
-        // UPDATE keeps the running schedule when nothing changed.
-        workManager.enqueueUniquePeriodicWork(AppConfig.Widget.SYNC_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+        workManager.runPeriodically<WidgetWorker>(AppConfig.Widget.SYNC_WORK_NAME, AppConfig.Widget.SYNC_INTERVAL_MINUTES, TimeUnit.MINUTES)
     }
 
     /** Runs once, as soon as there is a network. */
     fun refreshNow() {
         if (!isWanted()) return
-        val request = OneTimeWorkRequestBuilder<WidgetWorker>().setConstraints(needsNetwork).build()
-        workManager.enqueueUniqueWork(AppConfig.Widget.REFRESH_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+        workManager.runOnce<WidgetWorker>(AppConfig.Widget.REFRESH_WORK_NAME)
     }
 }
 

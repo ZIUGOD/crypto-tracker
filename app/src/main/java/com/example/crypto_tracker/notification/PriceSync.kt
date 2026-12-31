@@ -3,16 +3,10 @@ package com.example.crypto_tracker.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.ListenableWorker
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
+import com.example.crypto_tracker.background.runOnce
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.live.LivePriceService
 import com.example.crypto_tracker.widget.WidgetSync
@@ -46,18 +40,11 @@ class WorkManagerPriceSync(
 ) : PriceSync {
     private val app = context.applicationContext
     private val workManager = WorkManager.getInstance(app)
-    private val needsNetwork = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     override fun setEnabled(enabled: Boolean) {
         if (enabled) {
-            val request = PeriodicWorkRequestBuilder<CryptoPriceWorker>(syncIntervalMinutes(settings), TimeUnit.MINUTES)
-                .setConstraints(needsNetwork)
-                .build()
-            // UPDATE keeps the running schedule when nothing changed and applies a new interval when it did.
-            workManager.enqueueUniquePeriodicWork(
-                AppConfig.Timing.PERIODIC_SYNC_WORK_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
-                request
+            workManager.runPeriodically<CryptoPriceWorker>(
+                AppConfig.Timing.PERIODIC_SYNC_WORK_NAME, syncIntervalMinutes(settings), TimeUnit.MINUTES
             )
         } else {
             workManager.cancelUniqueWork(AppConfig.Timing.PERIODIC_SYNC_WORK_NAME)
@@ -70,17 +57,9 @@ class WorkManagerPriceSync(
     override fun refreshNow() {
         if (NotificationPreferences(app).getSelectedCoinIds().isEmpty()) return
         if (LivePriceService.update(app)) return
-        val request = OneTimeWorkRequestBuilder<CryptoPriceWorker>().setConstraints(needsNetwork).build()
-        workManager.enqueueUniqueWork(AppConfig.Timing.REFRESH_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+        workManager.runOnce<CryptoPriceWorker>(AppConfig.Timing.REFRESH_WORK_NAME)
     }
 }
-
-/**
- * The answer of a background job whose fetch failed: a few quick retries, then the next regular run. Without the
- * limit the wait doubles for as long as a failure lasts, and prices would stay old long after it ended.
- */
-internal fun CoroutineWorker.retryOrWaitForNextRun(): ListenableWorker.Result =
-    if (runAttemptCount < AppConfig.Timing.MAX_SYNC_RETRIES) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
 
 /** Receives the Refresh action of the notification and of the widget. */
 class PriceRefreshReceiver : BroadcastReceiver() {

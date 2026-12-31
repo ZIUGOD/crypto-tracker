@@ -2,13 +2,10 @@ package com.example.crypto_tracker.notification
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.sortedByRank
@@ -129,9 +126,7 @@ fun updateDailySummarySchedule(context: Context) {
     }
     val next = nextSummaryAt(ZonedDateTime.now(), store.getMinuteOfDay(), store.lastDay())
     // Each run sets the time of the next; a plain daily period would drift with every delay.
-    val request = PeriodicWorkRequestBuilder<DailySummaryWorker>(1, TimeUnit.DAYS)
-        .setNextScheduleTimeOverride(next.toInstant().toEpochMilli())
-        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-        .build()
-    workManager.enqueueUniquePeriodicWork(AppConfig.DailySummary.WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+    workManager.runPeriodically<DailySummaryWorker>(AppConfig.DailySummary.WORK_NAME, 1, TimeUnit.DAYS) {
+        setNextScheduleTimeOverride(next.toInstant().toEpochMilli())
+    }
 }
