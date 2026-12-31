@@ -1,6 +1,7 @@
 package com.example.crypto_tracker.data.cache
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
@@ -8,6 +9,7 @@ import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.repository.priceHistoryOf
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 
 /** A market snapshot stored locally, with the time ([savedAtMillis]) it was fetched. */
 data class CachedCoins(val coins: List<CryptoCoin>, val savedAtMillis: Long)
@@ -28,21 +30,30 @@ interface CoinCache {
  * SharedPreferences-backed [CoinCache], as JSON: the longest list (see [AppConfig.Market.TOP_COINS_COUNT]) takes some
  * 70 KB. Each [file] holds one list.
  */
-class CoinCachePreferences(
-    context: Context,
-    file: String = AppConfig.Storage.PREF_NAME_COIN_CACHE
+class CoinCachePreferences internal constructor(
+    private val prefs: SharedPreferences,
+    private val file: String,
+    private val decode: (String) -> List<CryptoCoin> = CoinCacheJson::decode
 ) : CoinCache {
-    private val prefs = context.getSharedPreferences(file, Context.MODE_PRIVATE)
+    constructor(context: Context, file: String = AppConfig.Storage.PREF_NAME_COIN_CACHE) :
+        this(context.getSharedPreferences(file, Context.MODE_PRIVATE), file)
 
     override fun load(): CachedCoins? {
         val json = prefs.getString(KEY_COINS, null) ?: return null
         return try {
-            val coins = CoinCacheJson.decode(json)
+            val coins = decoded(json)
             if (coins.isEmpty()) null else CachedCoins(coins, prefs.getLong(KEY_SAVED_AT, 0L))
         } catch (e: Exception) {
             Log.w(TAG, "Ignoring unreadable coin cache", e)
             null
         }
+    }
+
+    /** The live notification and the widget read the same lists several times a minute: each text is decoded once. */
+    private fun decoded(json: String): List<CryptoCoin> {
+        // The same object while nothing else was saved, so there is no need to compare 70 KB.
+        lastRead[file]?.let { (text, coins) -> if (text === json) return coins }
+        return decode(json).also { lastRead[file] = json to it }
     }
 
     override fun save(coins: List<CryptoCoin>, savedAtMillis: Long) {
@@ -57,6 +68,9 @@ class CoinCachePreferences(
         const val TAG = "CoinCache"
         const val KEY_COINS = "coins_json"
         const val KEY_SAVED_AT = "saved_at"
+
+        /** The last text read of each file and its coins, for every instance: the screens, the jobs and the widget have their own. */
+        val lastRead = ConcurrentHashMap<String, Pair<String, List<CryptoCoin>>>()
     }
 }
 
