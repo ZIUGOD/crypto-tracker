@@ -108,36 +108,9 @@ sealed interface HomeEvent {
     data object FirstFavorite : HomeEvent
 }
 
-/** What the Home screen has to ask the user about notifications right now. */
-enum class NotificationPrompt {
-    NONE,
-
-    /** Open Android's own permission dialog. */
-    SYSTEM_PERMISSION,
-
-    /** Show the app's dialog asking to turn notifications on. */
-    REMINDER,
-
-    /** Show the app's dialog about battery optimization, which can stop the fixed notification. */
-    BATTERY
-}
-
 /**
- * [blocked] means notifications cannot be shown right now. [awaitingFirstAnswer] is true while the
- * permission request the app opened by itself has not been answered yet.
- */
-data class NotificationUiState(
-    val blocked: Boolean = false,
-    val prompt: NotificationPrompt = NotificationPrompt.NONE,
-    val awaitingFirstAnswer: Boolean = false
-) {
-    /** The warning card stays for as long as notifications are blocked, but never before the user chose. */
-    val showCard: Boolean get() = blocked && !awaitingFirstAnswer
-}
-
-/**
- * Owns everything the Home screen needs: market polling, which coins are pinned to the
- * notification bar, which card is expanded, and the notifications themselves.
+ * Owns what the Home screen needs: market polling, which coins are pinned to the notification bar, which card is
+ * expanded, and the notifications themselves. [CoinCharts] and [NotificationPrompts] do their part for it.
  * The screen only renders state and forwards user actions.
  */
 class HomeViewModel(
@@ -183,13 +156,11 @@ class HomeViewModel(
     private val _events = MutableSharedFlow<HomeEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<HomeEvent> = _events.asSharedFlow()
 
-    private val _notifications = MutableStateFlow(NotificationUiState())
-    val notifications: StateFlow<NotificationUiState> = _notifications.asStateFlow()
-
-    /** The unprompted question is asked once per session; this ViewModel outlives tab switches and rotations. */
-    private var launchPromptHandled = false
-    private var batteryPromptHandled = false
-    private var isBatteryOptimized = false
+    private val prompts = NotificationPrompts(
+        promptStore, batteryReminder,
+        hasFixedNotification = { _pinnedCoinIds.value.isNotEmpty() && notificationSettings.getMode() == NotificationMode.FIXED }
+    )
+    val notifications: StateFlow<NotificationUiState> = prompts.state
 
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
@@ -399,15 +370,13 @@ class HomeViewModel(
                 savePinned(current + coinId)
                 loadPinnedChart(coinId)
                 _events.tryEmit(HomeEvent.PinChanged(pinned = true))
-                remindIfNotificationsBlocked()
+                prompts.remindIfBlocked()
             }
         }
     }
 
     /** Call when the user just asked for something that arrives as a notification: Android may not show it. */
-    fun remindIfNotificationsBlocked() {
-        _notifications.update { if (it.blocked) it.copy(prompt = NotificationPrompt.REMINDER) else it }
-    }
+    fun remindIfNotificationsBlocked() = prompts.remindIfBlocked()
 
     /**
      * Called every time the screen is resumed, so it also catches changes made in the system settings.
@@ -416,72 +385,25 @@ class HomeViewModel(
      * @param canRequestPermission Whether the Android 13+ notification permission is still missing.
      */
     fun onNotificationAccessChecked(blocked: Boolean, canRequestPermission: Boolean) {
-        val wasBlocked = _notifications.value.blocked
-        if (!blocked) {
-            _notifications.update { NotificationUiState(prompt = it.prompt.takeIf { shown -> shown == NotificationPrompt.BATTERY } ?: NotificationPrompt.NONE) }
-            // Show the prices now instead of waiting for the next refresh.
-            if (wasBlocked) {
-                postFreshPrices()
-                priceSync.setEnabled(_pinnedCoinIds.value.isNotEmpty())
-            }
-            return
-        }
-        if (launchPromptHandled) {
-            _notifications.update { it.copy(blocked = true) }
-            return
-        }
-        launchPromptHandled = true
-        val prompt = launchPrompt(canRequestPermission)
-        _notifications.value = NotificationUiState(
-            blocked = true,
-            prompt = prompt,
-            awaitingFirstAnswer = prompt == NotificationPrompt.SYSTEM_PERMISSION
-        )
+        val wasUnblocked = prompts.onAccessChecked(blocked, canRequestPermission)
+        if (!wasUnblocked) return
+        // Show the prices now instead of waiting for the next refresh.
+        postFreshPrices()
+        priceSync.setEnabled(_pinnedCoinIds.value.isNotEmpty())
     }
 
     /** Called every time the screen is resumed, after [onNotificationAccessChecked]. */
-    fun onBatteryChecked(optimized: Boolean) {
-        isBatteryOptimized = optimized
-        if (!optimized && _notifications.value.prompt == NotificationPrompt.BATTERY) dismissNotificationPrompt()
-        warnAboutBattery()
-    }
+    fun onBatteryChecked(optimized: Boolean) = prompts.onBatteryChecked(optimized)
 
-    /** Once per session, and only when there is a fixed notification to lose. */
-    private fun warnAboutBattery() {
-        val shown = _notifications.value
-        if (batteryPromptHandled || !isBatteryOptimized || !batteryReminder.isDue()) return
-        if (shown.blocked || shown.prompt != NotificationPrompt.NONE || _pinnedCoinIds.value.isEmpty()) return
-        if (notificationSettings.getMode() != NotificationMode.FIXED) return
-        batteryPromptHandled = true
-        batteryReminder.markShown()
-        _notifications.update { it.copy(prompt = NotificationPrompt.BATTERY) }
-    }
-
-    fun refuseBatteryPrompt() {
-        batteryReminder.markRefused()
-        dismissNotificationPrompt()
-    }
+    fun refuseBatteryPrompt() = prompts.refuseBattery()
 
     /** The system permission dialog is about to be opened. */
-    fun onPermissionRequested() {
-        promptStore.markPermissionRequested()
-        dismissNotificationPrompt()
-    }
+    fun onPermissionRequested() = prompts.onPermissionRequested()
 
     /** The system permission dialog was closed, whatever the user chose. */
-    fun onPermissionAnswered() {
-        _notifications.update { it.copy(awaitingFirstAnswer = false) }
-    }
+    fun onPermissionAnswered() = prompts.onPermissionAnswered()
 
-    fun dismissNotificationPrompt() {
-        _notifications.update { it.copy(prompt = NotificationPrompt.NONE) }
-    }
-
-    private fun launchPrompt(canRequestPermission: Boolean) = when {
-        canRequestPermission && !promptStore.wasPermissionRequested() -> NotificationPrompt.SYSTEM_PERMISSION
-        AppConfig.Notifications.REMIND_BLOCKED_ON_LAUNCH -> NotificationPrompt.REMINDER
-        else -> NotificationPrompt.NONE
-    }
+    fun dismissNotificationPrompt() = prompts.dismiss()
 
     private fun postFreshPrices() {
         val state = _uiState.value as? HomeUiState.Success ?: return
