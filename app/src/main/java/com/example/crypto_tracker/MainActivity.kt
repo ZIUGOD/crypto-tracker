@@ -67,10 +67,11 @@ import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.notification.applyHiddenParts
 import com.example.crypto_tracker.data.preferences.deviceLocales
 import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.effects.Fireworks
+import com.example.crypto_tracker.ui.effects.LocalSeason
 import com.example.crypto_tracker.ui.effects.LocalSeeThroughCards
 import com.example.crypto_tracker.ui.effects.MarketBackground
 import com.example.crypto_tracker.ui.effects.Season
-import com.example.crypto_tracker.ui.effects.LocalSeason
 import com.example.crypto_tracker.ui.effects.SeasonalEffect
 import com.example.crypto_tracker.ui.effects.seasonOn
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
@@ -423,6 +424,7 @@ fun CryptotrackerApp(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     val screenModifier = Modifier.widthIn(max = AppConfig.Design.MAX_CONTENT_WIDTH_DP.dp)
+                    if (LocalSeason.current == Season.NEW_YEAR) Fireworks()
                     when (currentDestination) {
                         AppDestinations.HOME -> HomeScreen(
                             modifier = screenModifier,
@@ -462,7 +464,7 @@ fun CryptotrackerApp(
                         )
                     }
                     // Here and not over the whole window: nothing may cover the ad above.
-                    LocalSeason.current?.let { SeasonalEffect(it) }
+                    LocalSeason.current?.let { if (it != Season.NEW_YEAR) SeasonalEffect(it) }
                 } }
             }
             if (tourStep != null && tourTargets != null) {
