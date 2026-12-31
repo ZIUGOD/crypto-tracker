@@ -18,7 +18,7 @@ checked by whoever prepares the version, who writes the result in the release is
 - Offline start, both price providers failing and coming back online all behave.
 
 **Is light**
-- 🤖 The bundle is no larger than the limit in `scripts/release-check.mjs`.
+- 🤖 What the bundle sends to phones is no larger than the limit in `scripts/release-check.mjs`.
 - Start-up, scrolling and memory were measured on the release build and are not worse than the last version.
 - Nothing new runs in the background without a reason written in the release issue.
 

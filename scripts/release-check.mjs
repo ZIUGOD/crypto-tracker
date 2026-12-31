@@ -4,11 +4,11 @@
 //   node scripts/release-check.mjs --version-name <branch> prints the version name of what that branch releases
 //   node scripts/release-check.mjs --same-app-as <ref> the app code equals the one on another branch
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const MAX_NOTES_LENGTH = 500; // Google Play's own limit
-export const MAX_BUNDLE_MB = 10; // 1.7 had 7.9 MB
+export const MAX_BUNDLE_MB = 5; // Without BUNDLE-METADATA; 1.19 had 3.9 MB
 const NOTES = ["distribution/whatsnew/whatsnew-en-US", "distribution/whatsnew/whatsnew-pt-BR"];
 const APP_CONFIG = "app/src/main/java/com/example/crypto_tracker/config/AppConfig.kt";
 const APP_PATHS = ["app", "gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.properties"];
@@ -71,8 +71,27 @@ function repositoryProblems() {
   ].filter(Boolean);
 }
 
+/**
+ * Compressed bytes of what can reach a phone. BUNDLE-METADATA stays with Google Play, and the map of the names R8 changed,
+ * which is most of it, grows with the libraries' code even when the app does not.
+ */
+export function shippedBytes(bundle) {
+  const end = bundle.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
+  if (end < 0) throw new Error("the bundle is not a zip file");
+  let at = bundle.readUInt32LE(end + 16);
+  let total = 0;
+  for (let left = bundle.readUInt16LE(end + 10); left > 0; left--) {
+    if (bundle.readUInt32LE(at) !== 0x02014b50) throw new Error("the bundle has an unreadable file list");
+    const nameLength = bundle.readUInt16LE(at + 28);
+    const name = bundle.toString("utf8", at + 46, at + 46 + nameLength);
+    if (!name.startsWith("BUNDLE-METADATA/")) total += bundle.readUInt32LE(at + 20);
+    at += 46 + nameLength + bundle.readUInt16LE(at + 30) + bundle.readUInt16LE(at + 32);
+  }
+  return total;
+}
+
 function bundleProblems(file) {
-  const size = statSync(file).size / 1024 / 1024;
+  const size = shippedBytes(readFileSync(file)) / 1024 / 1024;
   console.log(`Bundle: ${size.toFixed(1)} MB (limit ${MAX_BUNDLE_MB} MB)`);
   return size > MAX_BUNDLE_MB ? [`the bundle has ${size.toFixed(1)} MB (limit ${MAX_BUNDLE_MB} MB)`] : [];
 }
