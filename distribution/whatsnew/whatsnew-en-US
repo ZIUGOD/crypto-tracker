@@ -1,6 +1,4 @@
-• New look: new icon, the name of the app on Home and a floating bottom bar.
-• Simple mode: choose what to hide (other coins, market numbers, news, portfolio, alerts). What you hide stops running.
-• Seasonal surprises on the logo, like a Santa hat.
-• News now come from Bitcoin Optech, a weekly newsletter on what is changing in Bitcoin.
-• The battery setting now opens on Samsung phones.
-• Clearer settings and small fixes.
+• Fixed: closing an open coin could leave an empty space at the top of Home, without the search.
+• New Year's fireworks behind the screens. You can turn them off in Settings.
+• New look: new icon and a floating bottom bar.
+• Simple mode: choose what to hide. What you hide stops running.
