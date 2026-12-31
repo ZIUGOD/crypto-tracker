@@ -152,7 +152,6 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.googleid)
-    implementation(libs.play.services.auth)
     implementation(libs.play.services.ads)
     implementation(libs.ump)
     implementation(libs.play.app.update)
