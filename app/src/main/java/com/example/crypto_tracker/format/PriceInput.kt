@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.alerts
+package com.example.crypto_tracker.format
 
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency

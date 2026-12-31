@@ -28,12 +28,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
-import com.example.crypto_tracker.alerts.isWrongPriceInput
-import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.format.inputText
+import com.example.crypto_tracker.format.isWrongPriceInput
+import com.example.crypto_tracker.format.parsePriceInput
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberThousands
 import com.example.crypto_tracker.wallet.Money

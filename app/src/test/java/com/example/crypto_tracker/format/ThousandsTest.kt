@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.format
 
-import com.example.crypto_tracker.alerts.parsePriceInput
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale

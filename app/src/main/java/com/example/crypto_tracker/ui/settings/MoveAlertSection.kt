@@ -28,15 +28,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
-import com.example.crypto_tracker.ui.components.TreeIcon
-import com.example.crypto_tracker.ui.components.TreeItem
-import com.example.crypto_tracker.ui.components.SwitchTree
-import com.example.crypto_tracker.alerts.isWrongPriceInput
-import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.format.formatPercent
+import com.example.crypto_tracker.format.isWrongPriceInput
+import com.example.crypto_tracker.format.parsePriceInput
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.ui.components.SwitchTree
+import com.example.crypto_tracker.ui.components.TreeIcon
+import com.example.crypto_tracker.ui.components.TreeItem
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 

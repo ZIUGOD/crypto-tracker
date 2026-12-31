@@ -1,7 +1,5 @@
 package com.example.crypto_tracker.format
 
-import com.example.crypto_tracker.alerts.isWrongPriceInput
-import com.example.crypto_tracker.alerts.parsePriceInput
 import com.example.crypto_tracker.config.AppConfig
 import java.math.BigDecimal
 import java.math.MathContext

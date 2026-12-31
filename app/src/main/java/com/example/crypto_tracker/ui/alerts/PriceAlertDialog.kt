@@ -45,12 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.alerts.AlertDirection
-import com.example.crypto_tracker.alerts.isWrongPriceInput
-import com.example.crypto_tracker.alerts.parsePriceInput
-import com.example.crypto_tracker.alerts.priceInputFor
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatSmartPrice
+import com.example.crypto_tracker.format.isWrongPriceInput
+import com.example.crypto_tracker.format.parsePriceInput
+import com.example.crypto_tracker.format.priceInputFor
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
