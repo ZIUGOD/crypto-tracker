@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.AppDestinations
+import com.example.crypto_tracker.BuildConfig
 import com.example.crypto_tracker.config.AppConfig
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
@@ -34,11 +35,11 @@ import kotlinx.coroutines.delay
 /**
  * The banner slot shared by every screen, with one banner of its own per screen ([screen]).
  *
- * Each screen's [AdView] (and its own ad unit, see [AppConfig.Ads.bannerUnitId]) is created the first time
+ * Each screen's [AdView] (and its own ad unit, see [bannerUnitId]) is created the first time
  * the screen is shown and then kept: switching tabs shows the screen's banner again, paused while hidden,
  * instead of requesting a new ad on every switch. Standard banner size (50dp height), reserved
  * while the ad loads so content below does not jump; the slot closes when there is no ad to show. Screens outside
- * [AppConfig.Ads.BANNER_SCREENS] have no slot at all, only the space [modifier] asks for.
+ * [hasBanner] have no slot at all, only the space [modifier] asks for.
  *
  * @param below Shown under the banner, only while there is one.
  * @param canShowAds While false (consent still unanswered, see AdConsent) there is no slot and nothing is requested.
@@ -60,13 +61,13 @@ fun BannerAdView(
     }
 
     // No ad is created or requested here; the other screens' banners stay in adViews for the way back.
-    if (screen !in AppConfig.Ads.BANNER_SCREENS || !canShowAds) {
+    if (!hasBanner(screen) || !canShowAds) {
         Spacer(modifier.fillMaxWidth())
         return
     }
 
     val adView = adViews.getOrPut(screen) {
-        createAdView(context, AppConfig.Ads.bannerUnitId(screen)) {
+        createAdView(context, bannerUnitId(screen)) {
             failed[screen] = it
             if (it) loaded -= screen // Tried again the next time the screen is shown.
         }
@@ -128,3 +129,13 @@ private fun createAdView(context: Context, unitId: String, onFailedChange: (Bool
             }
         }
     }
+
+internal fun hasBanner(screen: AppDestinations): Boolean = screen != AppDestinations.NEWS || AppConfig.Ads.BANNER_ON_NEWS
+
+/** Google's sample unit in debug builds, the production units in release (set in app/build.gradle.kts). */
+private fun bannerUnitId(screen: AppDestinations): String = when (screen) {
+    AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
+    AppDestinations.PORTFOLIO -> BuildConfig.ADMOB_BANNER_UNIT_PORTFOLIO
+    AppDestinations.NEWS -> BuildConfig.ADMOB_BANNER_UNIT_NEWS
+    AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
+}

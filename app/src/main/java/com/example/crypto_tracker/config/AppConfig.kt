@@ -1,6 +1,5 @@
 package com.example.crypto_tracker.config
 
-import com.example.crypto_tracker.AppDestinations
 import com.example.crypto_tracker.BuildConfig
 import com.example.crypto_tracker.data.model.NewsEdition
 import com.example.crypto_tracker.data.model.NewsTopic
@@ -651,21 +650,10 @@ object AppConfig {
     // Advertising
     object Ads {
         /**
-         * Screens that show a banner. Before a release: the terms of the publisher of the news for showing its
-         * headlines next to ads are unverified. Without their permission, take AppDestinations.NEWS out.
+         * Every screen shows a banner. Before a release: the terms of the publisher of the news for showing its
+         * headlines next to ads are unverified. Without their permission, set this to false.
          */
-        val BANNER_SCREENS = AppDestinations.entries.toSet()
-
-        /**
-         * Banner unit of each screen: Google's sample unit in debug builds, the production units in
-         * release (set in app/build.gradle.kts).
-         */
-        fun bannerUnitId(screen: AppDestinations): String = when (screen) {
-            AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
-            AppDestinations.PORTFOLIO -> BuildConfig.ADMOB_BANNER_UNIT_PORTFOLIO
-            AppDestinations.NEWS -> BuildConfig.ADMOB_BANNER_UNIT_NEWS
-            AppDestinations.SETTINGS -> BuildConfig.ADMOB_BANNER_UNIT_SETTINGS
-        }
+        const val BANNER_ON_NEWS = true
         const val BANNER_HEIGHT_DP = 50
 
         /** How long one video keeps every ad away (AdFreeOffer), and the height of the line that offers it. */
