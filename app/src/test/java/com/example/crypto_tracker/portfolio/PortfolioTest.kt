@@ -87,14 +87,14 @@ class PortfolioTest {
             holding("btc", 0.00012345, 41_234.56, PriceCurrency.BRL).copy(imageUrl = "https://x/y.png"),
             holding("shib", 1e12)
         )
-        assertEquals(holdings, HoldingJson.decode(HoldingJson.encode(holdings)))
+        assertEquals(holdings, HoldingJson.decode(HoldingJson.encode(holdings)) { throw it })
     }
 
     @Test
     fun anUnreadableHoldingDoesNotLoseTheOthers() {
         val json = """[{"coinId":"btc","amount":-1},{"amount":1},7,
             {"coinId":"eth","symbol":"ETH","name":"eth","amount":2,"averagePrice":5,"currency":"XXX"}]"""
-        assertEquals(listOf(holding("eth", 2.0)), HoldingJson.decode(json))
+        assertEquals(listOf(holding("eth", 2.0)), HoldingJson.decode(json) {})
         assertEquals(emptyList<Holding>(), HoldingJson.decode("not json") {})
     }
 }

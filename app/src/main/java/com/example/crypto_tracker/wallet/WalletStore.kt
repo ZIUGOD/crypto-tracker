@@ -1,9 +1,9 @@
 package com.example.crypto_tracker.wallet
 
 import android.content.Context
-import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.SavedList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +23,7 @@ class WalletStore(initial: List<WalletEntry> = emptyList(), private val save: (L
 
     companion object {
         private const val KEY_ENTRIES = "entries"
+        private const val FORMAT = 1
 
         @Volatile
         private var instance: WalletStore? = null
@@ -31,9 +32,8 @@ class WalletStore(initial: List<WalletEntry> = emptyList(), private val save: (L
             instance ?: run {
                 val prefs = context.applicationContext
                     .getSharedPreferences(AppConfig.Storage.PREF_NAME_WALLET, Context.MODE_PRIVATE)
-                WalletStore(WalletJson.decode(prefs.getString(KEY_ENTRIES, null))) { entries ->
-                    prefs.edit().putString(KEY_ENTRIES, WalletJson.encode(entries)).apply()
-                }.also { instance = it }
+                val saved = SavedList(prefs, KEY_ENTRIES, FORMAT, WalletJson::encode, WalletJson::decode)
+                WalletStore(saved.load(), saved::save).also { instance = it }
             }
         }
     }
@@ -58,16 +58,13 @@ internal object WalletJson {
     }.toString()
 
     /** All or nothing: without one of the payments the balance would be wrong. */
-    fun decode(
-        json: String?,
-        log: (Exception) -> Unit = { Log.w("WalletStore", "Ignoring unreadable wallet history", it) }
-    ): List<WalletEntry> {
+    fun decode(json: String?, onUnreadable: (Exception) -> Unit): List<WalletEntry> {
         if (json == null) return emptyList()
         return try {
             val array = JSONArray(json)
             (0 until array.length()).map { entryOf(array.getJSONObject(it)) }
         } catch (e: Exception) {
-            log(e)
+            onUnreadable(e)
             emptyList()
         }
     }

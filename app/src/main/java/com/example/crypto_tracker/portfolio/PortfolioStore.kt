@@ -1,13 +1,14 @@
 package com.example.crypto_tracker.portfolio
 
 import android.content.Context
-import android.util.Log
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.PriceCurrency
+import com.example.crypto_tracker.data.preferences.SavedList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -33,6 +34,7 @@ class PortfolioStore(initial: List<Holding> = emptyList(), private val save: (Li
 
     companion object {
         private const val KEY_HOLDINGS = "holdings"
+        private const val FORMAT = 1
 
         @Volatile
         private var instance: PortfolioStore? = null
@@ -41,9 +43,8 @@ class PortfolioStore(initial: List<Holding> = emptyList(), private val save: (Li
             instance ?: run {
                 val prefs = context.applicationContext
                     .getSharedPreferences(AppConfig.Storage.PREF_NAME_PORTFOLIO, Context.MODE_PRIVATE)
-                PortfolioStore(HoldingJson.decode(prefs.getString(KEY_HOLDINGS, null))) { holdings ->
-                    prefs.edit().putString(KEY_HOLDINGS, HoldingJson.encode(holdings)).apply()
-                }.also { instance = it }
+                val saved = SavedList(prefs, KEY_HOLDINGS, FORMAT, HoldingJson::encode, HoldingJson::decode)
+                PortfolioStore(saved.load(), saved::save).also { instance = it }
             }
         }
     }
@@ -66,26 +67,28 @@ internal object HoldingJson {
         }
     }.toString()
 
-    fun decode(
-        json: String?,
-        log: (Exception) -> Unit = { Log.w("PortfolioStore", "Ignoring unreadable holdings", it) }
-    ): List<Holding> {
+    /** @param onUnreadable Told about each holding, or part of one, that is left out. */
+    fun decode(json: String?, onUnreadable: (Exception) -> Unit): List<Holding> {
         if (json == null) return emptyList()
         return try {
             val array = JSONArray(json)
-            (0 until array.length()).mapNotNull { holdingOrNull(array.optJSONObject(it)) }
+            (0 until array.length()).mapNotNull { index ->
+                holdingOrNull(array.optJSONObject(index), onUnreadable)
+                    .also { if (it == null) onUnreadable(JSONException("Holding $index has no coin or amount")) }
+            }
         } catch (e: Exception) {
-            log(e)
+            onUnreadable(e)
             emptyList()
         }
     }
 
-    private fun holdingOrNull(obj: JSONObject?): Holding? {
+    private fun holdingOrNull(obj: JSONObject?, onUnreadable: (Exception) -> Unit): Holding? {
         val coinId = obj?.optString("coinId").orEmpty()
         val amount = obj?.optDouble("amount") ?: Double.NaN
         if (obj == null || coinId.isEmpty() || !amount.isFinite() || amount <= 0.0) return null
         // In an unknown currency the price would mean another amount, so only the price is forgotten.
         val currency = PriceCurrency.entries.firstOrNull { it.code == obj.optString("currency") }
+        if (currency == null && obj.has("averagePrice")) onUnreadable(JSONException("Average price in an unknown currency"))
         return Holding(
             coinId = coinId,
             symbol = obj.optString("symbol"),

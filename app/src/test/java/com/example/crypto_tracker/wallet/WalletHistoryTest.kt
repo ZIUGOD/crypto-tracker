@@ -112,7 +112,7 @@ class WalletHistoryTest {
                 .copy(paid = Money(80.5, BRL), dayPrices = mapOf(USD to 100_000.5, BRL to 600_000.0)),
             entry(2, -0.5, transfer = true)
         )
-        assertEquals(entries, WalletJson.decode(WalletJson.encode(entries)))
+        assertEquals(entries, WalletJson.decode(WalletJson.encode(entries)) { throw it })
         assertEquals(emptyList<WalletEntry>(), WalletJson.decode("[{}]") {})
     }
 }
