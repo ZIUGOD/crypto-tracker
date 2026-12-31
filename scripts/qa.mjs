@@ -166,9 +166,9 @@ const commands = {
   },
   shot: ([name]) => shot(name),
   async tabs([name]) {
-    const tabs = screen().slice(-4); // The bar is the last thing on screen; its labels change with the language.
-    for (const [index, { bounds }] of tabs.entries()) {
-      shell(`input tap ${centerOf(bounds).join(" ")}`);
+    for (const [index, tab] of ["home", "portfolio", "news", "settings"].entries()) {
+      const node = nodeOf(screen(), `@nav_${tab}`); // The open tab is not in the list: it is already on screen.
+      if (node) shell(`input tap ${centerOf(node.bounds).join(" ")}`);
       await wait(2500);
       shot(`${name}-${index + 1}`);
     }
@@ -244,7 +244,9 @@ const commands = {
   },
   /** Gradle's task would run on every connected phone and remove the app at the end. */
   ui() {
-    commands.build(["assembleDebug", "assembleDebugAndroidTest"]);
+    // Android refuses a version code lower than the installed one.
+    const installed = shell(`dumpsys package ${APP}`).match(/versionCode=(\d+)/)?.[1];
+    commands.build(["assembleDebug", "assembleDebugAndroidTest", ...(installed ? [`-PVERSION_CODE=${installed}`] : [])]);
     if (process.exitCode) return;
     adb("install", "-r", "-t", "app/build/outputs/apk/debug/app-debug.apk");
     adb("install", "-r", "-t", "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk");
