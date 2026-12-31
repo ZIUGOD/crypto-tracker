@@ -3,8 +3,8 @@ package com.example.crypto_tracker
 import android.app.Application
 import android.content.Context
 import com.example.crypto_tracker.data.preferences.FavoritePreferences
+import com.example.crypto_tracker.data.preferences.NotificationPreferences
 import com.example.crypto_tracker.data.preferences.migrateToAutomaticDefaults
-import com.example.crypto_tracker.notification.NotificationPreferences
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 
 /** Prepares the saved preferences before any screen or background job of the app reads them. */

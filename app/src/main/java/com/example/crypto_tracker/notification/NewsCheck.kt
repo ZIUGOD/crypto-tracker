@@ -11,6 +11,9 @@ import com.example.crypto_tracker.data.cache.NewsCachePreferences
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
 import com.example.crypto_tracker.data.preferences.LanguagePreferences
+import com.example.crypto_tracker.data.preferences.NewsNotificationPreferences
+import com.example.crypto_tracker.data.preferences.NewsNotificationStore
+import com.example.crypto_tracker.data.preferences.activeTopics
 import com.example.crypto_tracker.data.repository.INewsRepository
 import com.example.crypto_tracker.data.repository.NewsRepository
 import java.util.concurrent.TimeUnit

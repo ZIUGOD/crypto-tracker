@@ -8,6 +8,9 @@ import com.example.crypto_tracker.alerts.updateMoveAlertSchedule
 import com.example.crypto_tracker.background.runOnce
 import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.NotificationPreferences
+import com.example.crypto_tracker.data.preferences.NotificationSettingsStore
+import com.example.crypto_tracker.data.preferences.syncIntervalMinutes
 import com.example.crypto_tracker.live.LivePriceService
 import com.example.crypto_tracker.widget.WidgetSync
 import java.util.concurrent.TimeUnit

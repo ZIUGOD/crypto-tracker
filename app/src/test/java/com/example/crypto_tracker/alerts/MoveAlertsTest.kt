@@ -3,9 +3,9 @@ package com.example.crypto_tracker.alerts
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
+import com.example.crypto_tracker.data.preferences.NotificationMode
+import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.ICryptoRepository
-import com.example.crypto_tracker.notification.NotificationMode
-import com.example.crypto_tracker.notification.PinnedCoinsStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

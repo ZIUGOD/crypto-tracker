@@ -1,11 +1,13 @@
 package com.example.crypto_tracker.notification
 
-import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedNews
 import com.example.crypto_tracker.data.model.NewsArticle
 import com.example.crypto_tracker.data.model.NewsTopic
+import com.example.crypto_tracker.data.preferences.AppLanguage
 import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
+import com.example.crypto_tracker.data.preferences.NewsNotificationPreferences
+import com.example.crypto_tracker.data.preferences.activeTopics
 import com.example.crypto_tracker.data.repository.INewsRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

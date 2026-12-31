@@ -13,13 +13,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
+import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.repository.ICryptoRepository
-import com.example.crypto_tracker.notification.PinnedCoinsStore
 import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.home.HomeViewModel
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
-import com.example.crypto_tracker.data.preferences.ThemeMode
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule

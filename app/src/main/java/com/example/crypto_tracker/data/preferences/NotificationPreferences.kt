@@ -1,11 +1,7 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.data.preferences
 
 import android.content.Context
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.data.preferences.HideablePart
-import com.example.crypto_tracker.data.preferences.SimpleModePreferences
-import com.example.crypto_tracker.data.preferences.withHiddenOf
-import com.example.crypto_tracker.data.preferences.withoutHidden
 
 /**
  * SharedPreferences-backed [PinnedCoinsStore] and [NotificationPromptStore]. Holds up to

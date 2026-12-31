@@ -1,28 +1,28 @@
 package com.example.crypto_tracker.ui.settings
 
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.example.crypto_tracker.R
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.RadioButton
-import androidx.compose.foundation.selection.selectable
-import com.example.crypto_tracker.ui.components.rememberHaptics
-import com.example.crypto_tracker.ui.components.Haptic
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.example.crypto_tracker.R
+import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.preferences.NotificationMode
 import com.example.crypto_tracker.ui.components.Branches
+import com.example.crypto_tracker.ui.components.CardGroup
+import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.ui.components.TreeCard
 import com.example.crypto_tracker.ui.components.TreeIcon
 import com.example.crypto_tracker.ui.components.TreeItem
-import com.example.crypto_tracker.ui.components.TreeCard
-import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.notification.NotificationMode
-import com.example.crypto_tracker.ui.components.CardGroup
+import com.example.crypto_tracker.ui.components.rememberHaptics
 
 @get:StringRes
 private val NotificationMode.label: Int

@@ -2,8 +2,6 @@ package com.example.crypto_tracker.data.preferences
 
 import com.example.crypto_tracker.data.preferences.HideablePart.NEWS
 import com.example.crypto_tracker.data.preferences.HideablePart.OTHER_COINS
-import com.example.crypto_tracker.notification.NewsNotificationPreferences
-import com.example.crypto_tracker.notification.activeTopics
 import com.example.crypto_tracker.ui.simple.CoinChoice
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.ui.simple.coinChoiceOf

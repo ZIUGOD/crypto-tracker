@@ -3,7 +3,9 @@ package com.example.crypto_tracker.notification
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
+import com.example.crypto_tracker.data.cache.savedPricesOf
 import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy

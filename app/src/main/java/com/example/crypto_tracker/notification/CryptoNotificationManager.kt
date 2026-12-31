@@ -13,6 +13,9 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.data.preferences.NotificationMode
+import com.example.crypto_tracker.data.preferences.NotificationPreferences
+import com.example.crypto_tracker.data.preferences.NotificationSettingsStore
 import com.example.crypto_tracker.live.LivePriceService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

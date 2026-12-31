@@ -2,9 +2,9 @@ package com.example.crypto_tracker.widget
 
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
+import com.example.crypto_tracker.data.cache.savedPricesOf
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.PriceCurrency
-import com.example.crypto_tracker.notification.savedPricesOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

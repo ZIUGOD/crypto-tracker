@@ -4,9 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.example.crypto_tracker.config.AppConfig
+import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
-import com.example.crypto_tracker.data.cache.CachedCoins
+import com.example.crypto_tracker.data.preferences.NotificationPreferences
+import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -1,10 +1,8 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.data.preferences
 
 import android.content.Context
 import android.content.SharedPreferences
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.data.preferences.HideablePart
-import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.model.NewsTopic
 
 /** Persistence contract for the news notifications: whether they are on, the topics followed and what was already sent. */

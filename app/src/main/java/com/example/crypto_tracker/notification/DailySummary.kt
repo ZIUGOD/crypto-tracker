@@ -9,6 +9,8 @@ import com.example.crypto_tracker.background.runPeriodically
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.sortedByRank
+import com.example.crypto_tracker.data.preferences.NotificationPreferences
+import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import java.time.LocalDate

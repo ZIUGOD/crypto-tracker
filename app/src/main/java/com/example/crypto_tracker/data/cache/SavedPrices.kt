@@ -1,7 +1,6 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.data.cache
 
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.sortedByRank
 

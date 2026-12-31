@@ -1,8 +1,8 @@
 package com.example.crypto_tracker.ui.home
 
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.notification.BatteryReminderStore
-import com.example.crypto_tracker.notification.NotificationPromptStore
+import com.example.crypto_tracker.data.preferences.BatteryReminderStore
+import com.example.crypto_tracker.data.preferences.NotificationPromptStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

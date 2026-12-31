@@ -1,7 +1,6 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.data.preferences
 
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.data.preferences.FakeSharedPreferences
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
