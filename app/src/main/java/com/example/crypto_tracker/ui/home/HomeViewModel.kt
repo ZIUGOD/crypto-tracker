@@ -15,7 +15,6 @@ import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.marketMoodOf
 import com.example.crypto_tracker.data.model.sortedByRank
@@ -41,7 +40,6 @@ import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -99,13 +97,6 @@ internal fun Throwable.toHomeError(): HomeError = when (this) {
     is UnknownHostException, is ConnectException, is SocketTimeoutException, is NoRouteToHostException ->
         HomeError.NO_CONNECTION
     else -> HomeError.UNAVAILABLE
-}
-
-/** The 7 and 30 day chart of a coin. */
-sealed interface LongChart {
-    data object Loading : LongChart
-    data class Ready(val history: LongHistory) : LongChart
-    data object Failed : LongChart
 }
 
 /** One-off messages for the UI (shown once, never re-delivered on recomposition). */
@@ -200,16 +191,6 @@ class HomeViewModel(
     private var batteryPromptHandled = false
     private var isBatteryOptimized = false
 
-    private val _loadingChartId = MutableStateFlow<String?>(null)
-
-    /** The open coin whose chart is on its way, so its place can be kept. */
-    val loadingChartId: StateFlow<String?> = _loadingChartId.asStateFlow()
-
-    private var chartJob: Job? = null
-
-    /** Coins on screen and the next ones, once the list rests. */
-    private val shownCoinIds = MutableStateFlow<List<String>>(emptyList())
-
     private val _filter = MutableStateFlow(CoinFilter())
     val filter: StateFlow<CoinFilter> = _filter.asStateFlow()
 
@@ -228,10 +209,13 @@ class HomeViewModel(
             (state as? HomeUiState.Success)?.let { marketMoodOf(it.coins, pinned + favorites + heldCoinIds()) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _longCharts = MutableStateFlow<Map<String, LongChart>>(emptyMap())
+    private val charts = CoinCharts(repository, viewModelScope, now, ::shownCoins, ::listedCoin, ::addHistories)
+
+    /** The open coin whose chart is on its way, so its place can be kept. */
+    val loadingChartId: StateFlow<String?> = charts.loadingId
 
     /** The longer charts asked for in this session, by coin id. */
-    val longCharts: StateFlow<Map<String, LongChart>> = _longCharts.asStateFlow()
+    val longCharts: StateFlow<Map<String, LongChart>> = charts.long
 
     private val fetchMutex = Mutex()
 
@@ -241,7 +225,7 @@ class HomeViewModel(
                 if (!active) return@collectLatest
                 coroutineScope {
                     launch { refreshWhenConnectionReturns() }
-                    launch { loadShownCharts() }
+                    launch { charts.followShownCoins() }
                     pollWhileActive()
                 }
             }
@@ -313,85 +297,28 @@ class HomeViewModel(
     fun toggleExpanded(coinId: String) {
         val opened = coinId.takeIf { it != _expandedCoinId.value }
         _expandedCoinId.value = opened
-        chartJob?.cancel()
-        _loadingChartId.value = null
-        if (opened != null) chartJob = viewModelScope.launch { loadChart(opened) }
-    }
-
-    /** The list comes without charts. The one of a coin that was just opened is asked for, together with its neighbours'. */
-    private suspend fun loadChart(coinId: String) {
-        if (!isMissingChart(coinId)) return
-        _loadingChartId.value = coinId
-        delay(AppConfig.Market.PRICE_HISTORY_DELAY_MS)
-        for (wait in AppConfig.Market.PRICE_HISTORY_RETRY_DELAYS_MS + null) {
-            // It may have come meanwhile, with the page on screen or a refresh of the list.
-            if (!isMissingChart(coinId) || loadCharts(pageFrom(coinId), needed = coinId) || wait == null) break
-            delay(wait)
-        }
-        _loadingChartId.value = null
+        charts.onCoinOpened(opened)
     }
 
     /** What the user has in view, first to last. Its charts come in one request, before any card is opened. */
-    fun onCoinsShown(coinIds: List<String>) {
-        shownCoinIds.value = coinIds
-    }
+    fun onCoinsShown(coinIds: List<String>) = charts.onCoinsShown(coinIds)
 
-    private suspend fun loadShownCharts() = shownCoinIds.collectLatest { shown ->
-        delay(AppConfig.Market.PRICE_HISTORY_REST_MS)
-        val first = shown.firstOrNull(::isMissingChart) ?: return@collectLatest
-        delay((nextPageAt - now()).coerceIn(0, AppConfig.Market.PRICE_HISTORY_PAGE_INTERVAL_MS))
-        nextPageAt = now() + AppConfig.Market.PRICE_HISTORY_PAGE_INTERVAL_MS
-        // On its own: scrolling on must not throw away an answer that is already on its way.
-        viewModelScope.launch { loadCharts(pageFrom(first)) }
-    }
+    /** Call when the user wants to see more than a day of [coin]. */
+    fun loadLongChart(coin: CryptoCoin) = charts.loadLong(coin)
 
-    private var nextPageAt = 0L
-
-    /** Coins the provider has no history of; asking again would bring nothing. */
-    private val withoutChart = HashSet<String>()
-
-    private fun isMissingChart(coinId: String) = AppConfig.Market.SHOW_PRICE_CHART && coinId !in withoutChart &&
-        listedCoin(coinId)?.priceHistory24h?.isEmpty() == true
-
-    /** [coinId] and the coins after it in the list, those without a chart only. */
-    private fun pageFrom(coinId: String): List<CryptoCoin> {
-        val state = _uiState.value as? HomeUiState.Success ?: return emptyList()
-        return _filter.value.applyTo(state.coins, ownCoinIds.value).dropWhile { it.id != coinId }
-            .ifEmpty { listOfNotNull(listedCoin(coinId)) }
-            .filter { isMissingChart(it.id) }
-            .take(AppConfig.Market.PRICE_HISTORY_PAGE_SIZE)
-    }
-
-    /** Whether there is an answer about [needed], even if it is that the coin has no history. */
-    private suspend fun loadCharts(coins: List<CryptoCoin>, needed: String? = null): Boolean {
-        if (coins.isEmpty()) return false
-        val histories = repository.fetchHistories(coins)
-        withoutChart += histories.filterValues { it.isEmpty() }.keys
-        addHistories(coins.first().currency, histories.filterValues { it.isNotEmpty() })
-        return needed in histories
-    }
-
-    /** Call when the user wants to see more than a day of [coin]. What is known stays on screen while it is renewed. */
-    fun loadLongChart(coin: CryptoCoin) {
-        val shown = _longCharts.value[coin.id]
-        if (shown == LongChart.Loading) return
-        val known = (shown as? LongChart.Ready)?.takeIf { it.history.currency == coin.currency }
-        if (known == null) _longCharts.update { it + (coin.id to LongChart.Loading) }
-        viewModelScope.launch {
-            val history = repository.fetchLongHistory(coin)
-            _longCharts.update { it + (coin.id to (history?.let(LongChart::Ready) ?: known ?: LongChart.Failed)) }
-        }
-    }
+    /** The list as the user sees it. */
+    private fun shownCoins(): List<CryptoCoin> =
+        (_uiState.value as? HomeUiState.Success)?.let { _filter.value.applyTo(it.coins, ownCoinIds.value) }.orEmpty()
 
     private fun heldCoinIds(): Set<String> =
         if (hides(HideablePart.PORTFOLIO)) emptySet()
         else portfolio.holdings.value.mapTo(HashSet()) { it.coinId }.withoutHidden(hides(HideablePart.OTHER_COINS))
 
-    /** The same for a coin that was just pinned, whose notification shows a chart. */
+    /** The notification of a coin that was just pinned shows its chart. */
     private fun loadPinnedChart(coinId: String) {
-        if (!AppConfig.Notifications.SHOW_CHART || !isMissingChart(coinId)) return
+        if (!AppConfig.Notifications.SHOW_CHART || !charts.isMissing(coinId)) return
         viewModelScope.launch {
-            loadCharts(pageFrom(coinId))
+            charts.load(coinId)
             val state = _uiState.value as? HomeUiState.Success ?: return@launch
             val hasChart = listedCoin(coinId)?.priceHistory24h?.isNotEmpty() == true
             if (hasChart && coinId in _pinnedCoinIds.value) updateNotification(state, _pinnedCoinIds.value)
