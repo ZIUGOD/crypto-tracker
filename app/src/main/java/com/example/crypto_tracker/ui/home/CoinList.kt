@@ -122,7 +122,7 @@ internal fun CoinList(
     val coins = remember(state.coins, filter, ownCoinIds, isShort) { filter.applyTo(state.coins, ownCoinIds, isShort) }
     val focus = LocalFocusManager.current
     val listState = rememberLazyListState()
-    val bar = remember { HidingBar() }
+    val bar = remember(listState) { HidingBar(listState) }
 
     // Only for a finger on the list. It also scrolls by itself, to show the field being typed in above the keyboard.
     LaunchedEffect(listState, focus) {
@@ -275,25 +275,31 @@ internal fun CoinList(
 }
 
 /** Moves a bar of [height] pixels out of the way together with the list under it, and back on the first scroll up. */
-private class HidingBar : NestedScrollConnection {
+private class HidingBar(private val list: LazyListState) : NestedScrollConnection {
     var height by mutableIntStateOf(0)
 
-    /** From 0 (in place) to minus [height] (gone). */
-    var offset by mutableFloatStateOf(0f)
-        private set
+    /** What the scrolls add up to, from 0 to minus [height]. */
+    private var scrolledBy by mutableFloatStateOf(0f)
+
+    /**
+     * From 0 (in place) to minus [height] (gone). Never further than the list is from its top: one that gets shorter, as
+     * when an open card closes, goes back there with no scroll, and the bar would leave an empty space.
+     */
+    val offset: Float
+        get() = if (list.firstVisibleItemIndex > 0) scrolledBy else maxOf(scrolledBy, -list.firstVisibleItemScrollOffset.toFloat())
 
     fun show() {
-        offset = 0f
+        scrolledBy = 0f
     }
 
     /** Goes along with a list that moved by itself. */
     fun follow(scrolled: Float) {
-        offset = (offset - scrolled).coerceIn(-height.toFloat(), 0f)
+        scrolledBy = (scrolledBy - scrolled).coerceIn(-height.toFloat(), 0f)
     }
 
     /** Follows what the list really moved, so the bar stays while a short list has nowhere to go. */
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        offset = (offset + consumed.y).coerceIn(-height.toFloat(), 0f)
+        scrolledBy = (scrolledBy + consumed.y).coerceIn(-height.toFloat(), 0f)
         return Offset.Zero
     }
 }
