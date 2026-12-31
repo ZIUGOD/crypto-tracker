@@ -31,15 +31,15 @@ import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemePreferences
 import com.example.crypto_tracker.data.preferences.ThemeStore
 import com.example.crypto_tracker.data.preferences.validPeriodicInterval
-import com.example.crypto_tracker.notification.CryptoNotificationManager
 import com.example.crypto_tracker.notification.DailySummaryPreferences
 import com.example.crypto_tracker.notification.DailySummaryStore
 import com.example.crypto_tracker.notification.NewsSync
-import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerNewsSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.notification.updateDailySummarySchedule
+import com.example.crypto_tracker.posting.CryptoNotificationManager
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.update.AppUpdateChecker
 import com.example.crypto_tracker.update.PlayUpdateChecker
 import com.example.crypto_tracker.update.VersionStatus

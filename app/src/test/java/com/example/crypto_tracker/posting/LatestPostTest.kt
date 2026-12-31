@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

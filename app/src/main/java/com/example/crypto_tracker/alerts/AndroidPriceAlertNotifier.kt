@@ -12,8 +12,8 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.format.formatExactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
-import com.example.crypto_tracker.notification.NotificationCategory
-import com.example.crypto_tracker.notification.notifyInGroup
+import com.example.crypto_tracker.posting.NotificationCategory
+import com.example.crypto_tracker.posting.notifyInGroup
 
 /** Posts one notification with sound per alert, on a channel of its own. */
 class AndroidPriceAlertNotifier(baseContext: Context) : PriceAlertNotifier {

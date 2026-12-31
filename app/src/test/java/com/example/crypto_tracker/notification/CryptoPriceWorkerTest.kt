@@ -3,6 +3,7 @@ package com.example.crypto_tracker.notification
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.ICryptoRepository
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

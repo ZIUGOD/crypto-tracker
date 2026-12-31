@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 import com.example.crypto_tracker.data.model.CryptoCoin
 

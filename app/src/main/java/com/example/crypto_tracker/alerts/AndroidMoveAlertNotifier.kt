@@ -13,8 +13,8 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatSmartPrice
-import com.example.crypto_tracker.notification.NotificationCategory
-import com.example.crypto_tracker.notification.notifyInGroup
+import com.example.crypto_tracker.posting.NotificationCategory
+import com.example.crypto_tracker.posting.notifyInGroup
 
 /** Posts one notification with sound per coin, on a channel of its own in the group of the alerts. */
 class AndroidMoveAlertNotifier(baseContext: Context) : MoveAlertNotifier {

@@ -33,11 +33,11 @@ import com.example.crypto_tracker.data.preferences.withoutHidden
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.connectionState
-import com.example.crypto_tracker.notification.CryptoNotificationManager
-import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.notification.WorkManagerPriceSync
 import com.example.crypto_tracker.portfolio.PortfolioStore
+import com.example.crypto_tracker.posting.CryptoNotificationManager
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.coroutineScope

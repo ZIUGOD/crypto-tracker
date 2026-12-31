@@ -13,9 +13,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.R
-import com.example.crypto_tracker.notification.isBatteryOptimized
-import com.example.crypto_tracker.notification.openBatterySettings
-import com.example.crypto_tracker.notification.opensAppInfoForBattery
+import com.example.crypto_tracker.posting.isBatteryOptimized
+import com.example.crypto_tracker.posting.openBatterySettings
+import com.example.crypto_tracker.posting.opensAppInfoForBattery
 import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.SwitchCard
 

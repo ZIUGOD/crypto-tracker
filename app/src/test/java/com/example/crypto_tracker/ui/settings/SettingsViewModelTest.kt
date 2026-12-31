@@ -17,8 +17,8 @@ import com.example.crypto_tracker.data.preferences.SessionStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.preferences.ThemeStore
 import com.example.crypto_tracker.data.preferences.activeTopics
-import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.update.VersionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel

@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 /**
  * Lets only the newest request reach the screen. Drawing a notification takes a moment, and meanwhile a newer one

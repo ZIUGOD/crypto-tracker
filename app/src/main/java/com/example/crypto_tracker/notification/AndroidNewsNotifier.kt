@@ -10,6 +10,7 @@ import com.example.crypto_tracker.MainActivity
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.posting.NotificationCategory
 
 /** Posts one notification with every new headline, on a channel of its own. The next one takes its place. */
 class AndroidNewsNotifier(baseContext: Context) : NewsNotifier {

@@ -10,6 +10,8 @@ import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.preferences.NotificationPreferences
 import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
+import com.example.crypto_tracker.posting.CryptoNotificationManager
+import com.example.crypto_tracker.posting.PriceNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

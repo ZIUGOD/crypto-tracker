@@ -6,6 +6,7 @@ import com.example.crypto_tracker.data.cache.CoinCache
 import com.example.crypto_tracker.data.cache.savedPricesOf
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
+import com.example.crypto_tracker.posting.PriceNotifier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy

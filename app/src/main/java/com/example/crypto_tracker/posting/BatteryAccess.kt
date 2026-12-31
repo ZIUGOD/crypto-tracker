@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 import android.content.ActivityNotFoundException
 import android.content.Context

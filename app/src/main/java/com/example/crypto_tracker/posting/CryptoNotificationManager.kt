@@ -1,10 +1,9 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
@@ -16,7 +15,6 @@ import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.data.preferences.NotificationMode
 import com.example.crypto_tracker.data.preferences.NotificationPreferences
 import com.example.crypto_tracker.data.preferences.NotificationSettingsStore
-import com.example.crypto_tracker.live.LivePriceService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,7 +25,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Posts one notification that summarizes every pinned coin, and removes it when none is left. In fixed mode it is
  * ongoing and quietly kept up to date; in periodic mode each one is a new message. Swiped away, it comes back in
- * both, see [PriceReturnReceiver].
+ * both, see `PriceReturnReceiver`.
  * Pinned coins missing from the latest list are left out instead of keeping a stale price on screen.
  * The notification is re-posted on every update so its time always says when the prices were fetched.
  */
@@ -47,7 +45,7 @@ class CryptoNotificationManager(
 
     override fun canNotify(): Boolean = notificationAccess(appContext) == NotificationAccess.ALLOWED
 
-    override fun isLive(): Boolean = LivePriceService.isRunning
+    override fun isLive(): Boolean = LiveNotification.isOn
 
     /** The price notification on screen, or one that announces it, for the service that has to show one at once. */
     fun current(): Notification = showing() ?: AppLocale.wrap(appContext).let { context ->
@@ -122,7 +120,7 @@ class CryptoNotificationManager(
             .setOngoing(fixed)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE) // Or Android waits 10 s.
             .setContentIntent(openAppIntent(context))
-            .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PriceReturnReceiver::class.java))
+            .setDeleteIntent(broadcast(context, REQUEST_DISMISSED, PRICE_RETURN_RECEIVER))
             .addAction(
                 0,
                 context.getString(R.string.notification_action_refresh),
@@ -153,6 +151,16 @@ class CryptoNotificationManager(
     }
 }
 
+/** Whether the live price service has the price notification now. Only the service changes it. */
+internal object LiveNotification {
+    @Volatile
+    var isOn = false
+}
+
+/** By name: the receivers start work of the whole app, which this package knows nothing about. A test compares them. */
+internal const val PRICE_REFRESH_RECEIVER = "com.example.crypto_tracker.notification.PriceRefreshReceiver"
+internal const val PRICE_RETURN_RECEIVER = "com.example.crypto_tracker.notification.PriceReturnReceiver"
+
 private const val REQUEST_OPEN_APP = 1
 private const val REQUEST_REFRESH = 2
 private const val REQUEST_DISMISSED = 5
@@ -167,10 +175,10 @@ internal fun openAppIntent(context: Context): PendingIntent {
 
 /** Asks for new prices, from the notification or the widget. */
 internal fun refreshIntent(context: Context): PendingIntent =
-    broadcast(context, REQUEST_REFRESH, PriceRefreshReceiver::class.java)
+    broadcast(context, REQUEST_REFRESH, PRICE_REFRESH_RECEIVER)
 
-private fun broadcast(context: Context, request: Int, receiver: Class<out BroadcastReceiver>): PendingIntent {
+private fun broadcast(context: Context, request: Int, receiver: String): PendingIntent {
     // In the foreground, so Android delivers it at once even when the app is closed.
-    val intent = Intent(context, receiver).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+    val intent = Intent().setClassName(context, receiver).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
     return PendingIntent.getBroadcast(context, request, intent, PendingIntent.FLAG_IMMUTABLE)
 }

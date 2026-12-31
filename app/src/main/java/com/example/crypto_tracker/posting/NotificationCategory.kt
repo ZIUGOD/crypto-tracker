@@ -1,4 +1,4 @@
-package com.example.crypto_tracker.notification
+package com.example.crypto_tracker.posting
 
 import android.app.NotificationChannelGroup
 import android.app.NotificationManager

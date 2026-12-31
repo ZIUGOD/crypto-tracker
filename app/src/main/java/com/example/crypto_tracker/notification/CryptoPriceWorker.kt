@@ -11,6 +11,8 @@ import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.live.LivePriceService
+import com.example.crypto_tracker.posting.CryptoNotificationManager
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import com.example.crypto_tracker.widget.PriceWidget
 

@@ -18,10 +18,10 @@ import com.example.crypto_tracker.data.preferences.NotificationMode
 import com.example.crypto_tracker.data.preferences.NotificationPromptStore
 import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.repository.ICryptoRepository
-import com.example.crypto_tracker.notification.PriceNotifier
 import com.example.crypto_tracker.notification.PriceSync
 import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.portfolio.PortfolioStore
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.widget.PriceWidget
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

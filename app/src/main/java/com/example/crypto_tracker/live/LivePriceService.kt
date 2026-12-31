@@ -27,10 +27,11 @@ import com.example.crypto_tracker.data.preferences.NotificationPreferences
 import com.example.crypto_tracker.data.repository.appCryptoRepository
 import com.example.crypto_tracker.data.repository.currentNetwork
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
-import com.example.crypto_tracker.notification.CryptoNotificationManager
-import com.example.crypto_tracker.notification.NotificationAccess
-import com.example.crypto_tracker.notification.isBatteryOptimized
-import com.example.crypto_tracker.notification.notificationAccess
+import com.example.crypto_tracker.posting.CryptoNotificationManager
+import com.example.crypto_tracker.posting.LiveNotification
+import com.example.crypto_tracker.posting.NotificationAccess
+import com.example.crypto_tracker.posting.isBatteryOptimized
+import com.example.crypto_tracker.posting.notificationAccess
 import com.example.crypto_tracker.widget.AndroidPriceWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -140,8 +141,10 @@ class LivePriceService : Service() {
 
         @Volatile
         private var running: LivePriceService? = null
-
-        val isRunning: Boolean get() = running != null
+            set(value) {
+                field = value
+                LiveNotification.isOn = value != null
+            }
 
         private fun isWanted(context: Context): Boolean {
             val preferences = NotificationPreferences(context)
@@ -167,8 +170,8 @@ class LivePriceService : Service() {
             } catch (e: IllegalStateException) {
                 // Android 12+ refuses most starts from the background while it optimizes the app's battery use.
                 Log.w(TAG, "Not allowed to start now", e)
-                if (!isRunning && isBatteryOptimized(context)) BatteryReminder(context).markStopped()
-                isRunning
+                if (running == null && isBatteryOptimized(context)) BatteryReminder(context).markStopped()
+                running != null
             }
         }
     }

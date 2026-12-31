@@ -16,7 +16,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.PinnedCoinsStore
 import com.example.crypto_tracker.data.preferences.ThemeMode
 import com.example.crypto_tracker.data.repository.ICryptoRepository
-import com.example.crypto_tracker.notification.PriceNotifier
+import com.example.crypto_tracker.posting.PriceNotifier
 import com.example.crypto_tracker.ui.home.HomeScreen
 import com.example.crypto_tracker.ui.home.HomeViewModel
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme

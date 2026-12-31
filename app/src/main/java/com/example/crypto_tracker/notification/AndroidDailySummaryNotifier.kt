@@ -11,6 +11,9 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.preferences.AppLocale
+import com.example.crypto_tracker.posting.NotificationCategory
+import com.example.crypto_tracker.posting.notificationRow
+import com.example.crypto_tracker.posting.openAppIntent
 
 /** Posts one silent notification with a line per coin. The one of the next day takes its place. */
 class AndroidDailySummaryNotifier(baseContext: Context) : DailySummaryNotifier {

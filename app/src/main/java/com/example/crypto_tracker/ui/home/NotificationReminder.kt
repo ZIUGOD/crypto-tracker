@@ -33,13 +33,13 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
-import com.example.crypto_tracker.notification.NotificationAccess
-import com.example.crypto_tracker.notification.isBatteryOptimized
-import com.example.crypto_tracker.notification.isNotificationPermissionMissing
-import com.example.crypto_tracker.notification.notificationAccess
-import com.example.crypto_tracker.notification.notificationSettingsIntent
-import com.example.crypto_tracker.notification.openBatterySettings
-import com.example.crypto_tracker.notification.opensAppInfoForBattery
+import com.example.crypto_tracker.posting.NotificationAccess
+import com.example.crypto_tracker.posting.isBatteryOptimized
+import com.example.crypto_tracker.posting.isNotificationPermissionMissing
+import com.example.crypto_tracker.posting.notificationAccess
+import com.example.crypto_tracker.posting.notificationSettingsIntent
+import com.example.crypto_tracker.posting.openBatterySettings
+import com.example.crypto_tracker.posting.opensAppInfoForBattery
 import com.example.crypto_tracker.ui.components.GroupCard
 import java.util.concurrent.TimeUnit
 

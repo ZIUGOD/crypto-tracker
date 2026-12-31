@@ -13,7 +13,7 @@ import com.example.crypto_tracker.data.preferences.AppLocale
 import com.example.crypto_tracker.data.preferences.FavoritePreferences
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
 import com.example.crypto_tracker.data.repository.widgetCoinCache
-import com.example.crypto_tracker.notification.CoinLogos
+import com.example.crypto_tracker.posting.CoinLogos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

@@ -14,10 +14,10 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.notification.CoinLogos
-import com.example.crypto_tracker.notification.notificationRow
-import com.example.crypto_tracker.notification.openAppIntent
-import com.example.crypto_tracker.notification.refreshIntent
+import com.example.crypto_tracker.posting.CoinLogos
+import com.example.crypto_tracker.posting.notificationRow
+import com.example.crypto_tracker.posting.openAppIntent
+import com.example.crypto_tracker.posting.refreshIntent
 
 /**
  * Layouts of the widget. Colors come from the resources, so they follow the system theme without a redraw.

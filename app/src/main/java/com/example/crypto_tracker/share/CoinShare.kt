@@ -11,7 +11,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatSmartPrice
-import com.example.crypto_tracker.notification.CoinLogos
+import com.example.crypto_tracker.posting.CoinLogos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull

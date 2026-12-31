@@ -12,7 +12,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.format.roundedChange
-import com.example.crypto_tracker.notification.trendBitmap
+import com.example.crypto_tracker.posting.trendBitmap
 import java.util.Locale
 
 private const val MARGIN = 72f
