@@ -1,6 +1,8 @@
 package com.example.crypto_tracker.data.repository
 
 import com.example.crypto_tracker.config.AppConfig
+import kotlinx.coroutines.CancellationException
+import java.net.UnknownHostException
 
 /**
  * Protects one data provider from excessive requests. After a failure the provider is left alone for
@@ -35,3 +37,16 @@ class ProviderGuard(private val clock: () -> Long) {
         const val MAX_SHIFT = 10
     }
 }
+
+/** Runs [request] and tells this guard how it went. A failure is logged as that of [name]. */
+internal fun <T> ProviderGuard.guarded(name: String, log: (String, Throwable) -> Unit, request: () -> T): Result<T> =
+    try {
+        Result.success(request()).also { recordSuccess() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // No network at all says nothing about the provider, so it is not penalised.
+        if (e !is UnknownHostException) recordFailure((e as? HttpStatusException)?.retryAfterMs)
+        log("$name failed", e)
+        Result.failure(e)
+    }

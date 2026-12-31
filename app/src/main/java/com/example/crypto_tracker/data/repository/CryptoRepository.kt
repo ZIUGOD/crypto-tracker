@@ -11,13 +11,11 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.data.model.LongHistory
 import com.example.crypto_tracker.data.model.PriceCurrency
 import com.example.crypto_tracker.data.model.sortedByRank
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.net.UnknownHostException
 
 /**
  * Contract for the market data source. Depend on this interface (not [CryptoRepository]) so the
@@ -264,18 +262,7 @@ class CryptoRepository(
         }
     }
 
-    /** Runs [request] and tells [guard] how it went. */
-    private fun <T> guarded(guard: ProviderGuard, name: String, request: () -> T): Result<T> =
-        try {
-            Result.success(request()).also { guard.recordSuccess() }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // No network at all says nothing about the provider, so it is not penalised.
-            if (e !is UnknownHostException) guard.recordFailure((e as? HttpStatusException)?.retryAfterMs)
-            log("$name failed", e)
-            Result.failure(e)
-        }
+    private fun <T> guarded(guard: ProviderGuard, name: String, request: () -> T): Result<T> = guard.guarded(name, log, request)
 
     /** Adds the histories known so far, converted. Without a rate there is no chart, rather than one in the wrong currency. */
     private fun withHistory(currency: PriceCurrency, coins: List<CryptoCoin>): List<CryptoCoin> {
