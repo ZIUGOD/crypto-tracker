@@ -5,6 +5,7 @@
 ./gradlew :app:assembleDebug        # build
 ./gradlew :app:testDebugUnitTest    # unit tests (parser, formatters, ViewModels)
 ./gradlew :app:lintDebug            # lint (report in app/build/reports)
+node scripts/qa.mjs ui               # screen tests (app/src/androidTest), on the emulator only and keeping the data of the app
 ```
 Optional Gradle properties (see `app/build.gradle.kts`):
 - `GOOGLE_WEB_CLIENT_ID` overrides the OAuth web client ID.

@@ -15,6 +15,7 @@
 //   node scripts/qa.mjs cost LABEL        processor use and frames drawn with the app left alone for 15 s
 //   node scripts/qa.mjs narrow | normal   320 dp with 130% text, or back
 //   node scripts/qa.mjs measure LABEL      start-up, scrolling and memory, to compare two versions
+//   node scripts/qa.mjs ui                the screen tests of app/src/androidTest; the data of the app stays, unlike with Gradle's own task
 //   node scripts/qa.mjs crashes           crashes since the last install
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -240,6 +241,19 @@ const commands = {
     const memory = shell(`dumpsys meminfo ${APP}`).match(/TOTAL PSS:\s+(\d+)/)?.[1];
     const median = starts.sort((a, b) => a - b)[2];
     console.log(`${label}: start ${median} ms (${starts.join(", ")}), ${frames.match(/Janky frames: .*/)?.[0]}, ${frames.match(/90th percentile: \w+/)?.[0]}, ${Math.round(memory / 1024)} MB`);
+  },
+  /** Gradle's task would run on every connected phone and remove the app at the end. */
+  ui() {
+    commands.build(["assembleDebug", "assembleDebugAndroidTest"]);
+    if (process.exitCode) return;
+    adb("install", "-r", "-t", "app/build/outputs/apk/debug/app-debug.apk");
+    adb("install", "-r", "-t", "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk");
+    // Checked by Android ahead of time, or a slow emulator takes so long to start them that it gives up.
+    for (const name of [APP, `${APP}.test`]) shell(`cmd package compile -m verify -f ${name}`);
+    const report = shell(`am instrument -w ${APP}.test/androidx.test.runner.AndroidJUnitRunner`);
+    shell(`pm uninstall ${APP}.test`);
+    console.log(report);
+    if (!/^OK \(/m.test(report)) process.exitCode = 1;
   },
   crashes: () => console.log(shell("logcat -d -b crash") || "none"),
 };
