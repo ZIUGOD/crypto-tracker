@@ -16,6 +16,7 @@ AppNavigationBar.kt  Floating bottom bar, as wide as what it shows (sizes in App
 config/        AppConfig - every tweakable number, flag, URL and ID
 auth/          GoogleSignIn (interface) + GoogleSignInClient (Credential Manager)
 data/          model/, repository/ (CryptoRepository, CachingCryptoRepository, CoinParser, CoinDescriptions, NewsRepository, NewsParser), cache/ (CoinCache, NewsCache: last results saved offline), preferences/
+background/    BackgroundWork: how every WorkManager job is scheduled and retried
 live/          Prices to the minute in the fixed notification: LivePriceService (Android side), LivePriceUpdater (when to update), BinanceFeed (connection), LiveMarket (pure: messages, prices), BinanceSymbols (generated)
 notification/  PinnedCoinsStore + PriceNotifier (interfaces), their Android implementations, WorkManager worker, PriceSync (turns the background sync on only while a coin is pinned; its cadence follows the notification mode in `NotificationMode.kt`: 15 min beside the live price service for the fixed notification, the chosen interval for periodic ones) + the Refresh action receiver
 alerts/        PriceAlert, PriceAlertStore (one shared instance for screens and worker), checkPriceAlerts + PriceAlertWorker (own 15 min schedule, only while an alert is on), Android notifier, parsePriceInput
