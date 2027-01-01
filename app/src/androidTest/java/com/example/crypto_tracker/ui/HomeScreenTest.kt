@@ -1,8 +1,10 @@
 package com.example.crypto_tracker.ui
 
 import android.content.Context
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -73,7 +75,10 @@ class HomeScreenTest {
     private fun show(repository: Repository = Repository(Result.success(coins)), modifier: Modifier = Modifier) {
         Pins.ids = emptySet()
         val viewModel = HomeViewModel(repository, Pins, Silent, flowOf(true))
-        compose.setContent { CryptotrackerTheme(ThemeMode.LIGHT, dynamicColor = false) { Box(modifier) { HomeScreen(viewModel = viewModel) } } }
+        compose.setContent { CryptotrackerTheme(ThemeMode.LIGHT, dynamicColor = false) {
+            // A list still stretched at its end swallows the next tap, and the test does not wait for it to settle.
+            CompositionLocalProvider(LocalOverscrollFactory provides null) { Box(modifier) { HomeScreen(viewModel = viewModel) } }
+        } }
     }
 
     private fun text(id: Int, vararg args: Any) = context.getString(id, *args)

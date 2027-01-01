@@ -50,6 +50,7 @@ import com.example.crypto_tracker.data.repository.FearGreed
 import com.example.crypto_tracker.ui.alerts.CoinAlerts
 import com.example.crypto_tracker.ui.alerts.PriceAlertsViewModel
 import com.example.crypto_tracker.ui.components.Haptic
+import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.share.shareCoin
 import com.example.crypto_tracker.ui.components.UserAccountHeader
 import com.example.crypto_tracker.ui.components.appLocale
@@ -187,7 +188,8 @@ fun HomeScreen(
                     if (answer == SnackbarResult.ActionPerformed) undo()
                 }
             },
-            onCoinsShown = viewModel::onCoinsShown
+            onCoinsShown = viewModel::onCoinsShown,
+            onChartWanted = viewModel::loadDayChart
         )
     }
 
@@ -199,6 +201,7 @@ fun HomeScreen(
             favoriteCoinIds = favoriteCoinIds,
             ownCoinIds = ownCoinIds,
             heldCoinIds = heldCoinIds,
+            bitcoinHolding = holdings.find { it.coinId == CoinDescriptions.BITCOIN_ID },
             expandedCoinId = expandedCoinId,
             loadingChartId = loadingChartId,
             longCharts = longCharts,
@@ -227,7 +230,8 @@ fun HomeScreen(
             )
         }
         if (isChoosing && uiState is HomeUiState.Success) {
-            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
+            // With Bitcoin alone there is no coin to open first.
+            HoldingGuideCard(expandedCoinId != null || HideablePart.OTHER_COINS in hidden, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
         }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
     }
@@ -251,7 +255,7 @@ fun HomeScreen(
     }
 }
 
-/** Stateless Home layout: the list with its search and nothing else, unless something needs the user (blocked notifications, old prices). */
+/** Stateless Home layout: the list with its search, or Bitcoin alone when the user hides the other coins, and nothing else, unless something needs the user (blocked notifications, old prices). */
 @Composable
 fun HomeContent(
     uiState: HomeUiState,
@@ -273,6 +277,7 @@ fun HomeContent(
     fearGreed: FearGreed? = null,
     isFearGreedLoading: Boolean = false,
     isChoosing: Boolean = false,
+    bitcoinHolding: Holding? = null,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -286,13 +291,45 @@ fun HomeContent(
             NotificationsOffCard(onEnable = onEnableNotifications, modifier = Modifier.padding(top = 8.dp))
         }
 
+        val onlyBitcoin = HideablePart.OTHER_COINS in LocalHiddenParts.current
         when (uiState) {
-            is HomeUiState.Loading -> CoinListSkeleton(showSummary, hasIndex = fearGreed != null || isFearGreedLoading)
+            is HomeUiState.Loading -> if (onlyBitcoin) BitcoinHomeSkeleton() else CoinListSkeleton(showSummary, hasIndex = fearGreed != null || isFearGreedLoading)
             is HomeUiState.Error -> {
                 AppTitle()
                 ErrorState(reason = uiState.reason, onRetry = onRetry)
             }
-            is HomeUiState.Success -> CoinList(
+            is HomeUiState.Success -> if (onlyBitcoin) {
+                val bitcoin = uiState.coins.find { it.id == CoinDescriptions.BITCOIN_ID }
+                // Missing only for the moment between hiding the others and its first price.
+                if (bitcoin == null) BitcoinHomeSkeleton() else {
+                    val isPriceRecent = !uiState.isStale && bitcoin.priceAtMillis == null
+                    BitcoinHome(
+                        state = uiState,
+                        coin = bitcoin,
+                        isNotified = bitcoin.id in pinnedCoinIds,
+                        isFavorite = bitcoin.id in favoriteCoinIds,
+                        holding = bitcoinHolding,
+                        isChartLoading = bitcoin.id == loadingChartId,
+                        longChart = longCharts[bitcoin.id],
+                        isPriceRecent = isPriceRecent,
+                        onToggleNotification = { listActions.onTogglePinned(bitcoin.id) },
+                        onChartWanted = { listActions.onChartWanted(bitcoin.id) },
+                        actions = CoinCardActions(
+                            onToggleFavorite = { listActions.onToggleFavorite(bitcoin.id) },
+                            onEditHolding = { listActions.onEditHolding(bitcoin) },
+                            onShare = { listActions.onShare(bitcoin) },
+                            onStartHere = listActions.onStartHere,
+                            onLoadLongChart = { listActions.onLoadLongChart(bitcoin) }
+                        ),
+                        topRequests = topRequests,
+                        showSummary = showSummary,
+                        fearGreed = fearGreed,
+                        isFearGreedLoading = isFearGreedLoading,
+                        isChoosing = isChoosing,
+                        alerts = { coinAlerts(bitcoin, isPriceRecent) }
+                    )
+                }
+            } else CoinList(
                 state = uiState,
                 filter = filter,
                 pinnedCoinIds = pinnedCoinIds,

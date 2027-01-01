@@ -67,6 +67,8 @@
     <string name="coin_stat_low_24h_explained">O menor preço desta moeda nas últimas 24 horas. A distância até a máxima mostra quanto o preço oscilou.</string>
     <string name="coin_stat_market_cap_explained">O preço de uma moeda multiplicado por todas as moedas em circulação. Mostra o tamanho de uma criptomoeda perto das outras, não se ela é boa ou segura.</string>
     <string name="coin_stat_volume_24h_explained">Quanto desta moeda foi comprado e vendido nas últimas 24 horas, em dinheiro. Quanto maior, mais ela está sendo negociada.</string>
+    <string name="coin_stat_change_30d_explained">Quanto o preço mudou nos últimos 30 dias. Mostra o que já aconteceu, não o que vem depois.</string>
+    <string name="bitcoin_holding_empty">Anote quanto você tem e veja quanto vale agora</string>
     <string name="data_by_coingecko">Dados fornecidos pelo CoinGecko</string>
     <string name="coin_price_saved">Salvo · %1$s</string>
     <string name="coin_view_details_web">Ver detalhes na web</string>

@@ -130,7 +130,7 @@ class CoinCardActions(
 
 /** The picture may wait for the logo of the coin, so the button says so and takes no second tap meanwhile. */
 @Composable
-private fun ShareChip(onShare: suspend () -> Unit) {
+internal fun ShareChip(onShare: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var isPreparing by remember { mutableStateOf(false) }
     AssistChip(
@@ -158,7 +158,7 @@ private fun ChipIcon(icon: ImageVector) {
 }
 
 @Composable
-private fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
+internal fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
     val haptics = rememberHaptics()
     FilterChip(
         selected = isFavorite,
@@ -248,11 +248,12 @@ private fun MarketStats(coin: CryptoCoin) {
 
 /** One number of the market. A tap on it says, in plain words, what it means. */
 @Composable
-private fun MarketStatItem(
+internal fun MarketStatItem(
     @StringRes label: Int,
     @StringRes explanation: Int,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    alignment: Alignment.Horizontal = Alignment.Start
 ) {
     var isExplained by rememberSaveable { mutableStateOf(false) }
     Column(
@@ -260,7 +261,7 @@ private fun MarketStatItem(
             .clip(MaterialTheme.shapes.small)
             .clickable(onClickLabel = stringResource(R.string.stat_explain), role = Role.Button) { isExplained = true }
             .heightIn(min = 48.dp),
-        horizontalAlignment = Alignment.Start
+        horizontalAlignment = alignment
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -282,20 +283,22 @@ private fun MarketStatItem(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
-    if (isExplained) {
-        AlertDialog(
-            onDismissRequest = { isExplained = false },
-            title = { Text(stringResource(label)) },
-            text = { Text(stringResource(explanation), Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = {
-                TextButton(onClick = { isExplained = false }) { Text(stringResource(R.string.stat_explain_close)) }
-            }
-        )
-    }
+    if (isExplained) StatExplanation(label, explanation, onDismiss = { isExplained = false })
+}
+
+/** What the number called [label] means, in plain words. */
+@Composable
+internal fun StatExplanation(@StringRes label: Int, @StringRes explanation: Int, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(label)) },
+        text = { Text(stringResource(explanation), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.stat_explain_close)) } }
+    )
 }
 
 @Composable
-private fun WebDetailsLink(coinId: String) {
+internal fun WebDetailsLink(coinId: String) {
     val context = LocalContext.current
     val dark = isAppDark()
 

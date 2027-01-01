@@ -104,6 +104,12 @@ object AppConfig {
 
         /** Height of the 24h price chart inside an open coin card, and the thickness of its line. */
         const val PRICE_CHART_HEIGHT_DP = 72
+
+        /** Home with Bitcoin alone: its chart and logo, the gap between its cards, and the dot of the price of the day. */
+        const val BITCOIN_CHART_HEIGHT_DP = 180
+        const val BITCOIN_LOGO_SIZE_DP = 40
+        const val BITCOIN_SECTION_GAP_DP = 12
+        const val DAY_RANGE_DOT_DP = 12
         const val PRICE_CHART_LINE_DP = 2
 
         /** Opacity of the tint under the chart line, at its strongest (top). */

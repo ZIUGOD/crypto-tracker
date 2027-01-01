@@ -274,6 +274,9 @@ class HomeViewModel(
     /** What the user has in view, first to last. Its charts come in one request, before any card is opened. */
     fun onCoinsShown(coinIds: List<String>) = charts.onCoinsShown(coinIds)
 
+    /** Call when a coin that is always open has no chart of the day yet. */
+    fun loadDayChart(coinId: String) = charts.onCoinOpened(coinId)
+
     /** Call when the user wants to see more than a day of [coin]. */
     fun loadLongChart(coin: CryptoCoin) = charts.loadLong(coin)
 

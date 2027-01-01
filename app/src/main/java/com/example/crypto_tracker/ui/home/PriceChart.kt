@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -78,7 +79,13 @@ import java.util.Locale
  * @param onLoadLongChart Called when it is needed.
  */
 @Composable
-internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: LongChart?, onLoadLongChart: () -> Unit) {
+internal fun PriceChart(
+    coin: CryptoCoin,
+    isDayLoading: Boolean,
+    longChart: LongChart?,
+    onLoadLongChart: () -> Unit,
+    chartHeight: Dp = AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp
+) {
     if (!AppConfig.Market.SHOW_PRICE_CHART) return
     var picked by rememberSaveable(coin.id) { mutableStateOf(ChartPeriod.DAY) }
     val onlyDay = HideablePart.NUMBERS in LocalHiddenParts.current
@@ -133,11 +140,11 @@ internal fun PriceChart(coin: CryptoCoin, isDayLoading: Boolean, longChart: Long
         val markColor = MaterialTheme.colorScheme.onSurfaceVariant
         val area = Modifier
             .fillMaxWidth()
-            .heightIn(min = AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp)
+            .heightIn(min = chartHeight)
         when {
             prices.isNotEmpty() -> Canvas(
                 modifier = area
-                    .height(AppConfig.Design.PRICE_CHART_HEIGHT_DP.dp)
+                    .height(chartHeight)
                     .semantics { contentDescription = description }
                     // Only after a long press, so the list still scrolls under a finger that starts on the chart.
                     .pointerInput(coin.id, period, prices.size) {

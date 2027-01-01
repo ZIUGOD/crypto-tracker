@@ -302,7 +302,7 @@ private fun PriceText(price: String, isOld: Boolean) {
 
 /** In place of the change, for a price older than the others. It is less than a day old, so the hour is enough. */
 @Composable
-private fun PriceTime(atMillis: Long, locale: Locale) {
+internal fun PriceTime(atMillis: Long, locale: Locale) {
     val time = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
     val label = formatTimeOfDay(time.hour * 60 + time.minute, DateFormat.is24HourFormat(LocalContext.current), locale)
     Text(
@@ -314,7 +314,7 @@ private fun PriceTime(atMillis: Long, locale: Locale) {
 
 /** 24h change. Direction is conveyed by arrow + sign, never by color alone. */
 @Composable
-private fun ChangePill(percent: Double, locale: Locale) {
+internal fun ChangePill(percent: Double, locale: Locale) {
     val isPositive = roundedChange(percent) >= 0
     val arrow = if (isPositive) "▲" else "▼"
     // Formatting allocates; redo it only when the value or language changes, not on every recomposition.
@@ -335,7 +335,7 @@ private fun ChangePill(percent: Double, locale: Locale) {
 
 /** Pins the coin to the notification bar; the thumb shows a bell when pinned and a crossed-out bell when not. */
 @Composable
-private fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PinSwitch(coinName: String, isNotified: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.coin_pin_notification, coinName)
     AppSwitch(
         checked = isNotified,

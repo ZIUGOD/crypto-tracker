@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,7 +87,8 @@ class CoinListActions(
     val onToggleOnly: (CoinGroup) -> Unit = {},
     val onClearFilter: () -> Unit = {},
     val onShowAll: () -> Unit = {},
-    val onCoinsShown: (List<String>) -> Unit = {}
+    val onCoinsShown: (List<String>) -> Unit = {},
+    val onChartWanted: (String) -> Unit = {}
 )
 
 /**
@@ -115,8 +115,7 @@ internal fun CoinList(
     coinAlerts: @Composable (CryptoCoin, Boolean) -> Unit
 ) {
     val hidden = LocalHiddenParts.current
-    val onlyBitcoin = HideablePart.OTHER_COINS in hidden
-    val hidesRanking = HideablePart.RANKING in hidden && !onlyBitcoin
+    val hidesRanking = HideablePart.RANKING in hidden
     // Whoever is choosing a coin for the portfolio sees them all.
     val isShort = hidesRanking && !isChoosing
     val coins = remember(state.coins, filter, ownCoinIds, isShort) { filter.applyTo(state.coins, ownCoinIds, isShort) }
@@ -244,12 +243,10 @@ internal fun CoinList(
             AppTitle()
             if (showSummary) MarketSummary(
                 index = fearGreed,
-                // Bitcoin alone is not the market.
-                total = if (onlyBitcoin) null else remember(state.coins) { marketTotalOf(state.coins) },
+                total = remember(state.coins) { marketTotalOf(state.coins) },
                 isIndexLoading = isFearGreedLoading
             )
-            // With a single coin there is nothing to look for.
-            if (onlyBitcoin) Spacer(Modifier.height(8.dp)) else CoinSearchBar(
+            CoinSearchBar(
                 filter = filter,
                 groups = CoinGroup.entries.filter {
                     when (it) {
@@ -358,7 +355,7 @@ private fun NothingFound(modifier: Modifier = Modifier) {
 
 /** Tells that the prices are old ones, and from when. It floats over the list, so the list never moves for it. */
 @Composable
-private fun SavedDataPill(savedAt: String, modifier: Modifier = Modifier) {
+internal fun SavedDataPill(savedAt: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
