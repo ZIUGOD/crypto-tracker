@@ -67,7 +67,8 @@ android {
         // AdMob: debug always uses Google's sample IDs so development never produces real impressions
         // or clicks (policy violation); only release uses the production IDs.
         debug {
-            buildConfigField("boolean", "WALLET_IMPORT", "true")
+            // -PWALLET_IMPORT=false shows what production shows, for the pictures of the store.
+            buildConfigField("boolean", "WALLET_IMPORT", providers.gradleProperty("WALLET_IMPORT").orElse("true").get())
             manifestPlaceholders["walletImport"] = true
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             // Google's sample rewarded video.

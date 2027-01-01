@@ -26,8 +26,8 @@ import { pathToFileURL } from "node:url";
 const SDK = process.env.ANDROID_HOME ?? join(process.env.LOCALAPPDATA ?? "", "Android/Sdk");
 const DEVICE = "emulator-5554";
 const AVD = "Pixel_4";
-const BROWSER = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const APP = "com.cryptotrackerapp";
+export const BROWSER = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+export const APP = "com.cryptotrackerapp";
 const OUT = "app/build/qa";
 const APK = "app/build/outputs/apk/release/app-release.apk";
 const BUNDLE = "app/build/outputs/bundle/release/app-release.aab";
@@ -35,9 +35,9 @@ const TESTS = "app/build/test-results/testDebugUnitTest";
 const LINT = "app/build/reports/lint-results-debug.xml";
 const DEFAULT_TASKS = ["testDebugUnitTest", "lintDebug", "assembleRelease", "bundleRelease"];
 
-const adb = (...args) => execFileSync(join(SDK, "platform-tools/adb"), ["-s", DEVICE, ...args], { maxBuffer: 1e8 });
-const shell = (command) => adb("shell", command).toString().trim();
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+export const adb = (...args) => execFileSync(join(SDK, "platform-tools/adb"), ["-s", DEVICE, ...args], { maxBuffer: 1e8 });
+export const shell = (command) => adb("shell", command).toString().trim();
+export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const decode = (text) =>
   text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code))
@@ -60,7 +60,7 @@ export const translationsOf = (files, name) =>
     .map((text) => decode(text).replace(/\\(['"])/g, "$1"));
 
 /** Where to tap for [target]: a text, or @name of a string of the app. */
-function nodeOf(nodes, target) {
+export function nodeOf(nodes, target) {
   if (!target.startsWith("@")) return findText(nodes, target);
   const files = ["values", "values-pt-rBR", "values-es"].map((d) => readFileSync(`app/src/main/res/${d}/strings.xml`, "utf8"));
   const texts = translationsOf(files, target.slice(1));
@@ -86,7 +86,7 @@ export function testSummary(reports) {
   return { total: (all.match(/<testcase /g) ?? []).length, failures };
 }
 
-const screen = () => textsOf(adb("exec-out", "uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml").toString());
+export const screen = () => textsOf(adb("exec-out", "uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml").toString());
 
 function shot(name) {
   mkdirSync(OUT, { recursive: true });
