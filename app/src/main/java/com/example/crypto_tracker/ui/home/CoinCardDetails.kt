@@ -156,7 +156,7 @@ private fun ChipIcon(icon: ImageVector) {
 }
 
 @Composable
-internal fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
+private fun FavoriteChip(isFavorite: Boolean, onToggle: () -> Unit) {
     val haptics = rememberHaptics()
     FilterChip(
         selected = isFavorite,

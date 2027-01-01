@@ -610,6 +610,10 @@ object AppConfig {
         /** Text sizes at the normal system text size. A long price gets smaller, down to the minimum. */
         const val PRICE_TEXT_DP = 14f
         const val PRICE_MIN_TEXT_DP = 8f
+
+        /** With Bitcoin alone: largest text of its price, and the share of the free height it may take. */
+        const val ALONE_PRICE_TEXT_DP = 32f
+        const val ALONE_PRICE_SHARE = 0.5f
         const val CHANGE_TEXT_DP = 13f
         const val TIME_TEXT_DP = 12f
 

@@ -66,7 +66,7 @@ private class WelcomeBlock(
 )
 
 @Composable
-private fun welcomeBlocks(hidesNews: Boolean): List<WelcomeBlock> = with(MaterialTheme.colorScheme) {
+private fun welcomeBlocks(hidesNews: Boolean, onlyBitcoin: Boolean): List<WelcomeBlock> = with(MaterialTheme.colorScheme) {
     listOfNotNull(
         WelcomeBlock(
             Icons.AutoMirrored.Outlined.ShowChart,
@@ -88,7 +88,7 @@ private fun welcomeBlocks(hidesNews: Boolean): List<WelcomeBlock> = with(Materia
         WelcomeBlock(
             Icons.Outlined.Notifications,
             stringResource(R.string.welcome_notifications_title),
-            stringResource(R.string.welcome_notifications_text),
+            stringResource(if (onlyBitcoin) R.string.welcome_notifications_text_bitcoin else R.string.welcome_notifications_text),
             tertiaryContainer,
             onTertiaryContainer
         ),
@@ -112,7 +112,9 @@ private fun welcomeBlocks(hidesNews: Boolean): List<WelcomeBlock> = with(Materia
 @Composable
 fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
-    val hidesNews = remember(context) { SimpleModePreferences(context).hides(HideablePart.NEWS) }
+    val simpleMode = remember(context) { SimpleModePreferences(context) }
+    val hidesNews = remember(simpleMode) { simpleMode.hides(HideablePart.NEWS) }
+    val onlyBitcoin = remember(simpleMode) { simpleMode.hides(HideablePart.OTHER_COINS) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -145,7 +147,7 @@ fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    welcomeBlocks(hidesNews).forEach { BlockCard(it) }
+                    welcomeBlocks(hidesNews, onlyBitcoin).forEach { BlockCard(it) }
                 }
                 WelcomeButtons(firstTime, onTour, onDone)
             }

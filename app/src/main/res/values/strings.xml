@@ -427,7 +427,7 @@
 
     <!-- Home-screen widget -->
     <string name="widget_name">Favorite coins</string>
-    <string name="widget_description">Prices of the coins with a star, with the change of the last 24 hours</string>
+    <string name="widget_description">Prices of the coins with a star, or of Bitcoin if it is the only one you show, with the change of the last 24 hours</string>
     <string name="widget_empty">Open the app and give a coin a star to see its price here</string>
     <string name="widget_time_description">Prices from %1$s</string>
     <!-- Made-up figures of the preview in the widget picker -->
@@ -481,4 +481,24 @@
     <string name="network_section_miners">Who mined in the last 24 hours</string>
     <string name="network_other_miners">Others</string>
     <string name="network_section_blocks">Latest blocks</string>
+
+    <!-- The same texts while Bitcoin is the only coin (see textFor) -->
+    <string name="summary_description_bitcoin">One silent notification a day with the price of Bitcoin</string>
+    <string name="move_description_bitcoin">When Bitcoin rises or falls %1$s or more in 24 h, at most once a day</string>
+    <string name="notification_mode_fixed_description_bitcoin">Stays in the notification bar and keeps the price of Bitcoin up to date</string>
+    <string name="market_colors_description_bitcoin">Soft lights in the background: green when Bitcoin rose in the last 30 days, red when it fell</string>
+    <string name="market_summary_description_bitcoin">Fear &amp; Greed index of the crypto market on Home</string>
+    <string name="alert_check_note_bitcoin">Checked about every %1$d min, also with the app closed. With the bell on: usually every %2$d min while the fixed notification is on and the screen is lit. A quick peak between two checks can go unnoticed.</string>
+    <string name="alerts_empty_bitcoin">On the Home screen, tap Create price alert</string>
+    <string name="portfolio_empty_bitcoin">Note down how much bitcoin you have and see what it is worth now.</string>
+    <string name="portfolio_type_description_bitcoin">Write how much you have. A small part of one counts too.</string>
+    <string name="portfolio_change_bitcoin">Change how much you have</string>
+    <string name="portfolio_average_price_hint_bitcoin">Optional: the price of 1 whole bitcoin when you bought, to see the change</string>
+    <string name="tour_coin_title_bitcoin">Bitcoin now</string>
+    <string name="tour_coin_text_bitcoin">The price updates by itself. Below it are the chart, what Bitcoin is in plain words, and how much it is worth in your currency.</string>
+    <string name="tour_bell_text_bitcoin">While it is on, the price of Bitcoin stays in the notification bar. It costs nothing and buys nothing.</string>
+    <string name="tour_portfolio_text_bitcoin">If you ever have bitcoin, write down how much and see what it is worth. The app does not buy, sell or ask for passwords.</string>
+    <string name="tour_start_here_text_bitcoin">Start here answers the most common fears. You find it again in Settings and at the end of Home.</string>
+    <string name="widget_empty_bitcoin">Open the app to see the price of Bitcoin here</string>
+    <string name="welcome_notifications_text_bitcoin">Keep the price of Bitcoin in the status bar and create price alerts.</string>
 </resources>

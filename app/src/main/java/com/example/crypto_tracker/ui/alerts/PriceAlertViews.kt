@@ -40,6 +40,7 @@ import com.example.crypto_tracker.ui.components.CoinBadge
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.simple.textFor
 
 /** "Rises to $100,000.00". */
 @Composable
@@ -112,7 +113,7 @@ internal fun PriceAlertsSection(
         TreeCard(
             icon = Icons.Outlined.AddAlert,
             title = stringResource(R.string.alerts_title),
-            description = if (alerts.isEmpty()) stringResource(R.string.alerts_empty) else stringResource(
+            description = if (alerts.isEmpty()) stringResource(textFor(R.string.alerts_empty, R.string.alerts_empty_bitcoin)) else stringResource(
                 R.string.alerts_count,
                 alerts.size,
                 AppConfig.Alerts.MAX_ALERTS,

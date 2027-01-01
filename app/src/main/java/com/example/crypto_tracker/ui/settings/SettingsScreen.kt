@@ -59,6 +59,7 @@ import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.effects.EffectsState
 import com.example.crypto_tracker.ui.simple.SimpleModeCard
 import com.example.crypto_tracker.ui.simple.SimpleModeState
+import com.example.crypto_tracker.ui.simple.textFor
 import com.example.crypto_tracker.ui.theme.supportsDynamicColor
 import com.example.crypto_tracker.update.openStorePage
 import java.util.concurrent.TimeUnit
@@ -190,7 +191,7 @@ fun SettingsScreen(
                 SwitchCard(
                     icon = Icons.Outlined.Gradient,
                     title = stringResource(R.string.market_colors_title),
-                    description = stringResource(R.string.market_colors_description),
+                    description = stringResource(textFor(R.string.market_colors_description, R.string.market_colors_description_bitcoin)),
                     checked = effects.marketColors,
                     onCheckedChange = { effects.marketColors = it },
                     shape = groupedShape(cards - 2, cards)
@@ -235,7 +236,7 @@ fun SettingsScreen(
                     SwitchCard(
                         icon = Icons.Outlined.Speed,
                         title = stringResource(R.string.market_summary_title),
-                        description = stringResource(R.string.market_summary_description, AppConfig.Market.LISTED_COINS_COUNT),
+                        description = stringResource(textFor(R.string.market_summary_description, R.string.market_summary_description_bitcoin), AppConfig.Market.LISTED_COINS_COUNT),
                         checked = showSummary,
                         onCheckedChange = {
                             summary.isShown = it

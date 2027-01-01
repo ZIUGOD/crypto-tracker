@@ -39,6 +39,7 @@ import com.example.crypto_tracker.ui.components.TreeIcon
 import com.example.crypto_tracker.ui.components.TreeItem
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.simple.textFor
 
 /** Switch for the alert of big moves and, while it is on, the change that sets it off: a suggested one or any other. */
 @Composable
@@ -54,7 +55,7 @@ internal fun MoveAlertSection(
         SwitchTree(
             icon = Icons.Outlined.SwapVert,
             title = stringResource(R.string.move_title),
-            description = stringResource(R.string.move_description, formatPercent(percent, locale)),
+            description = stringResource(textFor(R.string.move_description, R.string.move_description_bitcoin), formatPercent(percent, locale)),
             checked = enabled,
             onCheckedChange = onEnabledChange
         ) {

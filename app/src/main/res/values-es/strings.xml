@@ -416,7 +416,7 @@
 
     <!-- Home-screen widget -->
     <string name="widget_name">Monedas favoritas</string>
-    <string name="widget_description">Precios de las monedas con estrella, con la variación de las últimas 24 horas</string>
+    <string name="widget_description">Precios de las monedas con estrella, o de Bitcoin si es la única que muestras, con la variación de las últimas 24 horas</string>
     <string name="widget_empty">Abre la app y marca una moneda con estrella para ver su precio aquí</string>
     <string name="widget_time_description">Precios de %1$s</string>
 
@@ -460,4 +460,24 @@
     <string name="network_section_miners">Quién minó en las últimas 24 horas</string>
     <string name="network_other_miners">Otros</string>
     <string name="network_section_blocks">Últimos bloques</string>
+
+    <!-- The same texts while Bitcoin is the only coin (see textFor) -->
+    <string name="summary_description_bitcoin">Una notificación silenciosa al día con el precio de Bitcoin</string>
+    <string name="move_description_bitcoin">Cuando Bitcoin suba o baje %1$s o más en 24 h, como máximo una vez al día</string>
+    <string name="notification_mode_fixed_description_bitcoin">Permanece en la barra de notificaciones y mantiene al día el precio de Bitcoin</string>
+    <string name="market_colors_description_bitcoin">Luces suaves en el fondo: verdes si Bitcoin subió en los últimos 30 días, rojas si bajó</string>
+    <string name="market_summary_description_bitcoin">Índice de Miedo y Codicia del mercado cripto en Inicio</string>
+    <string name="alert_check_note_bitcoin">Se comprueba más o menos cada %1$d min, también con la app cerrada. Con la campana activada: normalmente cada %2$d min con la notificación fija activa y la pantalla encendida. Un pico rápido entre dos comprobaciones puede pasar sin aviso.</string>
+    <string name="alerts_empty_bitcoin">En la pantalla Inicio, toca Crear alerta de precio</string>
+    <string name="portfolio_empty_bitcoin">Anota cuánto bitcoin tienes y mira cuánto vale ahora.</string>
+    <string name="portfolio_type_description_bitcoin">Escribe cuánto tienes. También vale una pequeña parte de uno.</string>
+    <string name="portfolio_change_bitcoin">Cambiar cuánto tienes</string>
+    <string name="portfolio_average_price_hint_bitcoin">Opcional: el precio de 1 bitcoin entero al comprar, para ver la variación</string>
+    <string name="tour_coin_title_bitcoin">Bitcoin ahora</string>
+    <string name="tour_coin_text_bitcoin">El precio se actualiza solo. Debajo están el gráfico, qué es Bitcoin en palabras sencillas y cuánto vale en tu moneda.</string>
+    <string name="tour_bell_text_bitcoin">Activada, deja el precio de Bitcoin en la barra de notificaciones. No cuesta nada y no compra nada.</string>
+    <string name="tour_portfolio_text_bitcoin">Si algún día tienes bitcoin, anota cuánto y mira cuánto vale. La app no compra, no vende y no pide contraseñas.</string>
+    <string name="tour_start_here_text_bitcoin">Empieza aquí responde a los miedos más comunes. Lo encuentras de nuevo en Ajustes y al final de Inicio.</string>
+    <string name="widget_empty_bitcoin">Abre la app para ver aquí el precio de Bitcoin</string>
+    <string name="welcome_notifications_text_bitcoin">Deja el precio de Bitcoin en la barra de estado y crea alertas de precio.</string>
 </resources>

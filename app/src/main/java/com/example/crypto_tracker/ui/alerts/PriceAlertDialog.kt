@@ -55,6 +55,7 @@ import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.rememberThousands
+import com.example.crypto_tracker.ui.simple.textFor
 
 /**
  * Asks for the price of a new alert. The line under the field repeats how the number was understood
@@ -150,7 +151,7 @@ internal fun PriceAlertDialog(
                 shortcuts()
                 Text(
                     text = stringResource(
-                        R.string.alert_check_note,
+                        textFor(R.string.alert_check_note, R.string.alert_check_note_bitcoin),
                         AppConfig.Alerts.CHECK_INTERVAL_MINUTES.toInt(),
                         (AppConfig.LivePrices.UPDATE_INTERVAL_MS / 60_000).toInt()
                     ),

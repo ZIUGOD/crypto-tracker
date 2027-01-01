@@ -35,6 +35,7 @@ import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.rememberThousands
+import com.example.crypto_tracker.ui.simple.textFor
 
 /** What the dialog starts from for a coin that is not in the portfolio: no amount yet. */
 internal fun newHolding(coin: CryptoCoin) =
@@ -101,7 +102,7 @@ internal fun HoldingDialog(
                     onValueChange = { priceText = it },
                     label = stringResource(R.string.portfolio_average_price, currency.code),
                     isError = isPriceWrong,
-                    help = if (price == null) stringResource(R.string.portfolio_average_price_hint)
+                    help = if (price == null) stringResource(textFor(R.string.portfolio_average_price_hint, R.string.portfolio_average_price_hint_bitcoin))
                     else formatExactPrice(price, currency, locale),
                     imeAction = ImeAction.Done,
                     onDone = save

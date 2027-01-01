@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -70,7 +67,6 @@ import com.example.crypto_tracker.ui.components.skeletonPulse
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.tour.TourStep
-import com.example.crypto_tracker.ui.tour.pointedAt
 import com.example.crypto_tracker.ui.tour.tourTarget
 
 /**
@@ -79,7 +75,6 @@ import com.example.crypto_tracker.ui.tour.tourTarget
  * @param isPriceRecent False when the price is a saved one.
  * @param holding How much of it the user has, or null.
  * @param network The section about the network, or null to leave it out.
- * @param isChoosing Whether the portfolio guide points at the portfolio here.
  * @param onChartWanted Called while the chart of the day is missing.
  */
 @Composable
@@ -87,7 +82,6 @@ internal fun BitcoinHome(
     state: HomeUiState.Success,
     coin: CryptoCoin,
     isNotified: Boolean,
-    isFavorite: Boolean,
     holding: Holding?,
     isChartLoading: Boolean,
     longChart: LongChart?,
@@ -99,7 +93,6 @@ internal fun BitcoinHome(
     showSummary: Boolean,
     fearGreed: FearGreed?,
     isFearGreedLoading: Boolean,
-    isChoosing: Boolean,
     network: (@Composable () -> Unit)?,
     alerts: @Composable () -> Unit
 ) {
@@ -124,9 +117,9 @@ internal fun BitcoinHome(
             verticalArrangement = Arrangement.spacedBy(AppConfig.Design.BITCOIN_SECTION_GAP_DP.dp)
         ) {
             AppTitle()
-            PriceCard(coin, isNotified, isFavorite, isChartLoading, longChart, onToggleNotification, actions)
+            PriceCard(coin, isNotified, isChartLoading, longChart, onToggleNotification, actions)
             if (HideablePart.NUMBERS !in hidden) MarketNumbers(coin)
-            if (HideablePart.PORTFOLIO !in hidden) HoldingCard(coin, holding, isChoosing, actions.onEditHolding)
+            if (HideablePart.PORTFOLIO !in hidden) HoldingCard(coin, holding, actions.onEditHolding)
             network?.invoke()
             GroupCard { Padded { CoinConverter(coin, isPriceRecent) } }
             if (HideablePart.ALERTS !in hidden) GroupCard { Padded { alerts() } }
@@ -175,7 +168,6 @@ private fun Padded(content: @Composable ColumnScope.() -> Unit) {
 private fun PriceCard(
     coin: CryptoCoin,
     isNotified: Boolean,
-    isFavorite: Boolean,
     isChartLoading: Boolean,
     longChart: LongChart?,
     onToggleNotification: () -> Unit,
@@ -225,10 +217,8 @@ private fun PriceCard(
             }
             PriceChart(coin, isChartLoading, longChart, actions.onLoadLongChart, AppConfig.Design.BITCOIN_CHART_HEIGHT_DP.dp)
             if (HideablePart.NUMBERS !in LocalHiddenParts.current) DayRange(coin)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FavoriteChip(isFavorite, actions.onToggleFavorite)
-                ShareChip(actions.onShare)
-            }
+            // No star: with no other coin there is nothing to mark, and the widget shows Bitcoin anyway.
+            ShareChip(actions.onShare)
         }
     }
 }
@@ -254,22 +244,17 @@ private fun MarketNumbers(coin: CryptoCoin) {
 
 /** What the user has and what it is worth now, or how to note it down. */
 @Composable
-private fun HoldingCard(coin: CryptoCoin, holding: Holding?, isPointedAt: Boolean, onEdit: () -> Unit) {
+private fun HoldingCard(coin: CryptoCoin, holding: Holding?, onEdit: () -> Unit) {
     val locale = appLocale()
-    val shape = groupedShape(0, 1)
-    val place = remember { BringIntoViewRequester() }
-    LaunchedEffect(isPointedAt) { if (isPointedAt) place.bringIntoView() }
-    Box(modifier = Modifier.bringIntoViewRequester(place).then(if (isPointedAt) Modifier.pointedAt(shape) else Modifier)) {
-        LinkCard(
-            icon = Icons.Outlined.AccountBalanceWallet,
-            title = stringResource(R.string.portfolio_title),
-            description = if (holding == null) stringResource(R.string.bitcoin_holding_empty)
-            else "${formatAmount(holding.amount, locale)} ${coin.symbol} · ${formatSmartPrice(holding.amount * coin.currentPrice, coin.currency, locale)}",
-            trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            shape = shape,
-            onClick = onEdit
-        )
-    }
+    LinkCard(
+        icon = Icons.Outlined.AccountBalanceWallet,
+        title = stringResource(R.string.portfolio_title),
+        description = if (holding == null) stringResource(R.string.bitcoin_holding_empty)
+        else "${formatAmount(holding.amount, locale)} ${coin.symbol} · ${formatSmartPrice(holding.amount * coin.currentPrice, coin.currency, locale)}",
+        trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+        shape = groupedShape(0, 1),
+        onClick = onEdit
+    )
 }
 
 /** The first price on its way: the card of the price, where [BitcoinHome] puts it. */

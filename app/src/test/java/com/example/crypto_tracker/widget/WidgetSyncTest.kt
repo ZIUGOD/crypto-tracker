@@ -1,7 +1,6 @@
 package com.example.crypto_tracker.widget
 
 import com.example.crypto_tracker.data.model.CryptoCoin
-import com.example.crypto_tracker.data.preferences.InMemoryFavorites
 import com.example.crypto_tracker.data.repository.ICryptoRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -33,16 +32,23 @@ class WidgetSyncTest {
     fun asksForTheFavoritesOnly_andDraws() = runTest {
         val widget = FakeWidget()
 
-        assertTrue(syncWidget(repository, InMemoryFavorites(setOf("a", "b")), widget))
+        assertTrue(syncWidget(repository, setOf("a", "b"), widget))
         assertEquals(listOf(setOf("a", "b")), repository.asked)
         assertEquals(1, widget.drawn)
     }
 
     @Test
-    fun withoutAWidgetOrAFavorite_nothingIsAsked() = runTest {
-        assertTrue(syncWidget(repository, InMemoryFavorites(setOf("a")), FakeWidget(placed = false)))
-        assertTrue(syncWidget(repository, InMemoryFavorites(emptySet()), FakeWidget()))
-        assertTrue(syncWidget(repository, InMemoryFavorites(), FakeWidget()))
+    fun itShowsTheCoinsWithAStar_orBitcoinWithoutOneWhileItIsAlone() {
+        assertEquals(setOf("a", "b"), widgetCoins(setOf("a", "b"), onlyBitcoin = false))
+        assertEquals(emptySet<String>(), widgetCoins(null, onlyBitcoin = false))
+        assertEquals(setOf("bitcoin"), widgetCoins(null, onlyBitcoin = true))
+        assertEquals(setOf("bitcoin"), widgetCoins(emptySet(), onlyBitcoin = true))
+    }
+
+    @Test
+    fun withoutAWidgetOrACoin_nothingIsAsked() = runTest {
+        assertTrue(syncWidget(repository, setOf("a"), FakeWidget(placed = false)))
+        assertTrue(syncWidget(repository, emptySet(), FakeWidget()))
         assertTrue(repository.asked.isEmpty())
     }
 
@@ -51,7 +57,7 @@ class WidgetSyncTest {
         val widget = FakeWidget()
         val failing = FakeRepository(Result.failure(Exception("offline")))
 
-        assertFalse(syncWidget(failing, InMemoryFavorites(setOf("a")), widget))
+        assertFalse(syncWidget(failing, setOf("a"), widget))
         assertEquals(0, widget.drawn)
     }
 }

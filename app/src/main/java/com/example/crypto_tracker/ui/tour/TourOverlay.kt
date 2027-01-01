@@ -54,6 +54,7 @@ import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.simple.SimpleModeCard
 import com.example.crypto_tracker.ui.simple.SimpleModeState
+import com.example.crypto_tracker.ui.simple.textFor
 
 /**
  * Darkens the app but for what [step] points at, and explains it on a card beside that. A tap on the lit part goes on,
@@ -150,13 +151,13 @@ private fun StepCard(step: TourStep, simpleMode: SimpleModeState, onNext: () -> 
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = stringResource(step.title),
+                    text = stringResource(textFor(step.title, step.bitcoinTitle)),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    text = stringResource(step.text),
+                    text = stringResource(textFor(step.text, step.bitcoinText)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

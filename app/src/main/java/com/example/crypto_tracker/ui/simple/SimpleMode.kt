@@ -1,5 +1,7 @@
 package com.example.crypto_tracker.ui.simple
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,3 +48,9 @@ class SimpleModeState(private val prefs: SimpleModePreferences, private val onHi
 
 /** The parts of the app that are hidden now. */
 val LocalHiddenParts = staticCompositionLocalOf { emptySet<HideablePart>() }
+
+/** [onlyBitcoin] while the user hides the other coins, as a text about "your coins" would be out of place; [all] otherwise. */
+@Composable
+@StringRes
+internal fun textFor(@StringRes all: Int, @StringRes onlyBitcoin: Int): Int =
+    if (HideablePart.OTHER_COINS in LocalHiddenParts.current) onlyBitcoin else all

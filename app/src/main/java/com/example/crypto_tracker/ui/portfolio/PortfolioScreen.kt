@@ -1,7 +1,9 @@
 package com.example.crypto_tracker.ui.portfolio
 
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.crypto_tracker.BuildConfig
 import com.example.crypto_tracker.LocalBarRoom
+import com.example.crypto_tracker.data.model.CryptoCoin
+import com.example.crypto_tracker.data.preferences.CurrencyPreferences
+import com.example.crypto_tracker.portfolio.Holding
 import com.example.crypto_tracker.screenEndRoom
 import com.example.crypto_tracker.R
 import com.example.crypto_tracker.config.AppConfig
@@ -70,6 +76,7 @@ import com.example.crypto_tracker.ui.home.HomeUiState
 import com.example.crypto_tracker.ui.home.HomeViewModel
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.data.preferences.HideablePart
+import com.example.crypto_tracker.ui.simple.textFor
 import com.example.crypto_tracker.ui.theme.FinancialText
 import com.example.crypto_tracker.ui.wallet.WalletHelpDialog
 import com.example.crypto_tracker.ui.wallet.WalletImportDialog
@@ -92,6 +99,7 @@ fun PortfolioScreen(
     viewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
     walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
 ) {
+    val context = LocalContext.current
     val allHoldings by viewModel.holdings.collectAsStateWithLifecycle()
     val onlyBitcoin = HideablePart.OTHER_COINS in LocalHiddenParts.current
     val holdings = remember(allHoldings, onlyBitcoin) {
@@ -154,9 +162,16 @@ fun PortfolioScreen(
     }
 
     val walletAction = WalletAction(hasHistory = walletEntries.isNotEmpty(), onOpen = { showWallet = true }, onImport = { showWalletHelp = true })
-    val chooseCoin = {
-        homeViewModel.startChoosing()
-        onChooseCoin()
+    val edit = { coinId: String -> if (coinId == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) showWallet = true else editedCoinId = coinId }
+    val typing = when {
+        !onlyBitcoin -> TypeAction(R.string.portfolio_type, R.string.portfolio_type_description) {
+            homeViewModel.startChoosing()
+            onChooseCoin()
+        }
+        // The amount comes from the imported history, which has a card of its own.
+        walletEntries.isNotEmpty() -> null
+        holdings.isEmpty() -> TypeAction(R.string.portfolio_type, R.string.portfolio_type_description_bitcoin) { edit(WalletViewModel.BITCOIN_ID) }
+        else -> TypeAction(R.string.portfolio_change_bitcoin, null) { edit(WalletViewModel.BITCOIN_ID) }
     }
     Column(modifier = screenModifier) {
         ScreenHeader(title = stringResource(R.string.portfolio_title))
@@ -165,17 +180,19 @@ fun PortfolioScreen(
             Footnote(stringResource(R.string.portfolio_hidden_coins))
             TextButton(onClick = onShowAllCoins) { Text(stringResource(R.string.home_show_all)) }
         }
-        if (holdings.isEmpty()) EmptyPortfolio(onChooseCoin = chooseCoin, walletAction = walletAction)
+        if (holdings.isEmpty()) EmptyPortfolio(typing = typing, walletAction = walletAction)
         else PortfolioContent(
             summary,
             savedAt = prices?.takeIf { it.isStale }?.lastUpdated,
-            onChooseCoin = chooseCoin,
+            typing = typing,
             walletAction = walletAction,
-            onEdit = { if (it == WalletViewModel.BITCOIN_ID && walletEntries.isNotEmpty()) showWallet = true else editedCoinId = it }
+            onEdit = edit
         )
     }
 
-    summary.items.find { it.holding.coinId == editedCoinId }?.let { item ->
+    val edited = summary.items.find { it.holding.coinId == editedCoinId }
+        ?: if (onlyBitcoin && editedCoinId == WalletViewModel.BITCOIN_ID) newBitcoin(prices?.coins, context) else null
+    edited?.let { item ->
         HoldingDialog(
             holding = item.holding,
             coin = item.coin,
@@ -192,28 +209,39 @@ fun PortfolioScreen(
     }
 }
 
+/** Bitcoin before the user has any here. Without a price yet, the amount can be noted all the same. */
+private fun newBitcoin(coins: List<CryptoCoin>?, context: Context): HoldingValue {
+    val coin = coins?.find { it.id == WalletViewModel.BITCOIN_ID }
+    val holding = coin?.let(::newHolding)
+        ?: Holding(WalletViewModel.BITCOIN_ID, "BTC", "Bitcoin", amount = 0.0, currency = CurrencyPreferences(context).getCurrency())
+    return HoldingValue(holding, coin)
+}
+
+/** How to type in what the user has: for any coin, through the list of Home; for Bitcoin alone, right here. */
+private class TypeAction(@param:StringRes val title: Int, @param:StringRes val description: Int?, val onClick: () -> Unit)
+
 private class WalletAction(val hasHistory: Boolean, val onOpen: () -> Unit, val onImport: () -> Unit)
 
-/** The two ways to fill the portfolio: typing, for any coin, or the file of a wallet. An imported history takes the place of the second. */
+/** The two ways to fill the portfolio: typing or the file of a wallet. An imported history takes the place of the second. */
 @Composable
-private fun AddOptions(onChooseCoin: () -> Unit, wallet: WalletAction, modifier: Modifier = Modifier) {
+private fun AddOptions(typing: TypeAction?, wallet: WalletAction, modifier: Modifier = Modifier) {
     val showsWallet = wallet.hasHistory || BuildConfig.WALLET_IMPORT
-    val count = if (showsWallet) 2 else 1
+    val count = listOfNotNull(typing, wallet.takeIf { showsWallet }).size
     CardGroup(modifier) {
-        LinkCard(
+        if (typing != null) LinkCard(
             icon = Icons.Outlined.Edit,
-            title = stringResource(R.string.portfolio_type),
-            description = stringResource(R.string.portfolio_type_description),
+            title = stringResource(typing.title),
+            description = typing.description?.let { stringResource(it) },
             trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             shape = groupedShape(0, count),
-            onClick = onChooseCoin
+            onClick = typing.onClick
         )
         if (showsWallet) LinkCard(
             icon = if (wallet.hasHistory) Icons.Outlined.History else Icons.Outlined.FileOpen,
             title = stringResource(if (wallet.hasHistory) R.string.wallet_title else R.string.wallet_import),
             description = stringResource(if (wallet.hasHistory) R.string.wallet_title_description else R.string.wallet_import_description),
             trailingIcon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            shape = groupedShape(1, count),
+            shape = groupedShape(count - 1, count),
             onClick = if (wallet.hasHistory) wallet.onOpen else wallet.onImport
         )
     }
@@ -224,7 +252,7 @@ private fun AddOptions(onChooseCoin: () -> Unit, wallet: WalletAction, modifier:
 private fun PortfolioContent(
     summary: PortfolioSummary,
     savedAt: String?,
-    onChooseCoin: () -> Unit,
+    typing: TypeAction?,
     walletAction: WalletAction,
     onEdit: (String) -> Unit
 ) {
@@ -237,7 +265,7 @@ private fun PortfolioContent(
         itemsIndexed(summary.items, key = { _, item -> item.holding.coinId }) { index, item ->
             GroupCard(shape = groupedShape(index, summary.items.size)) { HoldingRow(item, onClick = { onEdit(item.holding.coinId) }) }
         }
-        item(key = "add") { AddOptions(onChooseCoin, walletAction, Modifier.padding(vertical = 12.dp)) }
+        item(key = "add") { AddOptions(typing, walletAction, Modifier.padding(vertical = 12.dp)) }
         item(key = "note") { Footnote(stringResource(R.string.portfolio_note)) }
     }
 }
@@ -339,7 +367,7 @@ private fun HoldingRow(item: HoldingValue, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction) {
+private fun EmptyPortfolio(typing: TypeAction?, walletAction: WalletAction) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -355,11 +383,11 @@ private fun EmptyPortfolio(onChooseCoin: () -> Unit, walletAction: WalletAction)
             modifier = Modifier.size(40.dp)
         )
         Text(
-            text = stringResource(R.string.portfolio_empty),
+            text = stringResource(textFor(R.string.portfolio_empty, R.string.portfolio_empty_bitcoin)),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        AddOptions(onChooseCoin, walletAction)
+        AddOptions(typing, walletAction)
     }
 }

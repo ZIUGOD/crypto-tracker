@@ -34,6 +34,7 @@ import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.simple.textFor
 
 /** Switch for the daily summary and, while it is on, the time it comes. */
 @Composable
@@ -50,7 +51,7 @@ internal fun DailySummarySection(
         SwitchTree(
             icon = Icons.Outlined.Today,
             title = stringResource(R.string.summary_title),
-            description = stringResource(R.string.summary_description),
+            description = stringResource(textFor(R.string.summary_description, R.string.summary_description_bitcoin)),
             checked = enabled,
             onCheckedChange = onEnabledChange
         ) {

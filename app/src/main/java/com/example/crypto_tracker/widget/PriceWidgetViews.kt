@@ -24,8 +24,9 @@ import com.example.crypto_tracker.posting.refreshIntent
  *
  * @param context In the app's language.
  * @param fontScale The system's text size.
+ * @param onlyBitcoin Whether Bitcoin is the only coin of the app, so its price can be larger.
  */
-internal class PriceWidgetViews(private val context: Context, private val fontScale: Float) {
+internal class PriceWidgetViews(private val context: Context, private val fontScale: Float, private val onlyBitcoin: Boolean) {
     private val locale = context.resources.configuration.locales[0]
 
     /** [prices] for each size the home screen may show the widget in, or what to do while there are none. */
@@ -43,7 +44,7 @@ internal class PriceWidgetViews(private val context: Context, private val fontSc
     }
 
     private fun message() = RemoteViews(context.packageName, R.layout.widget_message).apply {
-        setTextViewText(R.id.widget_message, context.getString(R.string.widget_empty))
+        setTextViewText(R.id.widget_message, context.getString(if (onlyBitcoin) R.string.widget_empty_bitcoin else R.string.widget_empty))
         setOnClickPendingIntent(android.R.id.background, openAppIntent(context))
     }
 
@@ -70,7 +71,7 @@ internal class PriceWidgetViews(private val context: Context, private val fontSc
         views.setTextViewText(R.id.widget_symbol, row.symbol)
         views.setTextSize(R.id.widget_symbol, AppConfig.Widget.PRICE_TEXT_DP * layout.textScale)
         views.setTextViewText(R.id.widget_price, row.price)
-        views.setTextSize(R.id.widget_price, layout.priceTextSizeDp(row.price))
+        views.setTextSize(R.id.widget_price, layout.priceTextSizeDp(row.price, isAlone = onlyBitcoin))
         // One view per direction, each with its color from the resources.
         val change = if (row.isRising) R.id.widget_rising else R.id.widget_falling
         views.setViewVisibility(R.id.widget_rising, View.GONE)

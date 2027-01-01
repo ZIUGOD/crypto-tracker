@@ -23,6 +23,7 @@ import com.example.crypto_tracker.ui.components.TreeCard
 import com.example.crypto_tracker.ui.components.TreeIcon
 import com.example.crypto_tracker.ui.components.TreeItem
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.simple.textFor
 
 @get:StringRes
 private val NotificationMode.label: Int
@@ -60,7 +61,7 @@ internal fun NotificationSection(
                         title = stringResource(option.label),
                         description = stringResource(
                             if (isPeriodic) R.string.notification_mode_periodic_description
-                            else R.string.notification_mode_fixed_description
+                            else textFor(R.string.notification_mode_fixed_description, R.string.notification_mode_fixed_description_bitcoin)
                         ),
                         isLast = isLast,
                         hasBranches = isPeriodic && isSelected,

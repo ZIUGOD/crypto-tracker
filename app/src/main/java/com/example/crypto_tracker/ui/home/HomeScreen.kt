@@ -254,8 +254,7 @@ fun HomeScreen(
             )
         } }
         if (isChoosing && uiState is HomeUiState.Success) {
-            // With Bitcoin alone there is no coin to open first.
-            HoldingGuideCard(expandedCoinId != null || HideablePart.OTHER_COINS in hidden, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
+            HoldingGuideCard(expandedCoinId != null, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
         }
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
     }
@@ -332,7 +331,6 @@ fun HomeContent(
                         state = uiState,
                         coin = bitcoin,
                         isNotified = bitcoin.id in pinnedCoinIds,
-                        isFavorite = bitcoin.id in favoriteCoinIds,
                         holding = bitcoinHolding,
                         isChartLoading = bitcoin.id == loadingChartId,
                         longChart = longCharts[bitcoin.id],
@@ -350,7 +348,6 @@ fun HomeContent(
                         showSummary = showSummary,
                         fearGreed = fearGreed,
                         isFearGreedLoading = isFearGreedLoading,
-                        isChoosing = isChoosing,
                         network = network?.let { section -> { section(bitcoin, isPriceRecent) } },
                         alerts = { coinAlerts(bitcoin, isPriceRecent) }
                     )

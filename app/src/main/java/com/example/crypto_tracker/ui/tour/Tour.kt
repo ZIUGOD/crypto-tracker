@@ -12,11 +12,17 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import com.example.crypto_tracker.R
 
 /** What the tour points at, in order. Every step is on the Home tab or in the navigation bar, which is always in sight. */
-enum class TourStep(@param:StringRes val title: Int, @param:StringRes val text: Int) {
-    COIN(R.string.tour_coin_title, R.string.tour_coin_text),
-    BELL(R.string.tour_bell_title, R.string.tour_bell_text),
-    PORTFOLIO(R.string.tour_portfolio_title, R.string.tour_portfolio_text),
-    START_HERE(R.string.tour_start_here_title, R.string.tour_start_here_text);
+enum class TourStep(
+    @param:StringRes val title: Int,
+    @param:StringRes val text: Int,
+    /** The same while Bitcoin is the only coin. */
+    @param:StringRes val bitcoinText: Int,
+    @param:StringRes val bitcoinTitle: Int = title
+) {
+    COIN(R.string.tour_coin_title, R.string.tour_coin_text, R.string.tour_coin_text_bitcoin, R.string.tour_coin_title_bitcoin),
+    BELL(R.string.tour_bell_title, R.string.tour_bell_text, R.string.tour_bell_text_bitcoin),
+    PORTFOLIO(R.string.tour_portfolio_title, R.string.tour_portfolio_text, R.string.tour_portfolio_text_bitcoin),
+    START_HERE(R.string.tour_start_here_title, R.string.tour_start_here_text, R.string.tour_start_here_text_bitcoin);
 
     /** The step after this one, or null at the end of the tour. */
     val next: TourStep? get() = entries.getOrNull(ordinal + 1)

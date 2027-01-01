@@ -10,7 +10,6 @@ import com.example.crypto_tracker.data.cache.CachedCoins
 import com.example.crypto_tracker.data.cache.CoinCachePreferences
 import com.example.crypto_tracker.data.cache.savedPricesOf
 import com.example.crypto_tracker.data.preferences.AppLocale
-import com.example.crypto_tracker.data.preferences.FavoritePreferences
 import com.example.crypto_tracker.data.repository.pinnedCoinCache
 import com.example.crypto_tracker.data.repository.widgetCoinCache
 import com.example.crypto_tracker.posting.CoinLogos
@@ -57,7 +56,6 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
 
     /** Null on devices without widgets. */
     private val manager: AppWidgetManager? = AppWidgetManager.getInstance(app)
-    private val favorites = FavoritePreferences(app)
 
     // Also the prices of the pinned coins: those that have a star too may be newer there.
     private val caches = listOf(CoinCachePreferences(app), widgetCoinCache(app), pinnedCoinCache(app))
@@ -84,7 +82,7 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
         // One at a time and read inside, so the last one to draw always has the newest state.
         drawing.withLock {
             val prices = savedPrices()
-            val views = PriceWidgetViews(AppLocale.wrap(app), app.resources.configuration.fontScale)
+            val views = PriceWidgetViews(AppLocale.wrap(app), app.resources.configuration.fontScale, isOnlyBitcoin(app))
             placedIds().forEach { id -> manager?.updateAppWidget(id, views.build(prices, manager.getAppWidgetOptions(id))) }
         }
     }
@@ -93,7 +91,7 @@ class AndroidPriceWidget(context: Context) : PriceWidget {
         manager?.getAppWidgetIds(ComponentName(app, PriceWidgetProvider::class.java)) ?: IntArray(0)
 
     private fun savedPrices(): CachedCoins? =
-        savedPricesOf(favorites.load().orEmpty(), caches.mapNotNull { it.load() }, AppConfig.Widget.MAX_COINS)
+        savedPricesOf(widgetCoins(app), caches.mapNotNull { it.load() }, AppConfig.Widget.MAX_COINS)
 
     private companion object {
         // Shared by every instance (screens, worker and provider), as they all draw the same widgets.

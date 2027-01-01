@@ -110,6 +110,18 @@ class WidgetContentTest {
     }
 
     @Test
+    fun theOnlyPriceIsLarger_asFarAsItFits() {
+        val price = "US$49.109"
+        val normal = WidgetLayout(330f, 110f, 1f)
+        assertTrue(normal.priceTextSizeDp(price, isAlone = true) > normal.priceTextSizeDp(price))
+        assertTrue("half of the free height", normal.priceTextSizeDp(price, isAlone = true) <= 25f)
+
+        assertEquals(AppConfig.Widget.ALONE_PRICE_TEXT_DP, WidgetLayout(600f, 400f, 1f).priceTextSizeDp(price, isAlone = true))
+        val tiny = WidgetLayout(180f, 40f, 1f)
+        assertEquals("never smaller than beside other coins", tiny.priceTextSizeDp(price), tiny.priceTextSizeDp(price, isAlone = true))
+    }
+
+    @Test
     fun aLongPriceGetsSmallerInsteadOfCut() {
         val narrow = WidgetLayout(180f, 200f, 1f)
 
