@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Gradient
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import com.example.crypto_tracker.R
 import com.example.crypto_tracker.auth.GoogleSignInClient
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.data.preferences.BitcoinNetworkPreferences
 import com.example.crypto_tracker.data.preferences.HideablePart
 import com.example.crypto_tracker.data.preferences.MarketSummaryPreferences
 import com.example.crypto_tracker.data.preferences.RatingReminder
@@ -207,7 +209,9 @@ fun SettingsScreen(
             CardGroup {
                 // With the numbers hidden the summary is out, so there is nothing to choose.
                 val showsNumbers = HideablePart.NUMBERS !in simpleMode.hidden
-                val cards = if (showsNumbers) 3 else 2
+                // The network is a part of the Bitcoin Home alone.
+                val showsNetwork = HideablePart.OTHER_COINS in simpleMode.hidden
+                val cards = 2 + (if (showsNumbers) 1 else 0) + (if (showsNetwork) 1 else 0)
                 LanguageSection(
                     current = uiState.language,
                     isAutomatic = uiState.isLanguageAutomatic,
@@ -238,6 +242,21 @@ fun SettingsScreen(
                             showSummary = it
                         },
                         shape = groupedShape(2, cards)
+                    )
+                }
+                val network = remember(context) { BitcoinNetworkPreferences(context) }
+                var isNetworkOpen by remember { mutableStateOf(network.isOpen) }
+                Connected(showsNetwork) {
+                    SwitchCard(
+                        icon = Icons.Outlined.Hub,
+                        title = stringResource(R.string.network_title),
+                        description = stringResource(R.string.network_setting_description),
+                        checked = isNetworkOpen,
+                        onCheckedChange = {
+                            network.isOpen = it
+                            isNetworkOpen = it
+                        },
+                        shape = groupedShape(cards - 1, cards)
                     )
                 }
             }

@@ -10,6 +10,7 @@
     <exclude domain="sharedpref" path="pinned_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="widget_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="news_cache_prefs.xml"/>
+    <exclude domain="sharedpref" path="network_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="onboarding_prefs.xml"/>
     <!-- Ad consent, saved by Google's library in these two files -->
     <exclude domain="sharedpref" path="com.cryptotrackerapp_preferences.xml"/>

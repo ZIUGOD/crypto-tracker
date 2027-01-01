@@ -440,4 +440,45 @@
     <string name="widget_sample_symbol_3" translatable="false">SOL</string>
     <string name="widget_sample_price_3" translatable="false">$200.00</string>
     <string name="widget_sample_change_3" translatable="false">▲ +0.80%</string>
+
+    <!-- The Bitcoin network, on the Bitcoin Home -->
+    <string name="network_title">Network and mining</string>
+    <string name="network_description">What is happening in Bitcoin right now</string>
+    <string name="network_setting_description">Blocks, fees and the next halving on Home. Closed, it uses no data.</string>
+    <string name="network_see_all">See everything</string>
+    <string name="network_source">Data: %1$s</string>
+    <string name="network_loading">Loading the network</string>
+    <string name="network_unavailable">Unavailable right now. The app keeps trying by itself.</string>
+    <string name="network_last_block">Last block</string>
+    <string name="network_last_block_explained">Payments are recorded in blocks, one after the other since 2009. A new one comes about every 10 minutes, sometimes much sooner or later. The number says how many came before it.</string>
+    <string name="network_block_number">Number</string>
+    <string name="network_block_when">Found</string>
+    <string name="network_block_when_explained">The time the miner wrote in the block. It may be a few minutes off.</string>
+    <string name="network_miner">Mined by</string>
+    <string name="network_miner_explained">The group of miners that found this block. Most miners work in groups and share the reward.</string>
+    <string name="network_reward">Reward</string>
+    <string name="network_reward_explained">What the miner received for this block: the new bitcoins plus the fees of the payments in it.</string>
+    <string name="network_transactions">Payments in it</string>
+    <string name="network_transactions_explained">How many transactions this block recorded.</string>
+    <string name="network_fee">Fee to send</string>
+    <string name="network_fee_explained">About what a simple transfer on the Bitcoin network costs now. It depends on the size of the transaction, not on the amount sent. Exchanges and wallets may charge their own fee. 1 sat is a hundred-millionth of a bitcoin.</string>
+    <string name="network_fee_next">In about 10 min</string>
+    <string name="network_fee_half_hour">In about 30 min</string>
+    <string name="network_fee_hour">In about 1 hour</string>
+    <string name="network_section_mining">Mining</string>
+    <string name="network_hashrate">Strength of the network</string>
+    <string name="network_hashrate_explained">How many attempts all the miners make each second to find the next block. 1 EH/s is a billion billion attempts. The higher, the harder it is to attack the network.</string>
+    <string name="network_adjustment">Next adjustment</string>
+    <string name="network_adjustment_explained">Every 2,016 blocks, about two weeks, Bitcoin makes mining harder or easier to keep the blocks about 10 minutes apart. This is the estimate of the next change and its date.</string>
+    <string name="network_section_supply">Halving and supply</string>
+    <string name="network_issued">%1$s of %2$s bitcoins already exist (%3$s)</string>
+    <string name="network_halving">Next halving</string>
+    <string name="network_halving_explained">Every 210,000 blocks, about four years, the new bitcoins of each block are cut in half. The date is an estimate, as blocks may come sooner or later.</string>
+    <string name="network_blocks_left">Blocks left</string>
+    <string name="network_blocks_left_explained">How many blocks are left until the next halving.</string>
+    <string name="network_new_coins">New in each block</string>
+    <string name="network_new_coins_explained">How many new bitcoins each block brings now, and how many after the next halving.</string>
+    <string name="network_section_miners">Who mined in the last 24 hours</string>
+    <string name="network_other_miners">Others</string>
+    <string name="network_section_blocks">Latest blocks</string>
 </resources>

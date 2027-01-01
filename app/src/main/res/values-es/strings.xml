@@ -419,4 +419,45 @@
     <string name="widget_description">Precios de las monedas con estrella, con la variación de las últimas 24 horas</string>
     <string name="widget_empty">Abre la app y marca una moneda con estrella para ver su precio aquí</string>
     <string name="widget_time_description">Precios de %1$s</string>
+
+    <!-- The Bitcoin network, on the Bitcoin Home -->
+    <string name="network_title">Red y minería</string>
+    <string name="network_description">Lo que está pasando en Bitcoin ahora</string>
+    <string name="network_setting_description">Bloques, comisiones y el próximo halving en Inicio. Cerrada, no usa datos.</string>
+    <string name="network_see_all">Ver todo</string>
+    <string name="network_source">Datos: %1$s</string>
+    <string name="network_loading">Cargando la red</string>
+    <string name="network_unavailable">No disponible ahora. La aplicación sigue intentándolo sola.</string>
+    <string name="network_last_block">Último bloque</string>
+    <string name="network_last_block_explained">Los pagos se registran en bloques, uno tras otro, desde 2009. Llega uno nuevo cada 10 minutos de media, a veces mucho antes o mucho después. El número dice cuántos hubo antes.</string>
+    <string name="network_block_number">Número</string>
+    <string name="network_block_when">Encontrado</string>
+    <string name="network_block_when_explained">La hora que el minero anotó en el bloque. Puede variar unos minutos.</string>
+    <string name="network_miner">Minado por</string>
+    <string name="network_miner_explained">El grupo de mineros que encontró este bloque. La mayoría trabaja en grupo y comparte la recompensa.</string>
+    <string name="network_reward">Recompensa</string>
+    <string name="network_reward_explained">Lo que el minero recibió por este bloque: los bitcoins nuevos más las comisiones de los pagos que contiene.</string>
+    <string name="network_transactions">Pagos en el bloque</string>
+    <string name="network_transactions_explained">Cuántas transacciones registró este bloque.</string>
+    <string name="network_fee">Comisión por enviar</string>
+    <string name="network_fee_explained">Lo que cuesta ahora, más o menos, una transferencia simple en la red de Bitcoin. Depende del tamaño de la transacción, no del monto enviado. Los exchanges y las billeteras pueden cobrar su propia comisión. 1 sat es la cienmillonésima parte de un bitcoin.</string>
+    <string name="network_fee_next">En unos 10 min</string>
+    <string name="network_fee_half_hour">En unos 30 min</string>
+    <string name="network_fee_hour">En una hora aprox.</string>
+    <string name="network_section_mining">Minería</string>
+    <string name="network_hashrate">Fuerza de la red</string>
+    <string name="network_hashrate_explained">Cuántos intentos hacen todos los mineros por segundo para encontrar el próximo bloque. 1 EH/s es un trillón de intentos. Cuanto mayor, más difícil es atacar la red.</string>
+    <string name="network_adjustment">Próximo ajuste</string>
+    <string name="network_adjustment_explained">Cada 2.016 bloques, unas dos semanas, Bitcoin hace la minería más difícil o más fácil para que los bloques sigan saliendo cada 10 minutos. Esta es la estimación del próximo cambio y su fecha.</string>
+    <string name="network_section_supply">Halving y emisión</string>
+    <string name="network_issued">Ya existen %1$s de %2$s bitcoins (%3$s)</string>
+    <string name="network_halving">Próximo halving</string>
+    <string name="network_halving_explained">Cada 210.000 bloques, unos cuatro años, los bitcoins nuevos de cada bloque se reducen a la mitad. La fecha es una estimación, porque los bloques pueden salir antes o después.</string>
+    <string name="network_blocks_left">Bloques que faltan</string>
+    <string name="network_blocks_left_explained">Cuántos bloques faltan para el próximo halving.</string>
+    <string name="network_new_coins">Nuevos por bloque</string>
+    <string name="network_new_coins_explained">Cuántos bitcoins nuevos trae cada bloque ahora, y cuántos después del próximo halving.</string>
+    <string name="network_section_miners">Quién minó en las últimas 24 horas</string>
+    <string name="network_other_miners">Otros</string>
+    <string name="network_section_blocks">Últimos bloques</string>
 </resources>

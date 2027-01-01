@@ -172,6 +172,38 @@ object AppConfig {
         const val RETRY_INTERVAL_MS = 900_000L
     }
 
+    /** The network section of the Bitcoin Home. Bitview is CC BY 4.0: its name and the license must stay beside the data. */
+    object BitcoinNetwork {
+        const val API_URL = "https://bitview.space/api/v1/"
+        const val SOURCE_NAME = "Bitview"
+        const val SOURCE_PAGE_URL = "https://bitview.space"
+        const val LICENSE_NAME = "CC BY 4.0"
+        const val LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+
+        /** How often it is asked for, only with the section or its screen in sight. */
+        const val POLL_INTERVAL_MS = 60_000L
+
+        /** An answer younger than this is not asked for again, such as when the user goes from tab to tab. */
+        const val MIN_INTERVAL_MS = 30_000L
+
+        /** Older than this it is shown as saved data. Allows one failed question. */
+        const val RECENT_FOR_MS = 150_000L
+
+        /** Older than this a fee is not shown. */
+        const val FEES_MAX_AGE_MS = 3_600_000L
+
+        /** Average time between blocks, kept by the rules of Bitcoin. */
+        const val BLOCK_INTERVAL_MS = 600_000L
+
+        /** A simple transfer (one input, two outputs, SegWit), to show a fee as money. */
+        const val TRANSFER_SIZE_VBYTES = 140
+
+        /** Lines of the lists on the full screen. */
+        const val BLOCKS_SHOWN = 6
+        const val MINERS_SHOWN = 6
+        const val MINER_BAR_HEIGHT_DP = 6
+    }
+
     /** The dialog about battery optimization, shown only after Android stopped the fixed notification. */
     object BatteryReminder {
         const val ENABLED = true
@@ -785,6 +817,7 @@ object AppConfig {
         /** The favorites alone, as the widget's own job last saw them. */
         const val PREF_NAME_WIDGET_CACHE = "widget_cache_prefs"
         const val PREF_NAME_NEWS_CACHE = "news_cache_prefs"
+        const val PREF_NAME_NETWORK_CACHE = "network_cache_prefs"
 
         /** Left out of Android's backup (res/xml), so a new installation shows the welcome again. */
         const val PREF_NAME_ONBOARDING = "onboarding_prefs"

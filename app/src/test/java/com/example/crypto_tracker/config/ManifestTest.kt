@@ -44,5 +44,12 @@ class ManifestTest {
         }
     }
 
+    @Test
+    fun theSavedNetworkIsLeftOutOfEveryBackup() {
+        val rule = """<exclude domain="sharedpref" path="${AppConfig.Storage.PREF_NAME_NETWORK_CACHE}.xml"/>"""
+        assertEquals(1, count("backup_rules", rule))
+        assertEquals(2, count("data_extraction_rules", rule))
+    }
+
     private fun count(rules: String, text: String) = File("src/main/res/xml/$rules.xml").readText().split(text).size - 1
 }

@@ -1,12 +1,10 @@
 package com.example.crypto_tracker.ui.home
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,19 +35,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.crypto_tracker.LocalBarRoom
@@ -65,8 +57,9 @@ import com.example.crypto_tracker.format.formatChange
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
 import com.example.crypto_tracker.portfolio.Holding
-import com.example.crypto_tracker.ui.components.CardGroup
 import com.example.crypto_tracker.ui.components.CoinBadge
+import com.example.crypto_tracker.ui.components.Figure
+import com.example.crypto_tracker.ui.components.FigureGroup
 import com.example.crypto_tracker.ui.components.GroupCard
 import com.example.crypto_tracker.ui.components.LinkCard
 import com.example.crypto_tracker.ui.components.SkeletonBlock
@@ -85,6 +78,7 @@ import com.example.crypto_tracker.ui.tour.tourTarget
  *
  * @param isPriceRecent False when the price is a saved one.
  * @param holding How much of it the user has, or null.
+ * @param network The section about the network, or null to leave it out.
  * @param isChoosing Whether the portfolio guide points at the portfolio here.
  * @param onChartWanted Called while the chart of the day is missing.
  */
@@ -106,6 +100,7 @@ internal fun BitcoinHome(
     fearGreed: FearGreed?,
     isFearGreedLoading: Boolean,
     isChoosing: Boolean,
+    network: (@Composable () -> Unit)?,
     alerts: @Composable () -> Unit
 ) {
     val hidden = LocalHiddenParts.current
@@ -132,6 +127,7 @@ internal fun BitcoinHome(
             PriceCard(coin, isNotified, isFavorite, isChartLoading, longChart, onToggleNotification, actions)
             if (HideablePart.NUMBERS !in hidden) MarketNumbers(coin)
             if (HideablePart.PORTFOLIO !in hidden) HoldingCard(coin, holding, isChoosing, actions.onEditHolding)
+            network?.invoke()
             GroupCard { Padded { CoinConverter(coin, isPriceRecent) } }
             if (HideablePart.ALERTS !in hidden) GroupCard { Padded { alerts() } }
             if (showSummary && (fearGreed != null || isFearGreedLoading)) GroupCard {
@@ -237,65 +233,23 @@ private fun PriceCard(
     }
 }
 
-private class MarketNumber(@param:StringRes val label: Int, @param:StringRes val explanation: Int, val value: String)
-
-/** One number in each line. Those the provider did not send are left out. */
+/** Those the provider did not send are left out. */
 @Composable
 private fun MarketNumbers(coin: CryptoCoin) {
     val locale = appLocale()
     val suffixes = compactSuffixes()
     val numbers = listOfNotNull(
         coin.priceChangePercentage30d?.let {
-            MarketNumber(R.string.coin_chart_title_30d, R.string.coin_stat_change_30d_explained, formatChange(it, locale))
+            Figure(R.string.coin_chart_title_30d, R.string.coin_stat_change_30d_explained, formatChange(it, locale))
         },
         coin.marketCap?.let {
-            MarketNumber(R.string.coin_stat_market_cap, R.string.coin_stat_market_cap_explained, formatCompactPrice(it, coin.currency, locale, suffixes))
+            Figure(R.string.coin_stat_market_cap, R.string.coin_stat_market_cap_explained, formatCompactPrice(it, coin.currency, locale, suffixes))
         },
         coin.totalVolume?.let {
-            MarketNumber(R.string.coin_stat_volume_24h, R.string.coin_stat_volume_24h_explained, formatCompactPrice(it, coin.currency, locale, suffixes))
+            Figure(R.string.coin_stat_volume_24h, R.string.coin_stat_volume_24h_explained, formatCompactPrice(it, coin.currency, locale, suffixes))
         }
     )
-    if (numbers.isEmpty()) return
-    CardGroup {
-        numbers.forEachIndexed { index, number -> NumberRow(number, index, numbers.size) }
-    }
-}
-
-@Composable
-private fun NumberRow(number: MarketNumber, index: Int, count: Int) {
-    var isExplained by rememberSaveable(number.label) { mutableStateOf(false) }
-    GroupCard(shape = groupedShape(index, count)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = stringResource(R.string.stat_explain), role = Role.Button) { isExplained = true }
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(number.label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-            Text(text = number.value, style = FinancialText.Price, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.End)
-        }
-    }
-    if (isExplained) StatExplanation(number.label, number.explanation, onDismiss = { isExplained = false })
+    FigureGroup(numbers)
 }
 
 /** What the user has and what it is worth now, or how to note it down. */

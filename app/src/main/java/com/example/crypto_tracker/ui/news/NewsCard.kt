@@ -161,14 +161,18 @@ private fun NewsCardSummary(
 /** "Bitcoin Optech · 3 d ago"; just the source when the article has no date. */
 @Composable
 private fun sourceLine(article: NewsArticle, nowMillis: Long): String {
-    val age = when (val age = newsAge(article.publishedAtMillis, nowMillis)) {
-        null -> null
-        NewsAge.JustNow -> stringResource(R.string.news_age_now)
-        is NewsAge.Minutes -> stringResource(R.string.news_age_minutes, age.count)
-        is NewsAge.Hours -> stringResource(R.string.news_age_hours, age.count)
-        is NewsAge.Days -> stringResource(R.string.news_age_days, age.count)
-    }
+    val age = ageText(article.publishedAtMillis, nowMillis)
     return if (age == null) article.source else "${article.source} · $age"
+}
+
+/** "3 min ago", or null without a date. */
+@Composable
+internal fun ageText(atMillis: Long?, nowMillis: Long): String? = when (val age = newsAge(atMillis, nowMillis)) {
+    null -> null
+    NewsAge.JustNow -> stringResource(R.string.news_age_now)
+    is NewsAge.Minutes -> stringResource(R.string.news_age_minutes, age.count)
+    is NewsAge.Hours -> stringResource(R.string.news_age_hours, age.count)
+    is NewsAge.Days -> stringResource(R.string.news_age_days, age.count)
 }
 
 @Composable

@@ -24,19 +24,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -56,6 +56,9 @@ import com.example.crypto_tracker.ui.components.UserAccountHeader
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.rememberHaptics
 import com.example.crypto_tracker.ui.components.switchHaptic
+import com.example.crypto_tracker.ui.network.BitcoinNetworkViewModel
+import com.example.crypto_tracker.ui.network.NetworkScreen
+import com.example.crypto_tracker.ui.network.NetworkSection
 import com.example.crypto_tracker.ui.portfolio.HoldingDialog
 import com.example.crypto_tracker.ui.portfolio.PortfolioViewModel
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
@@ -76,6 +79,7 @@ import kotlinx.coroutines.launch
  * @param onStartHere Opens the answers for people who are new to crypto.
  * @param isChoosing Whether the user came from the portfolio to choose a coin for it, and is shown how.
  * @param onChosen The coin is in the portfolio. [onStopChoosing]: the user wants no more help.
+ * @param networkViewModel Made only where Bitcoin is alone: nobody else sees the network.
  * @param onShowAllCoins Takes the coins out of what the user hides, and returns how to undo it.
  */
 @Composable
@@ -91,7 +95,8 @@ fun HomeScreen(
     alertsViewModel: PriceAlertsViewModel = viewModel(factory = PriceAlertsViewModel.Factory),
     portfolioViewModel: PortfolioViewModel = viewModel(factory = PortfolioViewModel.Factory),
     summaryViewModel: MarketSummaryViewModel = viewModel(factory = MarketSummaryViewModel.Factory),
-    walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory)
+    walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.Factory),
+    networkViewModel: @Composable () -> BitcoinNetworkViewModel = { viewModel(factory = BitcoinNetworkViewModel.Factory) }
 ) {
     val isTouring = LocalTourTargets.current != null
     val showSummary by summaryViewModel.isShown.collectAsStateWithLifecycle()
@@ -116,6 +121,17 @@ fun HomeScreen(
         if (HideablePart.PORTFOLIO in hidden) emptySet() else holdings.mapTo(HashSet()) { it.coinId }
     }
     var editedCoinId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    /** The full screen of the network, over Home, which keeps its place. Another tap on Home leaves it. */
+    var isNetworkOpen by rememberSaveable { mutableStateOf(false) }
+    var handledTopRequests by remember { mutableIntStateOf(topRequests) }
+    LaunchedEffect(topRequests) {
+        if (topRequests != handledTopRequests) isNetworkOpen = false
+        handledTopRequests = topRequests
+    }
+    val networkCoin = (uiState as? HomeUiState.Success)?.coins?.find { it.id == CoinDescriptions.BITCOIN_ID }
+        ?.takeIf { isNetworkOpen && HideablePart.OTHER_COINS in hidden && !isTouring }
+    val places = rememberSaveableStateHolder()
 
     val enableNotifications = rememberNotificationEnabler(
         // Android's question about notifications waits for the end of the tour.
@@ -194,7 +210,12 @@ fun HomeScreen(
     }
 
     Box(modifier = modifier) {
-        HomeContent(
+        if (networkCoin != null) NetworkScreen(
+            viewModel = networkViewModel(),
+            coin = networkCoin,
+            isPriceRecent = (uiState as? HomeUiState.Success)?.isStale == false && networkCoin.priceAtMillis == null,
+            onBack = { isNetworkOpen = false }
+        ) else places.SaveableStateProvider("home") { HomeContent(
             uiState = uiState,
             filter = filter,
             pinnedCoinIds = pinnedCoinIds,
@@ -214,7 +235,10 @@ fun HomeScreen(
             showSummary = showSummary && !isTouring && showsNumbers,
             fearGreed = fearGreed,
             isFearGreedLoading = isFearGreedLoading,
-            isChoosing = isChoosing
+            isChoosing = isChoosing,
+            network = if (isTouring) null else { coin, isPriceRecent ->
+                NetworkSection(networkViewModel(), coin, isPriceRecent, onSeeAll = { isNetworkOpen = true })
+            }
         ) { coin, isPriceRecent ->
             if (HideablePart.ALERTS !in hidden) CoinAlerts(
                 coin = coin,
@@ -228,7 +252,7 @@ fun HomeScreen(
                 onActiveChange = alertsViewModel::setActive,
                 onDelete = alertsViewModel::delete
             )
-        }
+        } }
         if (isChoosing && uiState is HomeUiState.Success) {
             // With Bitcoin alone there is no coin to open first.
             HoldingGuideCard(expandedCoinId != null || HideablePart.OTHER_COINS in hidden, onStopChoosing, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBarRoom.current))
@@ -278,6 +302,7 @@ fun HomeContent(
     isFearGreedLoading: Boolean = false,
     isChoosing: Boolean = false,
     bitcoinHolding: Holding? = null,
+    network: (@Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit)? = null,
     coinAlerts: @Composable (coin: CryptoCoin, isPriceRecent: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
@@ -326,6 +351,7 @@ fun HomeContent(
                         fearGreed = fearGreed,
                         isFearGreedLoading = isFearGreedLoading,
                         isChoosing = isChoosing,
+                        network = network?.let { section -> { section(bitcoin, isPriceRecent) } },
                         alerts = { coinAlerts(bitcoin, isPriceRecent) }
                     )
                 }

@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Star
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -55,6 +52,7 @@ import com.example.crypto_tracker.data.model.CryptoCoin
 import com.example.crypto_tracker.format.CompactSuffixes
 import com.example.crypto_tracker.format.formatCompactPrice
 import com.example.crypto_tracker.format.formatSmartPrice
+import com.example.crypto_tracker.ui.components.StatExplanation
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.isAppDark
 import com.example.crypto_tracker.ui.components.openInApp
@@ -284,17 +282,6 @@ internal fun MarketStatItem(
         )
     }
     if (isExplained) StatExplanation(label, explanation, onDismiss = { isExplained = false })
-}
-
-/** What the number called [label] means, in plain words. */
-@Composable
-internal fun StatExplanation(@StringRes label: Int, @StringRes explanation: Int, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(label)) },
-        text = { Text(stringResource(explanation), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.stat_explain_close)) } }
-    )
 }
 
 @Composable
