@@ -724,6 +724,17 @@ object AppConfig {
         const val SEASON_SYMBOLS = 9
         const val SEASON_ALPHA = 0.45f
 
+        /** Fireworks of the New Year (Fireworks): how many places they go up from, and the time of one, with its way up. */
+        const val FIREWORK_LAUNCHERS = 4
+        const val FIREWORK_SECONDS = 4.2f
+        const val FIREWORK_RISE_SECONDS = 1.7f
+        const val FIREWORK_SPARKS = 60
+        const val FIREWORK_RADIUS_DP = 66
+        const val FIREWORK_ALPHA = 0.9f
+
+        /** They move faster than the rest, so they take about twice as many steps. */
+        const val FIREWORK_DELAY_MS = 12L
+
         /** The ornament on the logo: how far it rocks, and the little shake it gives every so often. */
         const val ORNAMENT_SWAY_DEGREES = 3f
         const val ORNAMENT_SHAKE_DEGREES = 9f

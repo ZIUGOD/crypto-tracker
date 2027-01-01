@@ -8,12 +8,12 @@ import java.time.LocalDate
 /**
  * A time of the year with a decoration of its own. To add one: an entry here and its dates in [seasonOn], and its ornament in res/drawable.
  *
- * @property symbols What falls over the screen, or none for snow.
+ * @property symbols What falls over the screen, or none for the snow of Christmas and the [Fireworks] of the New Year.
  * @property ornament What sits on the logo at the top of Home, drawn in the units of the logo.
  */
 enum class Season(val symbols: List<String>, @DrawableRes val ornament: Int) {
     CHRISTMAS(emptyList(), R.drawable.logo_christmas),
-    NEW_YEAR(listOf("🎆", "🥂", "✨"), R.drawable.logo_new_year),
+    NEW_YEAR(emptyList(), R.drawable.logo_new_year),
     CARNIVAL(listOf("🎭", "🎉", "🎊"), R.drawable.logo_carnival),
     VALENTINE(listOf("❤️", "💕", "🌹"), R.drawable.logo_valentine),
     EASTER(listOf("🐰", "🥚", "🍫"), R.drawable.logo_easter),
