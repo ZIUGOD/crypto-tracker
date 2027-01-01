@@ -57,6 +57,7 @@ import com.example.crypto_tracker.ui.components.SectionHeader
 import com.example.crypto_tracker.ui.components.SwitchCard
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.effects.EffectsState
+import com.example.crypto_tracker.ui.simple.OnlyBitcoinCard
 import com.example.crypto_tracker.ui.simple.SimpleModeCard
 import com.example.crypto_tracker.ui.simple.SimpleModeState
 import com.example.crypto_tracker.ui.simple.textFor
@@ -159,8 +160,9 @@ fun SettingsScreen(
             if (showRating && !hangsRating) RatingCard(isAtTop = false, onRate = rate, onDismiss = dismissRating)
             ScreenHeader(title = stringResource(R.string.settings_title), modifier = Modifier.padding(bottom = 8.dp))
             CardGroup {
-                StartHereCard(onStartHere, shape = groupedShape(0, 2))
-                SimpleModeCard(simpleMode, shape = groupedShape(1, 2))
+                StartHereCard(onStartHere, shape = groupedShape(0, 3))
+                OnlyBitcoinCard(simpleMode, shape = groupedShape(1, 3))
+                SimpleModeCard(simpleMode, shape = groupedShape(2, 3))
             }
 
             SectionHeader(stringResource(R.string.settings_section_display))

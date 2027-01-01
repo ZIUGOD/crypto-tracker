@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -21,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,20 +44,21 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.crypto_tracker.R
-import com.example.crypto_tracker.data.preferences.SimpleModePreferences
 import com.example.crypto_tracker.data.preferences.HideablePart
-import androidx.compose.ui.platform.LocalContext
 import com.example.crypto_tracker.config.AppConfig
 import com.example.crypto_tracker.data.preferences.AppLanguage
+import com.example.crypto_tracker.ui.components.GroupCard
 import com.example.crypto_tracker.ui.components.appLocale
 import com.example.crypto_tracker.ui.components.Haptic
 import com.example.crypto_tracker.ui.components.groupedShape
 import com.example.crypto_tracker.ui.components.rememberHaptics
+import com.example.crypto_tracker.ui.simple.SimpleModeState
 import java.util.concurrent.TimeUnit
 
 private class WelcomeBlock(
@@ -107,14 +111,11 @@ private fun welcomeBlocks(hidesNews: Boolean, onlyBitcoin: Boolean): List<Welcom
  *
  * @param firstTime On the first start the buttons wait [AppConfig.Onboarding.BUTTON_DELAY_MS], so the screen is not
  * dismissed by a stray tap; reopened from Settings it can be closed right away.
+ * @param simpleMode On the first start it asks here which coins to follow, and the answer counts at once.
  * @param onTour Closes it and shows the app step by step; [onDone] only closes it.
  */
 @Composable
-fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
-    val context = LocalContext.current
-    val simpleMode = remember(context) { SimpleModePreferences(context) }
-    val hidesNews = remember(simpleMode) { simpleMode.hides(HideablePart.NEWS) }
-    val onlyBitcoin = remember(simpleMode) { simpleMode.hides(HideablePart.OTHER_COINS) }
+fun WelcomeScreen(firstTime: Boolean, simpleMode: SimpleModeState, onTour: () -> Unit, onDone: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -147,10 +148,61 @@ fun WelcomeScreen(firstTime: Boolean, onTour: () -> Unit, onDone: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    welcomeBlocks(hidesNews, onlyBitcoin).forEach { BlockCard(it) }
+                    if (firstTime) CoinsQuestion(simpleMode.onlyBitcoin, onAnswer = { simpleMode.onlyBitcoin = it })
+                    welcomeBlocks(HideablePart.NEWS in simpleMode.hidden, simpleMode.onlyBitcoin).forEach { BlockCard(it) }
                 }
                 WelcomeButtons(firstTime, onTour, onDone)
             }
+        }
+    }
+}
+
+/** Every coin, unless the user wants only Bitcoin. Nobody has to answer it: every coin is already marked. */
+@Composable
+private fun CoinsQuestion(onlyBitcoin: Boolean, onAnswer: (Boolean) -> Unit) {
+    val haptics = rememberHaptics()
+    GroupCard(shape = groupedShape(0, 1)) {
+        Column(modifier = Modifier.padding(vertical = 16.dp)) {
+            Text(
+                text = stringResource(R.string.welcome_coins_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() }
+            )
+            Column(modifier = Modifier.selectableGroup().padding(vertical = 4.dp)) {
+                listOf(
+                    Triple(false, R.string.welcome_coins_all, R.string.welcome_coins_all_text),
+                    Triple(true, R.string.welcome_coins_bitcoin, R.string.welcome_coins_bitcoin_text)
+                ).forEach { (answer, title, text) ->
+                    val isSelected = answer == onlyBitcoin
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(isSelected, role = Role.RadioButton) {
+                                if (!isSelected) haptics.perform(Haptic.SELECT)
+                                onAnswer(answer)
+                            }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = isSelected, onClick = null)
+                        Column {
+                            Text(text = stringResource(title), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                text = stringResource(text),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.welcome_coins_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
     }
 }

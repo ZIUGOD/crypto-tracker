@@ -25,8 +25,10 @@
 
 - **Top 100 ranking** with price and 24 h change, refreshed every minute while the app is open, and search by name or
   symbol among the top 250. Your own coins are always listed.
-- **Simple mode.** A switch with what it hides right under it: the other coins (or most of the ranking), the market
-  numbers, the news, the portfolio and the alerts. What is hidden stops running, and its settings leave too.
+- **Bitcoin only.** One switch, also offered on the first start, makes the whole app about Bitcoin: Home, portfolio, widget
+  and notifications. The other coins are kept for when it is switched off.
+- **Simple mode.** A switch with what it hides right under it: most of the ranking, the market numbers, the news,
+  the portfolio and the alerts. What is hidden stops running, and its settings leave too.
 - **For beginners.** An optional tour on the first start, "Start here" with short answers to the most common fears, coins in
   plain words, and an explanation of each market number at a tap.
 - **Portfolio.** Note down how much you have of each coin, and what you paid if you like, to see its value, the change

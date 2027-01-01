@@ -374,6 +374,14 @@
     <string name="tour_portfolio_text">Si algún día tienes alguna moneda, anota cuánto y mira cuánto vale. La app no compra, no vende y no pide contraseñas.</string>
     <string name="tour_start_here_title">¿Nunca has tenido cripto?</string>
     <string name="tour_start_here_text">Empieza aquí responde a los miedos más comunes. Lo encuentras de nuevo en Ajustes y al abrir Bitcoin.</string>
+    <string name="only_bitcoin_title">Solo Bitcoin</string>
+    <string name="only_bitcoin_description">Toda la app habla solo de Bitcoin. Las otras monedas quedan guardadas para cuando lo desactives.</string>
+    <string name="welcome_coins_title">¿Qué quieres seguir?</string>
+    <string name="welcome_coins_all">Todas las monedas</string>
+    <string name="welcome_coins_all_text">Bitcoin y las demás</string>
+    <string name="welcome_coins_bitcoin">Solo Bitcoin</string>
+    <string name="welcome_coins_bitcoin_text">Toda la app habla solo de él</string>
+    <string name="welcome_coins_note">Puedes cambiarlo cuando quieras en Ajustes.</string>
     <string name="simple_mode_title">Modo sencillo</string>
     <string name="simple_mode_description">Elige qué ocultar de la app</string>
     <string name="simple_mode_on">Lo que marques desaparece y deja de funcionar. No se borra nada.</string>
@@ -382,8 +390,6 @@
     <string name="hide_coins_none">Mostrar todas</string>
     <string name="hide_coins_ranking">Solo Bitcoin y las mías</string>
     <string name="hide_coins_ranking_description">Las otras quedan a un toque</string>
-    <string name="hide_coins_others">Solo Bitcoin</string>
-    <string name="hide_coins_others_description">Las otras desaparecen de toda la app</string>
     <string name="hide_numbers">Ocultar los números del mercado</string>
     <string name="hide_numbers_description">Resumen, estadísticas y gráficos más largos</string>
     <string name="hide_news">Ocultar las noticias</string>

@@ -101,11 +101,8 @@ import com.example.crypto_tracker.ui.onboarding.StartHereScreen
 import com.example.crypto_tracker.ui.onboarding.WelcomeScreen
 import com.example.crypto_tracker.ui.portfolio.PortfolioScreen
 import com.example.crypto_tracker.ui.settings.SettingsScreen
-import com.example.crypto_tracker.ui.simple.CoinChoice
 import com.example.crypto_tracker.ui.simple.LocalHiddenParts
 import com.example.crypto_tracker.ui.simple.SimpleModeState
-import com.example.crypto_tracker.ui.simple.coinChoiceOf
-import com.example.crypto_tracker.ui.simple.withCoins
 import com.example.crypto_tracker.ui.theme.CryptotrackerTheme
 import com.example.crypto_tracker.ui.tour.LocalTourTargets
 import com.example.crypto_tracker.ui.tour.TourOverlay
@@ -215,8 +212,11 @@ class MainActivity : ComponentActivity() {
                     }
                     // On the first start Back leaves the app and the welcome comes again next time.
                     BackHandler(enabled = !firstTime) { cover = Cover.NONE }
+                    // The app is not there behind it: it starts, or comes back, with what was chosen here.
+                    val simpleMode = remember { SimpleModeState(SimpleModePreferences(applicationContext)) { applyHiddenParts(applicationContext) } }
                     WelcomeScreen(
                         firstTime = firstTime,
+                        simpleMode = simpleMode,
                         onTour = {
                             tourStep = TourStep.entries.first()
                             close()
@@ -311,12 +311,6 @@ fun CryptotrackerApp(
         }
     }
     val hidden = simpleMode.hidden
-    // Whoever asks for the other coins changes the choice itself, so Settings never says otherwise.
-    val showAllCoins = {
-        val before = coinChoiceOf(simpleMode.chosen)
-        simpleMode.choose(simpleMode.chosen.withCoins(CoinChoice.ALL));
-        { simpleMode.choose(simpleMode.chosen.withCoins(before)) }
-    }
     val mood by homeViewModel.marketMood.collectAsStateWithLifecycle()
     // Worked out again on every return to the app, which may stay open for days.
     var season by remember { mutableStateOf<Season?>(null) }
@@ -433,14 +427,14 @@ fun CryptotrackerApp(
                             isChoosing = isChoosing,
                             onChosen = { currentDestination = AppDestinations.PORTFOLIO },
                             onStopChoosing = { isChoosing = false },
-                            onShowAllCoins = showAllCoins
+                            onShowAllCoins = simpleMode::showAllCoins
                         )
                         AppDestinations.PORTFOLIO -> PortfolioScreen(
                             onChooseCoin = {
                                 isChoosing = true
                                 currentDestination = AppDestinations.HOME
                             },
-                            onShowAllCoins = { showAllCoins() },
+                            onShowAllCoins = { simpleMode.showAllCoins() },
                             sharedFile = sharedFile,
                             onSharedFileRead = onSharedFileRead,
                             modifier = screenModifier
