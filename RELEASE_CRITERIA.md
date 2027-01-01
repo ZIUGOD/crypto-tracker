@@ -12,6 +12,8 @@ checked by whoever prepares the version, who writes the result in the release is
 **Works**
 - 🤖 Every unit test passes and lint has no errors.
 - 🤖 The release bundle builds (R8 included).
+- Every screen test passes on the emulator (`node scripts/qa.mjs ui`): they use the Home screen at random and look for
+  places the user cannot get out of.
 - No known defect that loses data, crashes, shows a wrong price or blocks a feature. Smaller ones are fixed too,
   or listed in the release issue with the reason to wait.
 - The release build was used on an emulator or phone: first run, list, alerts, news, settings, notification.
