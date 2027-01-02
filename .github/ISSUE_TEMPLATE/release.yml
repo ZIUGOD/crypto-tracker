@@ -18,6 +18,7 @@ body:
         - label: "Every item for `dev` in RELEASE_CRITERIA.md is met (exceptions listed in a comment, with the reason)"
         - label: "`./gradlew :app:testDebugUnitTest :app:lintDebug` and `node scripts/release-check.mjs` pass"
         - label: "`versionName` raised in `app/build.gradle.kts`; release notes written in both languages"
+        - label: "Every item of \"Never punished by Google\" in RELEASE_CRITERIA.md is met (no exceptions)"
         - label: Legal pages in `docs/` match the app behaviour (no change, or already updated)
   - type: checkboxes
     id: build

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_NOTES_LENGTH, debugSwitchProblems, isNewer, notesProblem, privateFiles, shippedBytes, versionName, versionProblem } from "./release-check.mjs";
+import { deflateRawSync } from "node:zlib";
+import { MAX_NOTES_LENGTH, adProblems, debugSwitchProblems, entriesOf, isNewer, notesProblem, permissionProblems, policyProblems, privateFiles, shippedBytes, textOf, versionName, versionProblem } from "./release-check.mjs";
 
 const gradle = (version) => `versionName = providers.gradleProperty("VERSION_NAME").orElse("${version}").get()`;
 
@@ -67,4 +68,52 @@ test("only production has a version of numbers alone", () => {
 
 test("the tag of a test does not stop its production version", () => {
   assert.equal(versionProblem(gradle("1.15"), ["v1.12", "v1.15-dev", "v1.15-dev.2"]), null);
+});
+
+const REAL = "ca-app-pub-9399548772812079/1";
+const SAMPLE = "ca-app-pub-3940256099942544/1";
+
+test("only production has real ads", () => {
+  assert.deepEqual(adProblems([SAMPLE], false), []);
+  assert.deepEqual(adProblems([REAL], true), []);
+  assert.match(adProblems([SAMPLE, REAL], false)[0], /invalid traffic/);
+  assert.match(adProblems([REAL, SAMPLE], true)[0], /sample ads/);
+  assert.equal(adProblems(["nothing"], true).length, 1);
+  assert.equal(adProblems(["nothing"], false).length, 1);
+});
+
+test("the text inside a bundle is read, packed or not", () => {
+  for (const [method, data] of [[0, Buffer.from(REAL)], [8, deflateRawSync(REAL)]]) {
+    const local = Buffer.alloc(31); // A header and a name of one letter.
+    local.writeUInt16LE(1, 26);
+    const entry = Buffer.alloc(47);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(method, 10);
+    entry.writeUInt32LE(data.length, 20);
+    entry.writeUInt16LE(1, 28);
+    entry.write("a", 46);
+    const end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0);
+    end.writeUInt16LE(1, 10);
+    end.writeUInt32LE(local.length + data.length, 16);
+    const bundle = Buffer.concat([local, data, entry, end]);
+    assert.equal(textOf(bundle, entriesOf(bundle)[0]), REAL);
+  }
+});
+
+test("a permission nobody looked at stops the release", () => {
+  const manifest = "x\u0012android.permission.INTERNET\u0001android.permission.READ_CONTACTS\u0002";
+  assert.match(permissionProblems(manifest)[0], /READ_CONTACTS/);
+  assert.equal(permissionProblems(manifest).length, 1);
+});
+
+test("the sources keep to the rules of Google", () => {
+  const config = { "AppConfig.kt": "const val BANNER_GAP_DP = 12" };
+  assert.deepEqual(policyProblems(config, "**App name:** Crypto Tracker: Bitcoin Price"), []);
+  assert.match(policyProblems({ "AppConfig.kt": "const val BANNER_GAP_DP = 4" }, "")[0], /4 dp/);
+  assert.match(policyProblems({}, "")[0], /0 dp/);
+  assert.match(policyProblems({ ...config, "Home.kt": "InterstitialAd.load()" }, "")[0], /Home\.kt asks for an ad/);
+  assert.match(policyProblems({ ...config, "Pro.kt": '"bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"' }, "")[0], /outside Google Play/);
+  assert.match(policyProblems(config, "**Nome do app:** O melhor Bitcoin")[0], /does not allow/);
+  assert.match(policyProblems(config, "**App name:** Bitcoin 🚀")[0], /does not allow/);
 });

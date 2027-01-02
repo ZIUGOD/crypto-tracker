@@ -132,9 +132,9 @@ jobs:
           -PVERSION_CODE=${{ steps.version.outputs.code }}
           -PVERSION_NAME=${{ steps.version.outputs.name }}
 
-      - name: Bundle size
+      - name: Size, ads and permissions of the bundle
         if: steps.secrets.outputs.ready == 'true'
-        run: node scripts/release-check.mjs --bundle app/build/outputs/bundle/release/app-release.aab
+        run: node scripts/release-check.mjs --bundle app/build/outputs/bundle/release/app-release.aab "$GITHUB_REF_NAME"
 
       - name: Keep the bundle and the R8 mapping
         if: steps.secrets.outputs.ready == 'true'
