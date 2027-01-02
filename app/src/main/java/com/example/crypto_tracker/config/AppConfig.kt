@@ -698,6 +698,9 @@ object AppConfig {
         const val BANNER_ON_NEWS = true
         const val BANNER_HEIGHT_DP = 50
 
+        /** Empty space under the banner that does nothing when touched: AdMob wants ads apart from what can be tapped. */
+        const val BANNER_GAP_DP = 12
+
         /** How long one video keeps every ad away (AdFreeOffer), and the height of the line that offers it. */
         const val AD_FREE_MS = 24 * 3_600_000L
         const val AD_FREE_STRIP_HEIGHT_DP = 40

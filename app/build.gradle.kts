@@ -22,9 +22,9 @@ android {
         // here for a new user-visible version. The code default is for local builds only: a local bundle must
         // never be uploaded unless it was bumped by hand.
         versionCode = providers.gradleProperty("VERSION_CODE").map(String::toInt).orElse(18).get()
-        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.19.1").get()
+        versionName = providers.gradleProperty("VERSION_NAME").orElse("1.20").get()
 
-        // The import of a wallet history is only in the test versions ("1.19.1-dev", "1.19.1-dev.1") until the owner approves it.
+        // The import of a wallet history is only in the test versions ("1.20-dev", "1.20-dev.1") until the owner approves it.
         val offersWalletImport = versionName.orEmpty().contains("-dev")
         buildConfigField("boolean", "WALLET_IMPORT", "$offersWalletImport")
         manifestPlaceholders["walletImport"] = offersWalletImport
@@ -64,24 +64,28 @@ android {
     }
 
     buildTypes {
-        // AdMob: debug always uses Google's sample IDs so development never produces real impressions
-        // or clicks (policy violation); only release uses the production IDs.
+        // AdMob: real ads only in what the release workflow builds for production, which passes a version name of
+        // numbers alone. Debug, local builds and the test versions ("1.20-dev") use Google's sample IDs: the few people
+        // who test would otherwise be most of the traffic, and AdMob suspends accounts for that.
+        val hasRealAds = providers.gradleProperty("VERSION_NAME").orNull.orEmpty().matches(Regex("[0-9.]+"))
+        val sampleAdMobApp = "ca-app-pub-3940256099942544~3347511713"
+        val sampleRewarded = "ca-app-pub-3940256099942544/5224354917"
+        val sampleBanner = "ca-app-pub-3940256099942544/6300978111"
         debug {
             // -PWALLET_IMPORT=false shows what production shows, for the pictures of the store.
             buildConfigField("boolean", "WALLET_IMPORT", providers.gradleProperty("WALLET_IMPORT").orElse("true").get())
             manifestPlaceholders["walletImport"] = true
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-            // Google's sample rewarded video.
-            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-3940256099942544/5224354917\"")
-            // One banner per screen. Google's sample banner unit for all of them.
+            manifestPlaceholders["admobAppId"] = sampleAdMobApp
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"$sampleRewarded\"")
             for (screen in listOf("HOME", "PORTFOLIO", "NEWS", "SETTINGS")) {
-                buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"ca-app-pub-3940256099942544/6300978111\"")
+                buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"$sampleBanner\"")
             }
         }
         release {
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-9399548772812079~1855065116"
+            manifestPlaceholders["admobAppId"] = if (hasRealAds) "ca-app-pub-9399548772812079~1855065116" else sampleAdMobApp
             // The rewarded video (24 hours without ads). When this is empty it is not offered.
-            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"ca-app-pub-9399548772812079/1277731993\"")
+            val rewarded = if (hasRealAds) "ca-app-pub-9399548772812079/1277731993" else sampleRewarded
+            buildConfigField("String", "ADMOB_REWARDED_UNIT", "\"$rewarded\"")
             // One banner per screen. They all use the same production unit until dedicated units are
             // created in AdMob (one per screen gives per-screen reports): replace the ID of each screen.
             val bannerUnits = mapOf(
@@ -91,7 +95,7 @@ android {
                 "SETTINGS" to "ca-app-pub-9399548772812079/3355763327"
             )
             bannerUnits.forEach { (screen, id) ->
-                buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"$id\"")
+                buildConfigField("String", "ADMOB_BANNER_UNIT_$screen", "\"${if (hasRealAds) id else sampleBanner}\"")
             }
             signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {

@@ -86,7 +86,7 @@ ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from
 | Effects of the season | A new one: an entry in `ui/effects/Season.kt` and its dates in `seasonOn` (unit-tested). They are drawn over the content only: AdMob forbids covering an ad |
 | Focus on the open coin | `CoinList.kt` (`bringToMiddle`, `steppedBack`); values `UNFOCUSED_*` in `AppConfig.Design` |
 | Icons of the bottom bar | `NavigationIcon.kt` (how each one moves), icons and motion of each tab in `AppDestinations`; size and labels in `AppConfig.Navigation` |
-| Ad IDs (debug sample / release production) | `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
+| Ad IDs (production only in production, samples elsewhere) | `hasRealAds` and `buildTypes` in `app/build.gradle.kts` (feeds the manifest and `AppConfig.Ads`) |
 
 ## Localization (English + Portuguese-BR + Spanish)
 - English (`res/values/strings.xml`) is the fallback, not the default: the app follows the phone ("Automatic") until the user picks a language in Settings (`AppLanguage.resolve`: any Portuguese becomes pt-BR, any Spanish becomes es, anything unsupported becomes English). Up to 1.6 it started in English and dollars for everyone; `migrateToAutomaticDefaults` keeps those for whoever already used the app. The choice is stored by `LanguagePreferences` and applied by `AppLocale.wrap(context)` in `MainActivity.attachBaseContext`. Changing it in Settings recreates the Activity.
@@ -130,7 +130,7 @@ ui/news/       NewsScreen, NewsSkeleton, NewsCard, NewsViewModel (headlines from
 - Every new parser, formatter or ViewModel behavior ships with a unit test.
 
 ## Before release checklist
-- [x] AdMob: production IDs are set per build type in `app/build.gradle.kts` (debug keeps the sample IDs).
+- [x] AdMob: `app/build.gradle.kts` uses the production IDs only when the release workflow builds production (`-PVERSION_NAME` with numbers alone); debug, local and `-dev` versions keep the sample IDs.
 - [ ] Publish `docs/` on GitHub Pages: repo Settings > Pages > Deploy from a branch, branch `main`, folder `/docs` (URL `https://ziugod.github.io/crypto-tracker/`; it must match `AppConfig.Legal`; the repo must stay public). The pages in `docs/` (English, `docs/pt-br/` and `docs/es/`) are written for `AppConfig.Account.LOGIN_ENABLED = false`; if login is turned on, add the account data back to the privacy policy first. They have not had a legal review.
 - [x] Fallback price provider is CoinPaprika (CoinCap v2 was retired). Request limits live in `AppConfig.RateLimit`; behavior is in `CryptoRepository` / `ProviderGuard`.
 - [x] User-facing strings live in `strings.xml` (English + pt-BR + es).

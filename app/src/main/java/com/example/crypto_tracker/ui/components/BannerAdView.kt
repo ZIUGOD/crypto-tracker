@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +42,7 @@ import kotlinx.coroutines.delay
  * while the ad loads so content below does not jump; the slot closes when there is no ad to show. Screens outside
  * [hasBanner] have no slot at all, only the space [modifier] asks for.
  *
- * @param below Shown under the banner, only while there is one.
+ * @param below Shown under the banner, apart from it, only while there is one.
  * @param canShowAds While false (consent still unanswered, see AdConsent) there is no slot and nothing is requested.
  */
 @Composable
@@ -112,6 +113,8 @@ fun BannerAdView(
                 )
             }
         }
+        Spacer(Modifier.height(AppConfig.Ads.BANNER_GAP_DP.dp))
+        HorizontalDivider()
         below()
     }
 }
@@ -132,7 +135,7 @@ private fun createAdView(context: Context, unitId: String, onFailedChange: (Bool
 
 internal fun hasBanner(screen: AppDestinations): Boolean = screen != AppDestinations.NEWS || AppConfig.Ads.BANNER_ON_NEWS
 
-/** Google's sample unit in debug builds, the production units in release (set in app/build.gradle.kts). */
+/** The real units only in production, Google's sample unit everywhere else (set in app/build.gradle.kts). */
 private fun bannerUnitId(screen: AppDestinations): String = when (screen) {
     AppDestinations.HOME -> BuildConfig.ADMOB_BANNER_UNIT_HOME
     AppDestinations.PORTFOLIO -> BuildConfig.ADMOB_BANNER_UNIT_PORTFOLIO

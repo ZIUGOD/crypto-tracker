@@ -55,8 +55,8 @@ Lista de conferência. Nem tudo se aplica a toda mudança: procure o assunto, ma
 
 ## Anúncios (AdMob)
 
-- [ ] `app/build.gradle.kts`: debug usa os ids de teste do Google; release usa os ids reais.
-- [ ] Nunca clicar nos próprios anúncios no build de release.
+- [ ] `app/build.gradle.kts`: só a produção (`-PVERSION_NAME` só com números) usa os ids reais; debug, builds locais e versões `-dev` usam os de teste do Google.
+- [ ] Nunca clicar nos próprios anúncios na versão de produção; o celular do dono deve estar em AdMob > Configurações > Dispositivos de teste.
 - [ ] Política de Privacidade, Termos e "Segurança dos dados", se mudar o SDK.
 - [ ] Consentimento de anúncios (Europa, Reino Unido e Suíça): `ads/AdConsent.kt` no app e a mensagem publicada em AdMob > Privacidade e mensagens.
 

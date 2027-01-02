@@ -1,3 +1,4 @@
-• Fixed: closing an open coin could leave an empty space at the top of Home, without the search.
-• New look: new icon and a floating bottom bar.
-• Simple mode: choose what to hide. What you hide stops running.
+• Only Bitcoin: a new option makes the whole app about Bitcoin, with its own screen, a large price and charts. The other coins come back whenever you like.
+• The Bitcoin network, live: last block, fee to send, who mined it and the countdown to the next halving. Open or close it at any time.
+• A Bitcoin widget with a larger price.
+• More space between the ad and the buttons.
